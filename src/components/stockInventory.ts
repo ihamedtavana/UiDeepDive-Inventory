@@ -1,8 +1,8 @@
-import gpu from '../assets/wh4_imgAsusDualFanGraphicsCardRender2.png'
-import motherboard from '../assets/raw0_0.png'
-import ram1 from '../assets/raw1_0.png'
-import ram2 from '../assets/raw2_0.png'
-import cpu from '../assets/raw3_0.png'
+import gpu from '../assets/raw4_0.webp'
+import motherboard from '../assets/raw0_0.webp'
+import ram1 from '../assets/raw1_0.webp'
+import ram2 from '../assets/raw2_0.webp'
+import cpu from '../assets/raw3_0.webp'
 import { warehouseCatalog as warehouses } from './warehouseCatalog'
 import { INVENTORY_CATALOG, SHELF_CATALOG } from './inventoryCatalog'
 

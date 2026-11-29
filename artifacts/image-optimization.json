@@ -1,0 +1,296 @@
+{
+  "original_bytes": 27077516,
+  "optimized_bytes": 634592,
+  "reduction_percent": 97.66,
+  "images": [
+    {
+      "sources": [
+        "src/assets/warehouse-switch/imgImage236.png"
+      ],
+      "output": "src/assets/warehouse-switch/imgImage236.webp",
+      "original_dimensions": [
+        1548,
+        1161
+      ],
+      "optimized_dimensions": [
+        960,
+        720
+      ],
+      "original_bytes": 1414186,
+      "optimized_bytes": 61678
+    },
+    {
+      "sources": [
+        "src/assets/warehouse-switch/imgImage237.png"
+      ],
+      "output": "src/assets/warehouse-switch/imgImage237.webp",
+      "original_dimensions": [
+        2400,
+        1792
+      ],
+      "optimized_dimensions": [
+        960,
+        717
+      ],
+      "original_bytes": 3012078,
+      "optimized_bytes": 125074
+    },
+    {
+      "sources": [
+        "src/assets/warehouse-switch/imgImage238.png"
+      ],
+      "output": "src/assets/warehouse-switch/imgImage238.webp",
+      "original_dimensions": [
+        2400,
+        1792
+      ],
+      "optimized_dimensions": [
+        960,
+        717
+      ],
+      "original_bytes": 3079426,
+      "optimized_bytes": 121780
+    },
+    {
+      "sources": [
+        "src/assets/warehouse-switch/imgImage239.png"
+      ],
+      "output": "src/assets/warehouse-switch/imgImage239.webp",
+      "original_dimensions": [
+        2400,
+        1792
+      ],
+      "optimized_dimensions": [
+        960,
+        717
+      ],
+      "original_bytes": 3083768,
+      "optimized_bytes": 104530
+    },
+    {
+      "sources": [
+        "src/assets/warehouse-switch/imgImage240.png"
+      ],
+      "output": "src/assets/warehouse-switch/imgImage240.webp",
+      "original_dimensions": [
+        2400,
+        1792
+      ],
+      "optimized_dimensions": [
+        960,
+        717
+      ],
+      "original_bytes": 2835271,
+      "optimized_bytes": 87384
+    },
+    {
+      "sources": [
+        "src/assets/raw0_0.png"
+      ],
+      "output": "src/assets/raw0_0.webp",
+      "original_dimensions": [
+        1254,
+        1254
+      ],
+      "optimized_dimensions": [
+        192,
+        192
+      ],
+      "original_bytes": 2489318,
+      "optimized_bytes": 12384
+    },
+    {
+      "sources": [
+        "src/assets/raw1_0.png"
+      ],
+      "output": "src/assets/raw1_0.webp",
+      "original_dimensions": [
+        1774,
+        887
+      ],
+      "optimized_dimensions": [
+        192,
+        96
+      ],
+      "original_bytes": 821944,
+      "optimized_bytes": 4102
+    },
+    {
+      "sources": [
+        "src/assets/raw2_0.png"
+      ],
+      "output": "src/assets/raw2_0.webp",
+      "original_dimensions": [
+        1774,
+        887
+      ],
+      "optimized_dimensions": [
+        192,
+        96
+      ],
+      "original_bytes": 816608,
+      "optimized_bytes": 3924
+    },
+    {
+      "sources": [
+        "src/assets/raw3_0.png"
+      ],
+      "output": "src/assets/raw3_0.webp",
+      "original_dimensions": [
+        1536,
+        1024
+      ],
+      "optimized_dimensions": [
+        192,
+        128
+      ],
+      "original_bytes": 829113,
+      "optimized_bytes": 3888
+    },
+    {
+      "sources": [
+        "src/assets/raw4_0.png",
+        "src/assets/wh4_imgAsusDualFanGraphicsCardRender2.png"
+      ],
+      "output": "src/assets/raw4_0.webp",
+      "original_dimensions": [
+        1536,
+        1024
+      ],
+      "optimized_dimensions": [
+        192,
+        128
+      ],
+      "original_bytes": 1018445,
+      "optimized_bytes": 5506
+    },
+    {
+      "sources": [
+        "src/assets/raw4_1.png"
+      ],
+      "output": "src/assets/raw4_1.webp",
+      "original_dimensions": [
+        1536,
+        1024
+      ],
+      "optimized_dimensions": [
+        192,
+        128
+      ],
+      "original_bytes": 831852,
+      "optimized_bytes": 3756
+    },
+    {
+      "sources": [
+        "src/assets/raw4_4.png"
+      ],
+      "output": "src/assets/raw4_4.webp",
+      "original_dimensions": [
+        1774,
+        887
+      ],
+      "optimized_dimensions": [
+        192,
+        96
+      ],
+      "original_bytes": 987888,
+      "optimized_bytes": 3138
+    },
+    {
+      "sources": [
+        "src/assets/raw4_5.png"
+      ],
+      "output": "src/assets/raw4_5.webp",
+      "original_dimensions": [
+        1312,
+        1199
+      ],
+      "optimized_dimensions": [
+        192,
+        175
+      ],
+      "original_bytes": 1380738,
+      "optimized_bytes": 10902
+    },
+    {
+      "sources": [
+        "src/assets/raw4_8.png"
+      ],
+      "output": "src/assets/raw4_8.webp",
+      "original_dimensions": [
+        1254,
+        1254
+      ],
+      "optimized_dimensions": [
+        192,
+        192
+      ],
+      "original_bytes": 1563468,
+      "optimized_bytes": 10378
+    },
+    {
+      "sources": [
+        "src/assets/remaining1_imgWhiteMercedesStyleSprinterVanSideProfile2.png"
+      ],
+      "output": "src/assets/remaining1_imgWhiteMercedesStyleSprinterVanSideProfile2.webp",
+      "original_dimensions": [
+        1774,
+        887
+      ],
+      "optimized_dimensions": [
+        768,
+        384
+      ],
+      "original_bytes": 874190,
+      "optimized_bytes": 22364
+    },
+    {
+      "sources": [
+        "src/assets/remaining1_imgWhiteAtegoBoxTruckProfile1.png"
+      ],
+      "output": "src/assets/remaining1_imgWhiteAtegoBoxTruckProfile1.webp",
+      "original_dimensions": [
+        1774,
+        887
+      ],
+      "optimized_dimensions": [
+        768,
+        384
+      ],
+      "original_bytes": 908452,
+      "optimized_bytes": 23136
+    },
+    {
+      "sources": [
+        "src/assets/remaining1_imgMercedesBenzActrosSideProfile1.png"
+      ],
+      "output": "src/assets/remaining1_imgMercedesBenzActrosSideProfile1.webp",
+      "original_dimensions": [
+        1774,
+        887
+      ],
+      "optimized_dimensions": [
+        768,
+        384
+      ],
+      "original_bytes": 906014,
+      "optimized_bytes": 26490
+    },
+    {
+      "sources": [
+        "src/assets/top0_imgAvatar.png"
+      ],
+      "output": "src/assets/top0_imgAvatar.webp",
+      "original_dimensions": [
+        628,
+        488
+      ],
+      "optimized_dimensions": [
+        192,
+        149
+      ],
+      "original_bytes": 224757,
+      "optimized_bytes": 4178
+    }
+  ]
+}

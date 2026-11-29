@@ -1,7 +1,7 @@
 import { Avatar } from './Avatar'
 import { Badge } from './Badge'
 import { Button } from './Button'
-import avatar from '../assets/top0_imgAvatar.png'
+import avatar from '../assets/top0_imgAvatar.webp'
 import messages from '../assets/iconMessage.svg'
 import notifications from '../assets/iconBell.svg'
 import settings from '../assets/iconTopSettings.svg'

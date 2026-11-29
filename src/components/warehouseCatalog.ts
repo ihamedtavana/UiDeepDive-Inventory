@@ -1,8 +1,8 @@
-import nyc from '../assets/warehouse-switch/imgImage236.png'
-import fra from '../assets/warehouse-switch/imgImage237.png'
-import lon from '../assets/warehouse-switch/imgImage238.png'
-import tyo from '../assets/warehouse-switch/imgImage239.png'
-import ruh from '../assets/warehouse-switch/imgImage240.png'
+import nyc from '../assets/warehouse-switch/imgImage236.webp'
+import fra from '../assets/warehouse-switch/imgImage237.webp'
+import lon from '../assets/warehouse-switch/imgImage238.webp'
+import tyo from '../assets/warehouse-switch/imgImage239.webp'
+import ruh from '../assets/warehouse-switch/imgImage240.webp'
 
 export type WarehouseRecord = { id: string; name: string; city: string; location: string; shelves: number; low: number; out: number; image: string; point: [number, number]; isDisabled?: boolean }
 // Names, imagery, stock badges and projected marker positions from Final / Warehouse Switch.
