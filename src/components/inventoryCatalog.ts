@@ -2,6 +2,12 @@ import graphicsCard from '../assets/raw4_0.webp'
 import motherboardImage from '../assets/raw0_0.webp'
 import ramImage from '../assets/raw1_0.webp'
 import cpuImage from '../assets/raw3_0.webp'
+import intelImage from '../assets/raw4_1.webp'
+import corsairRam from '../assets/raw2_0.webp'
+import storageImage from '../assets/raw4_4.webp'
+import powerImage from '../assets/raw4_5.webp'
+import caseImage from '../assets/raw4_8.webp'
+import coolingImage from '../assets/cooling-tower.png'
 import gpuIcon from '../assets/wh1_imgGraphicsCard.svg'
 import cpuIcon from '../assets/wh1_imgProcessor.svg'
 import motherboardIcon from '../assets/wh1_imgMotherboard.svg'
@@ -16,10 +22,10 @@ export const SHELF_CATALOG = [
   { code: 'A2', category: 'Processors', description: 'Intel Core / AMD Ryzen', icon: cpuIcon, prefix: 'CPU', image: cpuImage },
   { code: 'A3', category: 'Motherboards', description: 'ATX, Micro-ATX & Mini-ITX', icon: motherboardIcon, prefix: 'MBD', image: motherboardImage },
   { code: 'B1', category: 'RAM', description: 'DDR4 & DDR5 Kits', icon: ramIcon, prefix: 'RAM', image: ramImage },
-  { code: 'B2', category: 'Storage', description: 'NVMe M.2 & SATA SSDs', icon: storageIcon, prefix: 'STO', image: storageIcon },
-  { code: 'B3', category: 'Power Supplies', description: 'Modular & ATX 3.0 PSUs', icon: powerIcon, prefix: 'PSU', image: powerIcon },
-  { code: 'C1', category: 'PC Cases', description: 'Mid-Tower & Full-Tower', icon: caseIcon, prefix: 'CAS', image: caseIcon },
-  { code: 'C2', category: 'Cooling Systems', description: 'AIO Liquid & Air Coolers', icon: coolingIcon, prefix: 'COL', image: coolingIcon },
+  { code: 'B2', category: 'Storage', description: 'NVMe M.2 & SATA SSDs', icon: storageIcon, prefix: 'STO', image: storageImage },
+  { code: 'B3', category: 'Power Supplies', description: 'Modular & ATX 3.0 PSUs', icon: powerIcon, prefix: 'PSU', image: powerImage },
+  { code: 'C1', category: 'PC Cases', description: 'Mid-Tower & Full-Tower', icon: caseIcon, prefix: 'CAS', image: caseImage },
+  { code: 'C2', category: 'Cooling Systems', description: 'AIO Liquid & Air Coolers', icon: coolingIcon, prefix: 'COL', image: coolingImage },
 ] as const
 
 const names = {
@@ -49,7 +55,7 @@ export const INVENTORY_CATALOG = SHELF_CATALOG.flatMap(shelf => names[shelf.code
   category: shelf.category,
   sku: `${shelf.prefix}-${String(101 + index).padStart(4, '0')}`,
   defaultBin: `${shelf.code}-L${3 - Math.floor(index / 4)}-S${index % 4 + 1}`,
-  image: shelf.image,
+  image: shelf.code === 'A2' && name.startsWith('Intel') ? intelImage : shelf.code === 'B1' && /Corsair|Vengeance|Dominator/.test(name) ? corsairRam : shelf.image,
   minimum: shelf.code === 'B1' && (index === 7 || index === 10) ? 5 : 3,
   shelf: shelf.code,
   initial: initialStock[shelf.code][index],

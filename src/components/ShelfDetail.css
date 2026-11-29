@@ -1,0 +1,8 @@
+.shelf-section--detail { padding: 0; border-radius: 0; box-shadow: none; gap: calc(var(--semantic-spacing-gap-2xl) * 1px); }
+.shelf-section--detail .shelf-summary-panel { min-height: 62px; }
+.shelf-section--detail .shelf-capacity { gap: calc(var(--semantic-spacing-gap-sm) * 1px); }
+.shelf-section--detail .shelf-summary-metrics { align-items: flex-end; }
+.shelf-detail-content .shelf-recent-movements .recent-movements { border-top: 0; }
+.shelf-section--detail .shelf-icon { border-radius: calc(var(--semantic-radius-md) * 1px); }
+
+.shelf-section--detail .shelf-bin-grid { animation: none; }

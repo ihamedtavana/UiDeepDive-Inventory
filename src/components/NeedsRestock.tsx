@@ -1,3 +1,4 @@
+import addIcon from '../assets/top0_imgLeadingIcon.svg'
 import { Badge } from './Badge'
 import { Button } from './Button'
 import { ProductIdentity } from './ProductIdentity'
@@ -29,7 +30,7 @@ export function NeedsRestock({ warehouse, deliveries, onAddStock }: NeedsRestock
           <td><strong>{product.sku}</strong><span className="table-secondary">{product.defaultBin}</span></td>
           <td><strong>{onHand}</strong><span className="table-muted"> / Min {product.minimum}</span></td>
           <td><Badge tone={status.tone}>{status.label}</Badge></td>
-          <td><Button className="table-action" aria-haspopup="dialog" onClick={() => onAddStock(product)}><span className="icon button-add-icon" aria-hidden="true" />Add stock</Button></td>
+          <td><Button className="table-action" leadingIcon={addIcon} aria-haspopup="dialog" onClick={() => onAddStock(product)}>Add stock</Button></td>
         </tr>)}</tbody>
       </table>
     </div>

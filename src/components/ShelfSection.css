@@ -5,11 +5,12 @@
 .shelf-section { position: relative; display: flex; flex-direction: column; gap: calc(var(--semantic-spacing-gap-xl) * 1px); padding: calc(var(--semantic-spacing-padding-lg) * 1px); border-radius: calc(var(--semantic-radius-l) * 1px); background: var(--semantic-colors-background-surface-primary-default); box-shadow: inset 0 0 0 1px var(--semantic-colors-border-primary-default); }
 .status--full { background: var(--semantic-colors-data-visualization-primary); }
 .shelf-summary-panel { display: flex; align-items: center; justify-content: space-between; gap: calc(var(--semantic-spacing-gap-xl) * 1px); padding: calc(var(--semantic-spacing-padding-md) * 1px) calc(var(--semantic-spacing-padding-lg) * 1px); border-radius: calc(var(--semantic-radius-md) * 1px); background: var(--semantic-colors-background-surface-secondary-default); box-shadow: inset 0 0 0 1px var(--semantic-colors-border-primary-default); }
-.shelf-summary-metrics { display: flex; align-items: center; gap: calc(var(--semantic-spacing-gap-xl) * 1px); flex: 1; max-width: 571px; min-width: 0; }
+.shelf-summary-metrics { display: flex; align-items: center; gap: calc(var(--semantic-spacing-gap-xl) * 1px); flex: none; }
 .shelf-units, .shelf-capacity { display: flex; align-items: baseline; gap: calc(var(--semantic-spacing-gap-md) * 1px); white-space: nowrap; }
 .shelf-summary-metrics strong { font-size: calc(var(--semantic-typography-display-lg-fontsize) * 1px); line-height: calc(var(--semantic-typography-display-lg-lineheight) * 1px); font-weight: var(--semantic-typography-display-lg-weight); }
 .shelf-summary-panel span { color: var(--semantic-colors-text-tertiary-default); font-size: calc(var(--semantic-typography-caption-sm-default-fontsize) * 1px); line-height: calc(var(--semantic-typography-caption-sm-default-lineheight) * 1px); }
-.shelf-capacity-meter { flex: 1; min-width: 64px; }
+/* Shelf Summary uses a fixed 336px meter in Figma, independent of metric text. */
+.shelf-capacity-meter { flex: none; width: calc((var(--global-spacing-80) + var(--global-spacing-4)) * 1px); }
 .shelf-capacity-meter .percentage-labels { display: none; }
 .shelf-bin-counts { display: flex; align-items: center; gap: calc(var(--semantic-spacing-gap-2xl) * 1px); flex: none; }
 .shelf-bin-counts > div { display: flex; flex-direction: column; gap: calc(var(--semantic-spacing-gap-xs) * 1px); }
@@ -19,21 +20,7 @@
 .shelf-level { display: flex; align-items: stretch; gap: calc(var(--semantic-spacing-gap-md) * 1px); }
 .shelf-level-label { display: flex; align-items: center; width: 20px; flex: none; color: var(--semantic-colors-text-tertiary-default); border-right: 1px solid var(--semantic-colors-border-primary-default); font-size: calc(var(--semantic-typography-caption-sm-default-fontsize) * 1px); }
 .shelf-level-bins { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(var(--semantic-spacing-gap-lg) * 1px); flex: 1; min-width: 0; }
-.bin-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: calc(var(--semantic-spacing-gap-lg) * 1px); padding: calc(var(--semantic-spacing-padding-md) * 1px); min-width: 0; border: 0; border-radius: calc(var(--semantic-radius-l) * 1px); background: var(--semantic-colors-background-surface-primary-default); color: var(--semantic-colors-text-primary-default); box-shadow: inset 0 0 0 1px var(--semantic-colors-border-primary-default); font: inherit; text-align: left; cursor: pointer; transition: background 140ms ease; }
-.bin-card:hover, .bin-card[data-state="Hover"] { background: var(--semantic-colors-background-surface-primary-hover); }
-.bin-card:active, .bin-card[data-state="Pressed"] { background: var(--semantic-colors-background-surface-primary-pressed); }
-.bin-card-head { display: flex; align-items: center; justify-content: space-between; gap: calc(var(--semantic-spacing-gap-sm) * 1px); width: 100%; height: 24px; font-size: calc(var(--semantic-typography-caption-sm-strong-fontsize) * 1px); line-height: calc(var(--semantic-typography-caption-sm-strong-lineheight) * 1px); }
-.bin-card-head strong { font-weight: var(--semantic-typography-caption-sm-strong-weight); }
-.bin-card-badge .badge { padding: calc(var(--semantic-spacing-gap-xs) * 1px) calc(var(--semantic-spacing-padding-xs) * 1px); }
-.bin-card-product { display: flex; flex-direction: column; gap: calc(var(--semantic-spacing-gap-sm) * 1px); width: 100%; min-width: 0; font-size: calc(var(--semantic-typography-label-sm-default-fontsize) * 1px); line-height: calc(var(--semantic-typography-label-sm-default-lineheight) * 1px); }
-.bin-card-product > strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--semantic-typography-label-sm-default-weight); }
-.bin-card-foot { display: flex; align-items: center; justify-content: space-between; color: var(--semantic-colors-text-tertiary-default); font-weight: var(--semantic-typography-caption-sm-regular-weight); }
-.bin-card-quantity { display: flex; align-items: baseline; }
-.bin-card-quantity strong { color: var(--semantic-colors-text-primary-default); font-size: calc(var(--semantic-typography-title-sm-default-fontsize) * 1px); line-height: calc(var(--semantic-typography-title-sm-default-lineheight) * 1px); font-weight: var(--semantic-typography-title-sm-default-weight); }
-.stock-box-compact { overflow: hidden; }
-:root[data-focus-mode="keyboard"] .bin-card:focus-visible > .focus-ring,
-.bin-card[data-state="Focused"] > .focus-ring { display: block; }
 @keyframes shelf-enter { from { opacity: 0; transform: translateY(calc(var(--semantic-spacing-gap-md) * 1px)); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
-  .warehouse-view, .warehouse-view-content, .shelf-bin-grid, .bin-card { animation: none; transition: none; }
+  .warehouse-view, .warehouse-view-content, .shelf-bin-grid { animation: none; transition: none; }
 }

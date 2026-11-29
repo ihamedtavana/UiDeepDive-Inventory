@@ -3,11 +3,11 @@ import { useId, useState } from 'react'
 import { Badge } from './Badge'
 import { ChartTooltip } from './ChartTooltip'
 import { Button } from './Button'
-import { FocusRing } from './FocusRing'
+import { TabButton } from './TabButton'
 import { SectionCard } from './SectionCard'
 import { SectionCardTitle } from './SectionCardTitle'
 import { ProductIdentity } from './ProductIdentity'
-import { currentDeliveries, type StockDelivery } from './stockInventory'
+import { currentDeliveries, WAREHOUSES, type StockDelivery } from './stockInventory'
 import { catalogProduct } from './inventoryCatalog'
 import chartIcon from '../assets/remaining1_imgBarChart11.svg'
 import trendIcon from '../assets/remaining1_imgTrendUp01.svg'
@@ -52,7 +52,7 @@ const shipments = [
   {id:'SHP-2043',vehicle:'Mercedes-Benz Atego 818',status:'In Transit',image:truck,destination:'WH-01',end:'06 Nov',units:'700',percent:51,km:'980'},
   {id:'SHP-2044',vehicle:'Mercedes-Benz Actros 1845',status:'Delivered',image:lorry,destination:'WH-01',end:'06 Nov',units:'1200',percent:100,km:'940'},
 ]
-export function InventoryActivity({ period, warehouse, deliveries, onOpenShipments }: { onOpenShipments?: () => void; period: Period; warehouse: string; deliveries: StockDelivery[] }) {
+export function InventoryActivity({ period, warehouse, deliveries, onOpenShipments, shelf }: { shelf?: string; onOpenShipments?: () => void; period: Period; warehouse: string; deliveries: StockDelivery[] }) {
   const receipts = currentDeliveries(deliveries, warehouse, period)
   const received = receipts.flatMap(delivery => delivery.allocations).reduce((sum, allocation) => sum + allocation.quantity, 0)
   const periodBars = received ? [...chartData[period], { label: 'Latest', detail: 'Latest received stock', incoming: received, outgoing: 0 }] : chartData[period]
@@ -71,10 +71,21 @@ export function InventoryActivity({ period, warehouse, deliveries, onOpenShipmen
   const start = { Today: '2026-10-31', '7 days': '2026-10-25', '30 days': '2026-10-02', '90 days': '2026-08-03' }[period]
   const latest = [...receipts].sort((a, b) => b.savedAt - a.savedAt).map(delivery => {
     const product = catalogProduct(delivery.sku)
-    return { id: delivery.id, name: product?.name ?? delivery.sku, sku: delivery.sku, date: new Date(delivery.savedAt).toISOString().slice(0, 10), partner: delivery.details.supplier || delivery.allocations.map(allocation => allocation.bin).join(', '), type: 'Inbound', quantity: '+' + delivery.allocations.reduce((sum, allocation) => sum + allocation.quantity, 0), image: product?.image ?? m1 }
+    return { id: delivery.id, shelf: delivery.shelf, name: product?.name ?? delivery.sku, sku: delivery.sku, date: new Date(delivery.savedAt).toISOString().slice(0, 10), partner: delivery.details.supplier || delivery.allocations.map(allocation => allocation.bin).join(', '), type: 'Inbound', quantity: '+' + delivery.allocations.filter(allocation => !shelf || allocation.bin.startsWith(`${shelf}-`)).reduce((sum, allocation) => sum + allocation.quantity, 0), image: product?.image ?? m1 }
   })
-  const history = movements.filter(m => m.date >= start && m.date <= '2026-10-31').map(m => ({ ...m, id: `${m.sku}-${m.date}-${m.quantity}` }))
-  const filtered = [...latest, ...history].filter(m => filter === 'All' || m.type === filter).slice(0, 5)
+  const shelfMovements = shelf ? (shelf === 'A1' ? [
+    { sku: 'GPU-0105', date: '2026-10-29', partner: 'Atlas Components', type: 'Inbound', quantity: '+12' },
+    { sku: 'GPU-0111', date: '2026-10-28', partner: 'SHP-2041', type: 'Inbound', quantity: '+8' },
+    { sku: 'GPU-0107', date: '2026-10-27', partner: 'Order #10482', type: 'Outbound', quantity: '-6' },
+    { sku: 'GPU-0106', date: '2026-10-26', partner: 'Order #10477', type: 'Outbound', quantity: '-9' },
+    { sku: 'GPU-0112', date: '2026-10-25', partner: 'From WH-02', type: 'Inbound', quantity: '+24' },
+  ].map(m => ({ ...m, name: catalogProduct(m.sku)!.name, image: m1 })) : movements.filter(m => catalogProduct(m.sku)?.defaultBin.startsWith(`${shelf}-`))) : movements
+  const history = shelfMovements.filter(() => !shelf || warehouse === WAREHOUSES[0] || warehouse === 'Frankfurt Hub').filter(m => m.date >= start && m.date <= '2026-10-31').map(m => ({ ...m, id: `${m.sku}-${m.date}-${m.quantity}` }))
+  const filtered = [...latest.filter(m => !shelf || m.shelf === shelf), ...history].filter(m => filter === 'All' || m.type === filter).slice(0, 5)
+  const recentMovements = <section className="recent-movements"><SectionCardTitle icon={trendIcon} action={<><div className="movement-filter" role="group" aria-label="Movement type">{['All','Inbound','Outbound'].map(v=><TabButton key={v} isSelected={filter===v} onClick={()=>setFilter(v)}>{v}</TabButton>)}</div><Button hierarchy="primary" appearance="ghost" className="accent-action">View log</Button></>}>{shelf ? `Recent movements · Shelf ${shelf}` : 'Recent stock movements'}</SectionCardTitle>
+        <div className="table-wrap"><table className="data-table movements-table"><thead><tr><th>Product</th><th>Type</th><th>Qty</th><th>Date</th></tr></thead><tbody>{filtered.map(m=><tr key={m.id}><td><div className="movement-product"><ProductIdentity name={m.name} category={m.sku} image={m.image} /><Badge>{m.partner}</Badge></div></td><td><Badge tone={m.type==='Inbound'?'success':'error'}>{m.type}</Badge></td><td><strong>{m.quantity}</strong></td><td className="table-muted"><time dateTime={m.date}>{movementDateFormatter.format(new Date(`${m.date}T00:00:00Z`))}</time></td></tr>)}</tbody></table>{!filtered.length && <p className="empty-message" role="status">No movements for this shelf.</p>}</div>
+      </section>
+  if (shelf) return <SectionCard className="shelf-recent-movements">{recentMovements}</SectionCard>
   return <div className={`activity-layout${isMovementExpanded && isShipmentsExpanded ? ' is-expanded' : ''}`}>
     <SectionCard className="activity-column">
       <SectionCardTitle icon={chartIcon} hasChevron isExpanded={isMovementExpanded} controlsId={movementId} onToggle={() => setIsMovementExpanded(expanded => !expanded)}>Inventory movement</SectionCardTitle>
@@ -88,9 +99,7 @@ export function InventoryActivity({ period, warehouse, deliveries, onOpenShipmen
           <div className="chart-months" aria-hidden="true">{periodBars.map(bar=><span key={bar.label}>{bar.label}</span>)}</div>
         </div>
       </div>
-      <section className="recent-movements"><SectionCardTitle icon={trendIcon} action={<><div className="movement-filter" role="group" aria-label="Movement type">{['All','Inbound','Outbound'].map(v=><button type="button" key={v} className={filter===v?'is-selected':''} aria-pressed={filter===v} onClick={()=>setFilter(v)}>{v}<FocusRing /></button>)}</div><Button hierarchy="primary" appearance="ghost" className="accent-action">View log</Button></>}>Recent stock movements</SectionCardTitle>
-        <div className="table-wrap"><table className="data-table movements-table"><thead><tr><th>Product</th><th>Type</th><th>Qty</th><th>Date</th></tr></thead><tbody>{filtered.map(m=><tr key={m.id}><td><div className="movement-product"><ProductIdentity name={m.name} category={m.sku} image={m.image} /><Badge>{m.partner}</Badge></div></td><td><Badge tone={m.type==='Inbound'?'success':'error'}>{m.type}</Badge></td><td><strong>{m.quantity}</strong></td><td className="table-muted"><time dateTime={m.date}>{movementDateFormatter.format(new Date(`${m.date}T00:00:00Z`))}</time></td></tr>)}</tbody></table></div>
-      </section>
+      {recentMovements}
       </div>
       </div>
     </SectionCard>

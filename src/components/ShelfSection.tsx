@@ -1,4 +1,4 @@
-import { useId, useRef } from 'react'
+import { useEffect, useId, useRef } from 'react'
 import { Badge } from './Badge'
 import { BinCard } from './BinCard'
 import { ShelfHeader } from './ShelfHeader'
@@ -12,17 +12,19 @@ type ShelfSectionProps = {
   deliveries: StockDelivery[]
   onBack: () => void
   onShelf: (shelf: string) => void
+  isDetail?: boolean
   onAddStock: (product: StockProduct) => void
 }
 
-export function ShelfSection({ shelf, warehouse, deliveries, onBack, onShelf, onAddStock }: ShelfSectionProps) {
+export function ShelfSection({ shelf, warehouse, deliveries, onBack, onShelf, onAddStock, isDetail = false }: ShelfSectionProps) {
   const headingId = useId()
+  useEffect(() => { if (isDetail) document.getElementById(headingId)?.focus({ preventScroll: true }) }, [isDetail, headingId, shelf])
   const remembered = useRef<Record<string, string>>({ A: 'A1', B: 'B1', C: 'C1' })
   const summary = inventorySummary(deliveries, warehouse, shelf)
   const selectShelf = (code: string) => { remembered.current[code[0]] = code; onShelf(code) }
 
-  return <section className="shelf-section" aria-labelledby={headingId}>
-    <ShelfHeader id={headingId} shelf={shelf} warehouse={warehouse} deliveries={deliveries} onBack={onBack}
+  return <section className={`shelf-section${isDetail ? ' shelf-section--detail' : ''}`} aria-labelledby={headingId}>
+    <ShelfHeader isDetail={isDetail} id={headingId} shelf={shelf} warehouse={warehouse} deliveries={deliveries} onBack={onBack}
       onShelf={selectShelf} onSection={section => selectShelf(remembered.current[section])} />
     <ShelfSummary summary={summary} />
     <div className="shelf-bin-grid" key={shelf}>

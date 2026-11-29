@@ -13,6 +13,7 @@ import { boxStateFor } from './StockBox'
 import { allocateStock, readStockDeliveries, saveStockDelivery, shelfBins, stockCount, undoStockDelivery, units, UNDO_WINDOW, type StockDelivery, type StockDetails, type StockMode, type StockProduct } from './stockInventory'
 import arrow from '../assets/imgChevronRight.svg'
 import retry from '../assets/stock-refresh-ccw-01.svg'
+import addIcon from '../assets/top0_imgLeadingIcon.svg'
 import styles from './AddStockPanel.module.css'
 
 type SaveError = 'save' | 'capacity' | 'undo' | 'expired'
@@ -204,14 +205,14 @@ export function AddStockPanel({ product, warehouse, deliveries, onInventoryChang
     </div>
     <form className={styles.footer} id={`${titleId}-form`} onSubmit={event => { event.preventDefault(); submit() }}>
       {receipt ? <>
-        <Button size="medium" onClick={addMore}><span className="icon button-add-icon" aria-hidden="true" />Add more stock</Button>
+        <Button size="medium" leadingIcon={addIcon} onClick={addMore}>Add more stock</Button>
         <Button hierarchy="primary" size="medium" onClick={close}>Done</Button>
       </> : <>
         <span className={`${styles.footerHint} ${hasOverCapacity && !review ? styles.invalid : ''}`} role="status">{footnote}</span>
         <Button size="medium" disabled={isSaving} onClick={review ? backToEdit : close}>{review ? 'Back to edit' : 'Cancel'}</Button>
-        <Button type="submit" size="medium" hierarchy="primary" disabled={isSaving || (review ? !canConfirm : !canSubmit)}>
+        <Button type="submit" size="medium" hierarchy="primary" leadingIcon={isSaving || (!review && isDetailed) ? undefined : error === 'save' && !review ? retry : addIcon} disabled={isSaving || (review ? !canConfirm : !canSubmit)}>
           {isSaving ? <><span className={styles.spinner} aria-hidden="true" />Adding {units(quantity)}…</>
-            : review || !isDetailed ? <>{error === 'save' && !review ? <img className="icon" src={retry} alt="" /> : <span className="icon button-add-icon" aria-hidden="true" />}{error === 'save' && !review ? 'Try again' : quantity > 0 ? `Add ${units(quantity)}` : 'Add stock'}</>
+            : review || !isDetailed ? <>{error === 'save' && !review ? 'Try again' : quantity > 0 ? `Add ${units(quantity)}` : 'Add stock'}</>
             : <>Review<img className="icon" src={arrow} alt="" /></>}
         </Button>
       </>}

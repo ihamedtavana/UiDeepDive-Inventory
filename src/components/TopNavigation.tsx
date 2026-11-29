@@ -7,9 +7,9 @@ import notifications from '../assets/iconBell.svg'
 import settings from '../assets/iconTopSettings.svg'
 import addIcon from '../assets/top0_imgLeadingIcon.svg'
 
-export function TopNavigation({ warehouse = 'New York Central' }: { warehouse?: string }) {
+export function TopNavigation({ warehouse = 'New York Central', shelf }: { warehouse?: string; shelf?: string }) {
   return <header className="top-navigation">
-    <nav className="breadcrumbs" aria-label="Breadcrumb"><span>{warehouse}</span><span aria-hidden="true">/</span><Badge>Inventory</Badge></nav>
+    <nav className="breadcrumbs" aria-label="Breadcrumb"><span>{warehouse}</span><span aria-hidden="true">/</span>{shelf ? <><span>Warehouse</span><span aria-hidden="true">/</span><Badge>Shelf {shelf}</Badge></> : <Badge>Inventory</Badge>}</nav>
     <div className="top-actions">
       <Button hierarchy="primary" appearance="filled" size="small" leadingIcon={addIcon}>New Movement</Button>
       <span className="vertical-divider" />

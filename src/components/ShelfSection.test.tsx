@@ -1,18 +1,21 @@
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { App } from './App'
+import { AppRouter } from './AppRouter'
+import { SHELF_CATALOG } from './inventoryCatalog'
 import { inventorySummary, readStockDeliveries } from './stockInventory'
 
 beforeEach(() => {
+  vi.stubGlobal('scrollTo', vi.fn())
   const stored = new Map<string, string>()
   vi.stubGlobal('localStorage', { getItem: (key: string) => stored.get(key) ?? null, setItem: (key: string, value: string) => stored.set(key, value) })
   vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('reduced-motion'), addEventListener() {}, removeEventListener() {} }))
   Object.defineProperty(HTMLDialogElement.prototype, 'showModal', { configurable: true, value(this: HTMLDialogElement) { this.open = true } })
   Object.defineProperty(HTMLDialogElement.prototype, 'close', { configurable: true, value(this: HTMLDialogElement) { this.open = false } })
 })
-afterEach(() => { cleanup(); vi.unstubAllGlobals() })
+afterEach(() => { cleanup(); window.history.replaceState(null, '', '/'); vi.unstubAllGlobals() })
 
-it('replaces the entire shelf grid, saves stock into the clicked bin, updates totals and restores inventory on Undo', async () => {
+it('opens a separate shelf page, saves stock into the clicked bin, updates totals and restores inventory on Undo', async () => {
   render(<App />)
   fireEvent.click(screen.getByRole('button', { name: 'View Shelf A1' }))
   const shelf = within(screen.getByRole('region', { name: 'Shelf A1 · Graphics Cards' }))
@@ -29,7 +32,7 @@ it('replaces the entire shelf grid, saves stock into the clicked bin, updates to
   expect(shelf.getByRole('status').textContent).toContain('191 of 288 units. 66%')
   expect(within(opener).getByRole('img').getAttribute('aria-label')).toBe('Bin: 5 of 24 slots used')
   expect(inventorySummary(readStockDeliveries(), 'New York Central').used).toBe(1239)
-  expect(screen.getByRole('button', { name: 'Out · 20' })).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Out · 0' })).toBeTruthy()
   fireEvent.click(dialog.getByRole('button', { name: 'Undo' }))
   await dialog.findByRole('textbox', { name: 'Quantity to add' })
   expect(shelf.getByRole('status').textContent).toContain('186 of 288 units. 65%')
@@ -41,31 +44,16 @@ it('replaces the entire shelf grid, saves stock into the clicked bin, updates to
   expect(screen.getAllByRole('button', { name: /View Shelf/ })).toHaveLength(8)
 })
 
-it('switches sections by keyboard and remembers the selected shelf in each section', async () => {
+it('switches shelves from the sidebar on the detail page', () => {
   render(<App />)
   fireEvent.click(screen.getByRole('button', { name: 'View Shelf A1' }))
-  fireEvent.click(screen.getByRole('button', { name: 'A2' }))
-  let trigger = screen.getByRole('button', { name: 'Section: Section A' })
-  fireEvent.keyDown(trigger, { key: 'ArrowDown' })
-  const a = screen.getByRole('option', { name: 'Section A' })
-  fireEvent.keyDown(a, { key: 'ArrowDown' })
-  const b = screen.getByRole('option', { name: 'Section B' })
-  await waitFor(() => expect(document.activeElement).toBe(b))
-  fireEvent.click(b)
-  expect(screen.getByRole('heading', { name: 'Shelf B1 · RAM' })).toBeTruthy()
-  fireEvent.click(screen.getByRole('button', { name: 'B3' }))
-  trigger = screen.getByRole('button', { name: 'Section: Section B' })
-  fireEvent.click(trigger)
-  fireEvent.click(screen.getByRole('option', { name: 'Section A' }))
-  expect(screen.getByRole('heading', { name: 'Shelf A2 · Processors' })).toBeTruthy()
-  fireEvent.click(screen.getByRole('button', { name: 'Section: Section A' }))
-  fireEvent.click(screen.getByRole('option', { name: 'Section B' }))
-  expect(screen.getByRole('heading', { name: 'Shelf B3 · Power Supplies' })).toBeTruthy()
-  fireEvent.keyDown(screen.getByRole('button', { name: 'Section: Section B' }), { key: 'ArrowUp' })
-  fireEvent.click(screen.getByRole('option', { name: 'Section C' }))
-  const emptyShelf = within(screen.getByRole('region', { name: 'Shelf C1 · PC Cases' }))
-  fireEvent.click(emptyShelf.getByRole('button', { name: 'C2' }))
-  expect(screen.getByRole('region', { name: 'Shelf C2 · Cooling Systems' }).textContent).toContain('0 of 288 units. 0%')
+  expect(screen.queryByRole('heading', { name: 'Warehouse Overview' })).toBeNull()
+  expect(screen.queryByRole('button', { name: '30 days' })).toBeNull()
+  expect(screen.getByRole('heading', { name: 'Recent movements \u00b7 Shelf A1' })).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'RAM B1' }))
+  expect(screen.getByRole('region', { name: 'Shelf B1 \u00b7 RAM' })).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Cooling Systems C2' }))
+  expect(screen.getByRole('region', { name: 'Shelf C2 \u00b7 Cooling Systems' }).textContent).toContain('0 of 288 units. 0%')
 })
 
 it('restores saved bin contents and summaries when the application is reopened', async () => {
@@ -83,5 +71,94 @@ it('restores saved bin contents and summaries when the application is reopened',
   const shelf = within(screen.getByRole('region', { name: 'Shelf A1 · Graphics Cards' }))
   expect(shelf.getByRole('status').textContent).toContain('191 of 288 units. 66%')
   expect(shelf.getByRole('button', { name: /A1-L2-S3, GeForce RTX 4070 Super, 5 of 24/ })).toBeTruthy()
-  expect(screen.getByRole('button', { name: 'Out · 20' })).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Out · 0' })).toBeTruthy()
+})
+
+it('supports shelf deep links, reload, browser history and All shelves navigation', () => {
+  window.history.replaceState(null, '', '/warehouses/nyc/shelves/A1')
+  const view = render(<AppRouter />)
+  expect(screen.getByRole('region', { name: 'Shelf A1 \u00b7 Graphics Cards' })).toBeTruthy()
+  expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Shelf A1 \u00b7 Graphics Cards' }))
+  fireEvent.click(screen.getByRole('button', { name: 'RAM B1' }))
+  expect(window.location.pathname).toBe('/warehouses/nyc/shelves/B1')
+  window.history.replaceState(null, '', '/warehouses/nyc/shelves/A1')
+  fireEvent(window, new PopStateEvent('popstate'))
+  expect(screen.getByRole('region', { name: 'Shelf A1 \u00b7 Graphics Cards' })).toBeTruthy()
+  view.unmount()
+  render(<AppRouter />)
+  expect(screen.getByRole('region', { name: 'Shelf A1 \u00b7 Graphics Cards' })).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'All shelves' }))
+  expect(window.location.pathname).toBe('/warehouses/nyc/dashboard')
+  expect(screen.getAllByRole('button', { name: /View Shelf/ })).toHaveLength(8)
+  window.history.replaceState(null, '', '/')
+})
+
+it('keeps exactly one copy of each section through repeated shelf changes and filters products to the shelf', () => {
+  const errors = vi.spyOn(console, 'error')
+  const transition = vi.fn()
+  vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }))
+  Object.defineProperty(document, 'startViewTransition', { configurable: true, value: transition })
+  render(<App />)
+  fireEvent.click(screen.getByRole('button', { name: 'View Shelf A1' }))
+  for (let cycle = 0; cycle < 2; cycle += 1) {
+    for (const item of SHELF_CATALOG) {
+      const shelves = within(screen.getByRole('region', { name: 'Shelves' }))
+      fireEvent.click(shelves.getByRole('button', { name: new RegExp(`${item.code}$`) }))
+      const shelf = screen.getByRole('region', { name: `Shelf ${item.code} \u00b7 ${item.category}` })
+      expect(within(shelf).getAllByRole('button', { name: /Manage stock/ })).toHaveLength(12)
+      expect(shelf.querySelectorAll(`[data-category="${item.category}"]`)).toHaveLength(12)
+      expect(screen.getAllByRole('heading', { name: /^Recent movements/ })).toHaveLength(1)
+      expect(screen.getAllByRole('heading', { name: /^Products/ })).toHaveLength(1)
+      const products = screen.getByRole('heading', { name: `Products \u00b7 Shelf ${item.code}` }).closest('section')!
+      expect(within(products).getByRole('button', { name: 'All \u00b7 12' })).toBeTruthy()
+      expect(within(products).getByText('Showing 1\u20135 of 12 products')).toBeTruthy()
+      expect(within(products).getAllByRole('row').slice(1).every(row => row.textContent?.includes(item.code + '-'))).toBe(true)
+    }
+    fireEvent.click(screen.getByRole('button', { name: 'All shelves' }))
+    expect(screen.getAllByRole('heading', { name: 'Warehouse Overview' })).toHaveLength(1)
+    expect(screen.getAllByRole('heading', { name: 'Products' })).toHaveLength(1)
+    fireEvent.click(screen.getByRole('button', { name: 'View Shelf A1' }))
+  }
+  expect(transition).not.toHaveBeenCalled()
+  expect(errors.mock.calls.filter(args => String(args[0]).includes('same key'))).toHaveLength(0)
+  errors.mockRestore()
+  Object.defineProperty(document, 'startViewTransition', { configurable: true, value: undefined })
+})
+
+it('restores actual Back and Forward entries, scroll positions and dashboard focus', async () => {
+  window.history.replaceState(null, '', '/warehouses/nyc/dashboard')
+  render(<AppRouter />)
+  vi.stubGlobal('scrollY', 480)
+  fireEvent.scroll(window)
+  fireEvent.click(screen.getByRole('button', { name: 'View Shelf A1' }))
+  expect(window.location.pathname).toBe('/warehouses/nyc/shelves/A1')
+  expect(window.scrollTo).toHaveBeenLastCalledWith(0, 0)
+  vi.stubGlobal('scrollY', 700)
+  fireEvent.scroll(window)
+  fireEvent.click(screen.getByRole('button', { name: 'RAM B1' }))
+  vi.stubGlobal('scrollY', 0)
+  await act(async () => window.history.back())
+  await waitFor(() => expect(screen.getByRole('region', { name: 'Shelf A1 \u00b7 Graphics Cards' })).toBeTruthy())
+  expect(window.scrollTo).toHaveBeenLastCalledWith(0, 700)
+  await act(async () => window.history.forward())
+  await waitFor(() => expect(screen.getByRole('region', { name: 'Shelf B1 \u00b7 RAM' })).toBeTruthy())
+  expect(window.scrollTo).toHaveBeenLastCalledWith(0, 0)
+  fireEvent.click(screen.getByRole('button', { name: 'All shelves' }))
+  expect(window.location.pathname).toBe('/warehouses/nyc/dashboard')
+  expect(window.scrollTo).toHaveBeenLastCalledWith(0, 480)
+  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'View Shelf B1' }))
+})
+
+it('uses the route warehouse immediately and closes an open stock drawer on a history change', () => {
+  window.history.replaceState(null, '', '/warehouses/nyc/shelves/A1')
+  render(<AppRouter />)
+  fireEvent.click(screen.getByRole('button', { name: /A1-L2-S3, GeForce RTX 4070 Super/ }))
+  expect(screen.getByRole('dialog', { name: 'Add stock' })).toBeTruthy()
+  act(() => { window.history.pushState(null, '', '/warehouses/tyo/shelves/B2'); window.dispatchEvent(new PopStateEvent('popstate')) })
+  expect(screen.queryByRole('dialog')).toBeNull()
+  expect(within(screen.getByRole('region', { name: 'Shelf B2 \u00b7 Storage' })).getByRole('status').textContent).toContain('0 of 288 units')
+  expect(screen.getByRole('navigation', { name: 'Breadcrumb' }).textContent).toContain('Tokyo Distribution Center')
+  expect(screen.getByText('No movements for this shelf.')).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'All shelves' }))
+  expect(window.location.pathname).toBe('/warehouses/tyo/dashboard')
 })
