@@ -1,4 +1,5 @@
 .button.sidebar-toggle { display: flex; align-items: center; justify-content: center; width: 32px; padding: 0; }
+.button.sidebar-toggle[aria-expanded="false"] .icon { transform: scaleX(-1); }
 .button > .focus-ring { inset: calc(-1 * var(--semantic-spacing-gap-xs) * 1px + var(--focus-ring-width)); border-radius: calc(var(--semantic-radius-md) * 1px); }
 .button:focus, .tab-button:focus, .movement-filter button:focus { outline: none; }
 :root[data-focus-mode="keyboard"] .button:focus-visible > .focus-ring, :root[data-focus-mode="keyboard"] .tab-button:focus-visible > .focus-ring, :root[data-focus-mode="keyboard"] .movement-filter button:focus-visible > .focus-ring, :root[data-focus-mode="keyboard"] .search:has(input:focus-visible) > .focus-ring, :root[data-focus-mode="keyboard"] .product-search:has(input:focus-visible) > .focus-ring { display: block; }
@@ -21,9 +22,9 @@
 .button--primary.button--ghost:hover { background: var(--component-button-borderless-primary-background-hover); }
 .button--primary.button--ghost:active { background: var(--component-button-borderless-primary-background-pressed); }
 .button--primary.button--ghost:disabled { color: var(--component-button-borderless-primary-text-icon-disabled); background: transparent; }
-.button--small { min-height: 32px; padding: 0 calc(var(--semantic-spacing-padding-md) * 1px); }
-.button--medium { min-height: 40px; padding: 0 calc(var(--semantic-spacing-padding-md) * 1px); }
+.button--small { min-height: calc(var(--global-spacing-8) * 1px); padding: 0 calc(var(--semantic-spacing-padding-md) * 1px); }
+.button--medium { min-height: calc(var(--global-spacing-10) * 1px); padding: 0 calc(var(--semantic-spacing-padding-md) * 1px); }
 .button--icon { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; flex: none; }
 .button--icon.button--medium { width: 40px; height: 40px; }
 .button-badge { position: absolute; top: calc(var(--global-spacing-1_5) * 1px); right: calc(var(--global-spacing-1_5) * 1px); width: 6px; height: 6px; background: var(--semantic-colors-background-brand-primary-default); border: 1px solid var(--semantic-colors-border-inverse-default); border-radius: calc(var(--semantic-radius-full) * 1px); }
-.button-add-icon { background: currentColor; mask: url('../assets/top0_imgLeadingIcon.svg') center / contain no-repeat; }
+.button-leading-icon { width: calc(var(--global-spacing-4) * 1px); height: calc(var(--global-spacing-4) * 1px); flex: none; background: currentColor; mask-position: center; mask-size: contain; mask-repeat: no-repeat; }

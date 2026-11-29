@@ -5,12 +5,13 @@ import avatar from '../assets/top0_imgAvatar.webp'
 import messages from '../assets/iconMessage.svg'
 import notifications from '../assets/iconBell.svg'
 import settings from '../assets/iconTopSettings.svg'
+import addIcon from '../assets/top0_imgLeadingIcon.svg'
 
 export function TopNavigation({ warehouse = 'New York Central' }: { warehouse?: string }) {
   return <header className="top-navigation">
     <nav className="breadcrumbs" aria-label="Breadcrumb"><span>{warehouse}</span><span aria-hidden="true">/</span><Badge>Inventory</Badge></nav>
     <div className="top-actions">
-      <Button hierarchy="primary" size="small"><span className="icon button-add-icon" aria-hidden="true" />New Movement</Button>
+      <Button hierarchy="primary" appearance="filled" size="small" leadingIcon={addIcon}>New Movement</Button>
       <span className="vertical-divider" />
       <div className="top-icons">
         <Button isIconOnly hasBadge aria-label="Messages"><img className="icon" src={messages} alt="" /></Button>

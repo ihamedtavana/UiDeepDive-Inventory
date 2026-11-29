@@ -33,7 +33,7 @@ const shelves = [
   ['RAM', 'B1', 'warning'], ['Storage', 'B2', 'warning'], ['Power Supplies', 'B3', 'success'],
   ['Cases', 'C1', 'success'], ['Cooling Systems', 'C2', 'error'],
 ] as const
-export function Sidebar({ selectedWarehouse, deliveries, onOpenWarehouse, isSwitching = false }: { selectedWarehouse: string; deliveries: StockDelivery[]; onOpenWarehouse: () => void; isSwitching?: boolean }) {
+export function Sidebar({ selectedWarehouse, deliveries, onOpenWarehouse, isSwitching = false, isShipments = false, onOpenShipments, onOpenDashboard }: { isShipments?: boolean; onOpenShipments?: () => void; onOpenDashboard?: () => void; selectedWarehouse: string; deliveries: StockDelivery[]; onOpenWarehouse: () => void; isSwitching?: boolean }) {
   const summary = { ...inventorySummary(deliveries, selectedWarehouse), ...productSummary(deliveries, selectedWarehouse) }
   const [isManuallyCollapsed, setIsCollapsed] = useState(() =>
     typeof window.matchMedia === 'function' && window.matchMedia('(min-width: 1024px) and (width < 1200px)').matches,
@@ -45,7 +45,7 @@ export function Sidebar({ selectedWarehouse, deliveries, onOpenWarehouse, isSwit
     breakpoint.addEventListener('change', handleChange)
     return () => breakpoint.removeEventListener('change', handleChange)
   }, [])
-  const isCollapsed = isSwitching || isManuallyCollapsed
+  const isCollapsed = isSwitching || isShipments || isManuallyCollapsed
   const activeWarehouse = warehouses.find(w => w.name === selectedWarehouse) ?? warehouses[0]
   const searchRef = useRef<HTMLInputElement>(null)
   const expandSearch = () => {
@@ -62,7 +62,7 @@ export function Sidebar({ selectedWarehouse, deliveries, onOpenWarehouse, isSwit
       <button type="button" className="warehouse-switch" onClick={onOpenWarehouse}><img className="icon" src={switchIcon} alt="" /><span>Switch Warehouse</span><Badge>{warehouses.length - 1}</Badge></button>
     </section></div>}
     <div className="search-section"><div className="divider" /><Search isCollapsed={isCollapsed} onExpand={expandSearch} inputRef={searchRef} /><div className="divider" /></div>
-    <nav aria-label="Main menu" className="menu-section">{!isCollapsed && <div className="section-label">Main Menu</div>}<div className="menu-list">{menu.map((item, index) => <SidebarMenuButton key={item.label} icon={item.icon} detail={item.detail} isCollapsed={isCollapsed} isSelected={index === (isSwitching ? 1 : 0)}>{item.label}</SidebarMenuButton>)}</div></nav>
+    <nav aria-label="Main menu" className="menu-section">{!isCollapsed && <div className="section-label">Main Menu</div>}<div className="menu-list">{menu.map((item, index) => <SidebarMenuButton key={item.label} icon={item.icon} detail={item.detail} isCollapsed={isCollapsed} isSelected={index === (isShipments ? 3 : isSwitching ? 1 : 0)} onClick={index === 3 ? onOpenShipments : index === 0 ? onOpenDashboard : index === 1 ? onOpenWarehouse : undefined}>{item.label}</SidebarMenuButton>)}</div></nav>
     <div className="divider" />
     {<><section className="menu-section" aria-label="Shelves">{!isCollapsed && <div className="section-label">Shelves</div>}<div className="menu-list">{shelves.map(([label, detail]) => { const stock = inventorySummary(deliveries, selectedWarehouse, detail); return <SidebarMenuButton key={label} detail={detail} status={stock.out ? 'error' : stock.low ? 'warning' : 'success'} isCollapsed={isCollapsed}>{label}</SidebarMenuButton> })}</div></section>
     <div className="divider" />
