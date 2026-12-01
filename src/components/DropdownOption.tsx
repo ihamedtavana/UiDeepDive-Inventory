@@ -7,13 +7,16 @@ type DropdownOptionProps = {
   label: ReactNode
   isSelected: boolean
   isDisabled?: boolean
+  hasSelectionIndicator?: boolean
+  onPointerMove?: () => void
+  onPointerDown?: React.PointerEventHandler<HTMLButtonElement>
   state?: 'Default' | 'Hover' | 'Focused' | 'Pressed' | 'Disabled'
   onClick: () => void
 }
 
-export function DropdownOption({ id, label, isSelected, isDisabled = false, state = 'Default', onClick }: DropdownOptionProps) {
+export function DropdownOption({ id, label, isSelected, isDisabled = false, hasSelectionIndicator = true, onPointerMove, onPointerDown, state = 'Default', onClick }: DropdownOptionProps) {
   return <button id={id} type="button" role="option" aria-selected={isSelected} disabled={isDisabled || state === 'Disabled'}
-    tabIndex={-1} className="dropdown-option" data-state={state} onClick={onClick}>
-    <span>{label}</span>{isSelected && <span className="dropdown-check" aria-hidden="true">✓</span>}<FocusRing />
+    tabIndex={-1} className="dropdown-option" data-state={state} onClick={onClick} onPointerMove={onPointerMove} onPointerDown={onPointerDown}>
+    <span>{label}</span>{isSelected && hasSelectionIndicator && <span className="dropdown-check" aria-hidden="true">✓</span>}<FocusRing />
   </button>
 }

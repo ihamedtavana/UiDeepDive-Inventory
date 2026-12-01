@@ -10,7 +10,7 @@ export function MapPopover({ warehouse, status, placement, x, y, viewport }: { w
     if (!element.current) return
     const rect = element.current.getBoundingClientRect(), css = getComputedStyle(element.current)
     setGeometry({ width: rect.width || 248, height: rect.height || 98, gutter: Number(css.getPropertyValue('--semantic-spacing-gap-xl')), gap: Number(css.getPropertyValue('--semantic-spacing-layout-section-gap')) })
-  }, [warehouse, status])
+  }, [warehouse, status, viewport.width, viewport.height])
   const { width, height, gutter, gap } = geometry
   const actualPlacement = placement === 'Above' && y - height - gap < gutter ? 'Below' : placement
   const isSide = actualPlacement === 'Right' || actualPlacement === 'Left'

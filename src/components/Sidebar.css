@@ -1,0 +1,28 @@
+.sidebar { overflow: clip; }
+.sidebar .sidebar-logo { position: relative; flex: none; }
+.sidebar-logo .brand { min-width: 0; }
+.sidebar-logo .brand > img { flex: none; }
+.sidebar-logo .brand h1 { white-space: nowrap; overflow: hidden; max-width: calc(var(--global-spacing-32) * 1px); }
+.sidebar-logo .sidebar-toggle { position: absolute; right: calc(var(--semantic-spacing-padding-sm) * 1px); top: calc(var(--semantic-spacing-padding-xs) * 1px); }
+aside.sidebar.is-collapsed > .sidebar-logo { height: calc((var(--global-spacing-8) * 2 + var(--semantic-spacing-gap-md) + var(--semantic-spacing-padding-sm) * 2) * 1px); display: flex; align-items: flex-start; justify-content: flex-start; }
+.sidebar.is-collapsed .sidebar-logo .brand { gap: 0; }
+.sidebar.is-collapsed .sidebar-logo h1 { max-width: 0; opacity: 0; visibility: hidden; }
+.sidebar.is-collapsed .sidebar-toggle { top: calc((var(--global-spacing-8) + var(--semantic-spacing-gap-md) + var(--semantic-spacing-padding-sm)) * 1px); }
+.sidebar-disclosure { display: grid; grid-template-rows: minmax(0, 1fr); opacity: 1; }
+.sidebar-disclosure > div { min-height: 0; overflow: hidden; }
+.sidebar-disclosure[inert] { grid-template-rows: minmax(0, 0fr); opacity: 0; visibility: hidden; margin-block: calc(var(--semantic-spacing-gap-lg) * -0.5px); }
+.sidebar .menu-label { min-width: 0; white-space: nowrap; overflow: hidden; }
+.sidebar-menu-button.is-collapsed .menu-label { position: absolute; width: 0; opacity: 0; visibility: hidden; }
+.sidebar .menu-detail { white-space: nowrap; }
+.sidebar #sidebar-shelves [role="status"] { margin-top: calc(var(--semantic-spacing-gap-md) * 1px); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .sidebar { transition: width 300ms cubic-bezier(.2, .8, .2, 1); }
+  .sidebar-logo { transition: height 300ms cubic-bezier(.2, .8, .2, 1); }
+  .sidebar-toggle { transition: top 300ms cubic-bezier(.2, .8, .2, 1); }
+  .sidebar-toggle .icon { transition: transform 220ms ease; }
+  .sidebar-logo h1 { transition: max-width 300ms ease, opacity 180ms ease, visibility 300ms; }
+  .sidebar-disclosure { transition: grid-template-rows 300ms cubic-bezier(.2, .8, .2, 1), opacity 180ms ease, margin 300ms ease, visibility 300ms; }
+  .sidebar .sidebar-menu-button { transition: height 300ms cubic-bezier(.2, .8, .2, 1), padding 300ms ease; }
+  .sidebar .menu-label { transition: opacity 180ms ease, visibility 180ms; }
+}

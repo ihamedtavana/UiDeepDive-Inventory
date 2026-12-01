@@ -1,11 +1,54 @@
 import searchIcon from '../assets/imgSearchMd.svg'
 import { Badge } from './Badge'
 import { FocusRing } from './FocusRing'
-import type { InputHTMLAttributes, RefObject } from 'react'
-import { useState } from 'react'
-type Props = Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> & { isCollapsed?: boolean; isSelected?: boolean; hasShortcut?: boolean; onExpand?: () => void; inputRef?: RefObject<HTMLInputElement | null> }
-export function Search({ isCollapsed = false, isSelected = false, hasShortcut = true, onExpand, inputRef, ...inputProps }: Props) {
+import { DropdownMenuBase } from './DropdownMenuBase'
+import { DropdownOption } from './DropdownOption'
+import { createPortal } from 'react-dom'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type InputHTMLAttributes, type RefObject } from 'react'
+import './Search.css'
+
+type Suggestion = { value: string; label: string; description: string }
+type Props = Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> & { isInline?: boolean; isCollapsed?: boolean; isSelected?: boolean; hasShortcut?: boolean; onExpand?: () => void; inputRef?: RefObject<HTMLInputElement | null>; suggestions?: Suggestion[]; onSelectSuggestion?: (value: string) => void }
+export function Search({ isInline = false, isCollapsed = false, isSelected = false, hasShortcut = true, onExpand, inputRef, suggestions, onSelectSuggestion, ...inputProps }: Props) {
   const [isPointerFocus, setIsPointerFocus] = useState(false)
-  if (isCollapsed) return <button className="search search--collapsed" type="button" aria-label="Search SKU or bin" onClick={onExpand}><img className="icon" src={searchIcon} alt="" /><FocusRing /></button>
-  return <label className={`search${isSelected ? ' is-selected' : ''}${isPointerFocus ? ' is-pointer-focus' : ''}`}><img className="icon" src={searchIcon} alt="" /><input aria-label="Search SKU or bin" placeholder="Search SKU, bin…" {...inputProps} ref={inputRef} onPointerDown={event => { setIsPointerFocus(true); inputProps.onPointerDown?.(event) }} onBlur={event => { setIsPointerFocus(false); inputProps.onBlur?.(event) }} />{hasShortcut && <Badge>⌘K</Badge>}<FocusRing /></label>
+  const [isOpen, setIsOpen] = useState(false)
+  const [active, setActive] = useState(0)
+  const [position, setPosition] = useState({ left: 0, top: 0 })
+  const root = useRef<HTMLLabelElement>(null), popup = useRef<HTMLDivElement>(null)
+  const id = useId()
+  const isVisible = suggestions !== undefined && isOpen && !isCollapsed && Boolean(String(inputProps.value ?? '').trim())
+  const activeIndex = Math.min(active, Math.max(0, (suggestions?.length ?? 0) - 1))
+  useLayoutEffect(() => {
+    if (isInline || !isVisible || !root.current) return
+    const rect = root.current.getBoundingClientRect()
+    setPosition({ left: rect.left, top: rect.bottom })
+  }, [isInline, isVisible, inputProps.value])
+  useEffect(() => {
+    if (!isVisible) return
+    const dismiss = (event: PointerEvent) => { if (event.target instanceof Node && !root.current?.contains(event.target) && !popup.current?.contains(event.target)) setIsOpen(false) }
+    const close = () => setIsOpen(false)
+    const scroll = (event: Event) => { if (event.target instanceof Node && popup.current?.contains(event.target)) return; close() }
+    document.addEventListener('pointerdown', dismiss)
+    if (isInline) return () => document.removeEventListener('pointerdown', dismiss)
+    window.addEventListener('resize', close)
+    window.addEventListener('scroll', scroll, true)
+    return () => { document.removeEventListener('pointerdown', dismiss); window.removeEventListener('resize', close); window.removeEventListener('scroll', scroll, true) }
+  }, [isInline, isVisible])
+  useEffect(() => { if (isVisible) document.getElementById(`${id}-option-${activeIndex}`)?.scrollIntoView?.({ block: 'nearest' }) }, [activeIndex, isVisible, id, inputProps.value])
+  const select = (value: string) => { setIsOpen(false); onSelectSuggestion?.(value) }
+  if (isCollapsed) return <button className="search search--collapsed" type="button" aria-label={inputProps['aria-label'] ?? 'Search SKU or bin'} onClick={onExpand}><img className="icon" src={searchIcon} alt="" /><FocusRing /></button>
+  const results = isVisible && (<div ref={popup} className="search-suggestions" style={isInline ? undefined : position}><div className="search-suggestions-heading">Search results</div><DropdownMenuBase id={`${id}-menu`} label="Search suggestions">{suggestions?.map((suggestion, index) => <DropdownOption key={suggestion.value} id={`${id}-option-${index}`} isSelected={index === activeIndex} hasSelectionIndicator={false} state={index === activeIndex ? 'Hover' : 'Default'} onPointerMove={() => setActive(index)} onPointerDown={event => event.preventDefault()} onClick={() => select(suggestion.value)} label={<span className="search-suggestion-label"><strong>{suggestion.label}</strong><span>{suggestion.description}</span></span>} />)}</DropdownMenuBase><div className="search-suggestions-footer" role="status">{suggestions?.length ? '↑ ↓ to navigate · Enter to open · Esc to close' : 'No results found. Try a page, product, SKU or bin.'}</div></div>)
+  return <><label ref={root} className={`search${isSelected ? ' is-selected' : ''}${isPointerFocus ? ' is-pointer-focus' : ''}`}><img className="icon" src={searchIcon} alt="" /><input aria-label="Search SKU or bin" placeholder="Search SKU, bin…" {...inputProps} ref={inputRef}
+    role={suggestions ? 'combobox' : inputProps.role} aria-autocomplete={suggestions ? 'list' : undefined} aria-expanded={suggestions ? isVisible : undefined} aria-controls={isVisible ? `${id}-menu` : inputProps['aria-controls']} aria-activedescendant={isVisible && suggestions?.length ? `${id}-option-${activeIndex}` : undefined}
+    onFocus={event => { setIsOpen(true); inputProps.onFocus?.(event) }} onChange={event => { setActive(0); setIsOpen(true); inputProps.onChange?.(event) }}
+    onKeyDown={event => {
+      if (suggestions && !event.nativeEvent.isComposing) {
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); setIsOpen(true); if (suggestions.length) setActive(isVisible ? (activeIndex + (event.key === 'ArrowDown' ? 1 : -1) + suggestions.length) % suggestions.length : event.key === 'ArrowUp' ? suggestions.length - 1 : 0) }
+        else if (event.key === 'Enter' && isVisible && suggestions[activeIndex]) { event.preventDefault(); select(suggestions[activeIndex].value) }
+        else if (event.key === 'Escape' && isVisible) { event.preventDefault(); event.stopPropagation(); setIsOpen(false) }
+        else if (event.key === 'Tab') setIsOpen(false)
+      }
+      inputProps.onKeyDown?.(event)
+    }} onPointerDown={event => { setIsPointerFocus(true); setIsOpen(true); inputProps.onPointerDown?.(event) }} onBlur={event => { setIsPointerFocus(false); setIsOpen(false); inputProps.onBlur?.(event) }} />{hasShortcut && <Badge>⌘K</Badge>}<FocusRing /></label>
+    {results && (isInline ? results : createPortal(results, document.body))}</>
 }

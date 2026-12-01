@@ -332,3 +332,44 @@ body {
 .pagination-chevron--previous { transform: rotate(180deg); }
 .empty-message { color: var(--semantic-colors-text-tertiary-default); font-size: 12px; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+.dashboard-content {
+  container: dashboard / inline-size;
+}
+
+@media (min-width: 1024px) {
+  .dashboard-content .overview-tabs,
+  .dashboard-content .products-section > .section-card-title {
+    flex-wrap: wrap;
+  }
+
+  @container dashboard (width < 67rem) {
+    .overview-cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .activity-layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .shipments-content {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+      gap: calc(var(--semantic-spacing-layout-grid-gap) * 1px);
+    }
+
+    .shipments-summary {
+      grid-column: 1 / -1;
+      margin: 0;
+    }
+
+    .shipment + .shipment {
+      margin: 0;
+      overflow: hidden;
+    }
+
+    .shipment + .shipment::before {
+      content: none;
+    }
+  }
+}

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
+import type { SiteSearchResult } from './siteSearch'
 import type { Period } from './Tab'
+import { useDashboardLayout } from './useDashboardLayout'
 import { Sidebar } from './Sidebar'
 import { TopNavigation } from './TopNavigation'
 import { OverviewTabsDefault } from './OverviewTabsDefault'
@@ -41,6 +43,9 @@ function transitionWarehouse(update: () => void, isEntering: boolean) {
 export function App({ path = '/dashboard', onNavigate }: { path?: string; onNavigate?: (path: string) => void }) {
   const [localPath, setLocalPath] = useState(path)
   const activePath = onNavigate ? path : localPath
+  const layout = useDashboardLayout()
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false)
+  useLayoutEffect(() => setIsDrawerOpen(false), [activePath, layout])
   const routeWarehouse = warehouseById(activePath.split('/')[2] ?? '')
   const currentWarehouse = routeWarehouse ?? warehouseCatalog[0]
   const warehouse = currentWarehouse.name
@@ -68,8 +73,9 @@ export function App({ path = '/dashboard', onNavigate }: { path?: string; onNavi
   const shipmentOpener = useRef<HTMLElement | null>(null)
   const openShipments = () => { shipmentOpener.current = document.activeElement as HTMLElement; navigate(`/warehouses/${currentWarehouse.id}/shipments`) }
   const navigate = (next: string, update?: () => void) => {
+    setIsDrawerOpen(false)
     if (next === activePath) return
-    const commit = () => { update?.(); if (onNavigate) onNavigate(next); else setLocalPath(next) }
+    const commit = () => { setSearchTarget(null); update?.(); if (onNavigate) onNavigate(next); else setLocalPath(next) }
     // Shelf routes commit immediately; warehouse animations defer their update.
     if (selectedShelf || next.includes('/shelves/') || (!isWorkspace && !next.endsWith('/switch') && !next.endsWith('/shipments'))) {
       cancelWarehouseTransition()
@@ -102,8 +108,24 @@ export function App({ path = '/dashboard', onNavigate }: { path?: string; onNavi
   useLayoutEffect(() => { setStockProduct(null) }, [activePath])
   const closeSwitcher = useCallback(() => { const next = dashboardPath(currentWarehouse.id); transitionWarehouse(() => { if (onNavigate) onNavigate(next); else setLocalPath(next) }, false) }, [currentWarehouse.id, onNavigate])
   const closeShipments = useCallback(() => { const next = dashboardPath(currentWarehouse.id); transitionWarehouse(() => { if(onNavigate) onNavigate(next); else setLocalPath(next) }, false); requestAnimationFrame(() => { const opener = shipmentOpener.current; if(opener?.isConnected) opener.focus(); else document.querySelector<HTMLButtonElement>('.shipments-section .accent-action')?.focus() }) }, [currentWarehouse.id,onNavigate])
+  const [searchTarget, setSearchTarget] = useState<(SiteSearchResult & { revision: number }) | null>(null)
+  const openSearchResult = (result: SiteSearchResult) => {
+    setIsDrawerOpen(false)
+    const select = () => { setCustomRange(null); setSearchTarget({ ...result, revision: Date.now() }) }
+    if (result.path === activePath) select()
+    else navigate(result.path, select)
+  }
+  useLayoutEffect(() => {
+    if (!searchTarget || activePath !== searchTarget.path) return
+    const frame = requestAnimationFrame(() => {
+      const selector = searchTarget.section === 'products' ? '.products-section input' : searchTarget.section === 'movements' ? '.activity-column h2' : searchTarget.section === 'shelves' ? '.warehouse-overview h2' : 'main h1, main h2, main h3'
+      const target = document.querySelector<HTMLElement>(selector)
+      if (target) { if (!target.matches('input, button, a')) target.tabIndex = -1; target.scrollIntoView?.({ block: 'start' }); target.focus({ preventScroll: true }) }
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [activePath, searchTarget])
   const hasSampleData = !customRange
-  return <div className={`app-shell${isWorkspace ? ' warehouse-switch-shell' : ''}`}><Sidebar selectedShelf={selectedShelf} onViewShelf={openShelf} deliveries={deliveries} selectedWarehouse={warehouse} isSwitching={isSwitching} isShipments={isShipments} onOpenShipments={openShipments} onOpenDashboard={() => navigate(dashboardPath(currentWarehouse.id))} onOpenWarehouse={() => navigate(switchPath(currentWarehouse.id))} /><main aria-label="Workspace">{isShipments ? <ShipmentsOnRoad onClose={closeShipments}/> : isSwitching ? <SwitchWarehouse key={currentWarehouse.id} selected={warehouse} onClose={closeSwitcher} onSelect={name => navigate(dashboardPath(warehouseCatalog.find(w => w.name === name)!.id), () => { setCustomRange(null); setNotice(name) })} /> : <><TopNavigation warehouse={warehouse} shelf={selectedShelf} /><div className={`main-content${selectedShelf ? ' shelf-detail-content' : ''}`}>{selectedShelf ? <><ShelfSection isDetail shelf={selectedShelf} warehouse={warehouse} deliveries={deliveries} onBack={closeShelf} onShelf={openShelf} onAddStock={setStockProduct} /><InventoryActivity key={`activity-${warehouse}-${selectedShelf}`} shelf={selectedShelf} period="30 days" warehouse={warehouse} deliveries={deliveries} /><ProductsSection key={`products-${warehouse}-${selectedShelf}`} shelf={selectedShelf} period={period} warehouse={warehouse} deliveries={deliveries} onAddStock={setStockProduct} /></> : <>{notice && <StockCallout tone="success" title={`Switched to ${notice}`} action="Dismiss" onAction={()=>setNotice('')}>Dashboard data now reflects this warehouse.</StockCallout>}<OverviewTabsDefault period={period} onSelect={setPeriod} warehouse={warehouse} customRange={customRange} onCustomRange={setCustomRange} />{hasSampleData ? <><OverviewCards period={period} warehouse={warehouse} deliveries={deliveries} /><WarehouseOverview onViewShelf={openShelf} warehouse={warehouse} deliveries={deliveries} onAddStock={setStockProduct} /><InventoryActivity onOpenShipments={openShipments} period={period} warehouse={warehouse} deliveries={deliveries} /><ProductsSection period={period} warehouse={warehouse} deliveries={deliveries} onAddStock={setStockProduct} /></> : <div className="selection-data-empty" role="status">No demo data is available for this selection.</div>}</>}</div></>}</main>
+  return <div className={`app-shell${isWorkspace ? ' warehouse-switch-shell' : ' dashboard-shell'}`}><Sidebar layout={layout} isDrawerOpen={isDrawerOpen} onDrawerChange={setIsDrawerOpen} onSearchNavigate={openSearchResult} selectedShelf={selectedShelf} onViewShelf={openShelf} deliveries={deliveries} selectedWarehouse={warehouse} isSwitching={isSwitching} isShipments={isShipments} onOpenShipments={openShipments} onOpenDashboard={() => navigate(dashboardPath(currentWarehouse.id))} onOpenWarehouse={() => navigate(switchPath(currentWarehouse.id))} /><main aria-label="Workspace">{isWorkspace && layout === 'mobile' && <TopNavigation warehouse={warehouse} page={isShipments ? 'Shipments' : 'Warehouses'} onOpenMenu={() => setIsDrawerOpen(true)} />}{isShipments ? <ShipmentsOnRoad key={searchTarget?.shipmentId} initialShipmentId={searchTarget?.shipmentId} onClose={closeShipments}/> : isSwitching ? <SwitchWarehouse key={currentWarehouse.id} selected={warehouse} onClose={closeSwitcher} onSelect={name => navigate(dashboardPath(warehouseCatalog.find(w => w.name === name)!.id), () => { setCustomRange(null); setNotice(name) })} /> : <><TopNavigation onOpenMenu={layout === 'mobile' ? () => setIsDrawerOpen(true) : undefined} warehouse={warehouse} shelf={selectedShelf} /><div className={`main-content dashboard-content${selectedShelf ? ' shelf-detail-content' : ''}`}>{selectedShelf ? <><ShelfSection isDetail shelf={selectedShelf} warehouse={warehouse} deliveries={deliveries} onBack={closeShelf} onShelf={openShelf} onAddStock={setStockProduct} /><InventoryActivity key={`activity-${warehouse}-${selectedShelf}`} shelf={selectedShelf} period="30 days" warehouse={warehouse} deliveries={deliveries} /><ProductsSection key={`products-${warehouse}-${selectedShelf}-${searchTarget?.revision ?? 0}`} initialQuery={searchTarget?.path === activePath ? searchTarget.productSku : undefined} shelf={selectedShelf} period={period} warehouse={warehouse} deliveries={deliveries} onAddStock={setStockProduct} /></> : <>{notice && <StockCallout tone="success" title={`Switched to ${notice}`} action="Dismiss" onAction={()=>setNotice('')}>Dashboard data now reflects this warehouse.</StockCallout>}<OverviewTabsDefault period={period} onSelect={setPeriod} warehouse={warehouse} customRange={customRange} onCustomRange={setCustomRange} />{hasSampleData ? <><OverviewCards period={period} warehouse={warehouse} deliveries={deliveries} /><WarehouseOverview onViewShelf={openShelf} warehouse={warehouse} deliveries={deliveries} onAddStock={setStockProduct} /><InventoryActivity onOpenShipments={openShipments} period={period} warehouse={warehouse} deliveries={deliveries} /><ProductsSection key={`products-${searchTarget?.revision ?? 0}`} initialQuery={searchTarget?.path === activePath ? searchTarget.productSku : undefined} period={period} warehouse={warehouse} deliveries={deliveries} onAddStock={setStockProduct} /></> : <div className="selection-data-empty" role="status">No demo data is available for this selection.</div>}</>}</div></>}</main>
     {stockProduct && <AddStockPanel key={`${stockProduct.sku}-${stockProduct.defaultBin}`} product={stockProduct} warehouse={warehouse} deliveries={deliveries} onInventoryChange={setDeliveries} onClose={() => setStockProduct(null)} />}
   </div>
 }

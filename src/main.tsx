@@ -7,6 +7,8 @@ import '@fontsource/roboto/700.css'
 import { AppRouter } from './components/AppRouter'
 import './tokens/tokens.css'
 import './components/App.css'
+import './components/DashboardResponsive.css'
+import './components/MapWorkspaceResponsive.css'
 
 const root = document.getElementById('root')
 

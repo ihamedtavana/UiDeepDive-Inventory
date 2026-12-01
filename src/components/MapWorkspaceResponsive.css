@@ -1,0 +1,106 @@
+.workspace-view-picker { display: none; }
+
+@media (width < 1200px) {
+  .app-shell.warehouse-switch-shell {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+  .app-shell.warehouse-switch-shell > main { height: auto; min-height: calc(100dvh - var(--semantic-spacing-layout-page-gutter) * 2px); overflow: clip; }
+  .warehouse-switch-shell .navigation-drawer .sidebar { height: auto; }
+  .warehouse-switch-workspace, .shipments-workspace {
+    --map-gap: calc(var(--semantic-spacing-gap-xl) * 1px);
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-width: 0;
+  }
+  .warehouse-list-panel, .shipment-list-panel { display: contents; }
+  .workspace-view-picker {
+    display: block;
+    padding: 0 var(--map-gap) var(--map-gap);
+  }
+  .workspace-view-picker .tab { width: fit-content; max-width: 100%; }
+  .workspace-view-picker .tab-button { min-width: calc(var(--global-spacing-16) * 1px); }
+  .warehouse-list, .shipment-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%,18rem),1fr));
+    align-content: start;
+    flex: none;
+    overflow: visible;
+  }
+  [data-view="list"] > :is(.warehouse-map, .shipment-route-map),
+  [data-view="map"] :is(.warehouse-search, .warehouse-list-caption, .warehouse-list, .shipment-search, .shipment-list-caption, .shipment-list) {
+    display: none;
+  }
+  .warehouse-switch-workspace > .switch-action-bar { border-right: 0; }
+  .switch-action-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    padding-bottom: max(var(--map-gap), env(safe-area-inset-bottom));
+  }
+  .switch-action-from, .switch-action-buttons { flex-wrap: wrap; }
+  .switch-action-buttons .button { white-space: normal; }
+  .warehouse-map, .shipment-route-map {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: var(--map-gap);
+    padding: var(--map-gap);
+    border-top: 1px solid var(--semantic-colors-border-primary-default);
+  }
+  .warehouse-map-viewport, .shipment-map-viewport {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: clamp(14rem, 50svh, 32rem);
+    border: 1px solid var(--semantic-colors-border-primary-default);
+    border-radius: calc(var(--semantic-radius-md) * 1px);
+  }
+  .shipment-map-viewport { container-type: inline-size; }
+  .map-route-label[data-placement] {
+    left: 0;
+    max-width: 100%;
+    translate: clamp(0px, calc(var(--pin-x) - 50%), calc(100cqw - 100%)) 0;
+    pointer-events: none;
+  }
+  .map-route-label[data-placement="above"] { transform: translateY(-100%); }
+  .warehouse-map-controls, .shipment-map-controls {
+    order: -1;
+    position: static;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  .warehouse-map-controls > div, .shipment-map-controls > div { flex-direction: row; }
+  .warehouse-map-popover, .route-summary-card {
+    position: static;
+    width: 100%;
+    min-width: 0;
+  }
+  .warehouse-map-pointer { display: none; }
+  .warehouse-map-legend, .shipment-map-legend {
+    position: static;
+    align-self: flex-start;
+    max-width: 100%;
+    flex-wrap: wrap;
+    row-gap: calc(var(--semantic-spacing-gap-sm) * 1px);
+  }
+  .warehouse-map-popover .badges, .warehouse-map-popover-heading,
+  .route-summary-card header, .route-summary-progress > div:first-child, .route-summary-card footer { flex-wrap: wrap; }
+  .route-summary-card header small, .warehouse-map-popover small { white-space: normal; }
+}
+
+@media (height < 36rem) and (width < 1200px) {
+  .switch-action-bar { position: static; }
+}
+
+@media (width < 640px) {
+  .warehouse-switch-shell { display: block; padding: 0; }
+  .app-shell.warehouse-switch-shell > main { border-radius: 0; min-height: 100dvh; }
+  .warehouse-switch-shell .top-navigation { position: relative; }
+  .shipment-card-vehicle { max-width: 65%; object-fit: contain; right: -17%; }
+  .warehouse-list-heading { flex-wrap: wrap; }
+  .switch-action-selection { gap: calc(var(--semantic-spacing-gap-md) * 1px); }
+}

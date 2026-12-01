@@ -3,6 +3,8 @@ import { SectionCard } from './SectionCard'
 import { SectionCardTitle } from './SectionCardTitle'
 import { PercentageContainer } from './PercentageContainer'
 import { ShelfCard } from './ShelfCard'
+import { useDashboardLayout } from './useDashboardLayout'
+import { useListPreview } from './useListPreview'
 import { NeedsRestock } from './NeedsRestock'
 import { SHELF_CATALOG } from './inventoryCatalog'
 import { inventorySummary, type StockDelivery, type StockProduct } from './stockInventory'
@@ -21,7 +23,13 @@ export function WarehouseOverview({ warehouse, deliveries, onAddStock, onViewShe
   const restock = shelves.length - healthy
   const low = shelves.filter(({ summary, stockHealth }) => summary.used > 0 && stockHealth < 50).length
 
-  return <SectionCard className="warehouse-overview">
+  const layout = useDashboardLayout()
+  const limit = layout === 'mobile' ? 2 : layout === 'tablet' ? 4 : Infinity
+  const preview = useListPreview(shelves, limit, 'shelves')
+  const needsRestock = <NeedsRestock limit={limit} warehouse={warehouse} deliveries={deliveries} onAddStock={onAddStock} />
+
+  return <>{layout !== 'desktop' && needsRestock}
+    <SectionCard className="warehouse-overview">
     <SectionCardTitle icon={home} hasChevron isExpanded={isExpanded} controlsId={contentId} onToggle={() => setIsExpanded(expanded => !expanded)}>Warehouse Overview</SectionCardTitle>
     <div id={contentId} className="section-disclosure" inert={!isExpanded} aria-hidden={!isExpanded || undefined}>
       <div className="section-disclosure-body">
@@ -30,7 +38,7 @@ export function WarehouseOverview({ warehouse, deliveries, onAddStock, onViewShe
             <div className="summary-stat" key={label}><strong>{value}</strong><span>{index > 0 && <i className={`status status--${index === 1 ? 'success' : index === 2 ? 'warning' : 'error'}`} />}{label}</span></div>)}
             <div className="summary-capacity"><div><strong>{total.percentage}%</strong><span>Capacity Used</span></div><PercentageContainer percentage={total.percentage} /></div>
           </div>
-          <div className="shelf-grid">{shelves.map(({ summary, stockHealth, ...shelf }) => {
+          <div className="shelf-grid" id={preview.listId}>{preview.items.map(({ summary, stockHealth, ...shelf }) => {
             const reserved = summary.bins.reduce((sum, bin) => sum + Math.min(bin.used, Math.floor(bin.product.initial / 6)), 0)
             return <ShelfCard key={shelf.code} onViewShelf={() => onViewShelf(shelf.code)} shelf={{
               ...shelf, name: shelf.category,
@@ -39,9 +47,10 @@ export function WarehouseOverview({ warehouse, deliveries, onAddStock, onViewShe
               status: summary.used === 0 ? 'out' : stockHealth < 50 ? 'low' : undefined,
             }} />
           })}</div>
+          {preview.toggle}
         </div>
-        <NeedsRestock warehouse={warehouse} deliveries={deliveries} onAddStock={onAddStock} />
+        {layout === 'desktop' && needsRestock}
       </div>
     </div>
-  </SectionCard>
+  </SectionCard></>
 }

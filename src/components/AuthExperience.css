@@ -107,3 +107,57 @@
 
 .auth-demo-scenario { display: flex; flex-direction: column; gap: calc(var(--semantic-spacing-gap-sm) * 1px); }
 .auth-demo-panel h3 { font-size: calc(var(--semantic-typography-label-md-default-fontsize) * 1px); font-weight: var(--semantic-typography-title-md-weight); }
+
+/* Keep the two desktop panels within the available width between tablet and desktop. */
+.auth-surface { max-width: 100%; }
+.auth-surface.has-brand-panel > .auth-panel,
+.auth-surface.has-brand-panel > .auth-brand-panel { width: 50%; min-width: 0; }
+.auth-card, .auth-welcome-content, .auth-id-badge { max-width: 100%; min-width: 0; }
+.auth-badge-body { overflow-wrap: anywhere; text-align: center; }
+
+@media (width < 1024px) {
+  .auth-page {
+    --auth-inset: calc(var(--semantic-spacing-layout-page-gutter) * 1px);
+    min-height: 100dvh;
+    padding: var(--auth-inset);
+  }
+  .auth-surface, .auth-surface.has-brand-panel, .auth-surface.is-welcome {
+    width: min(100%, 36rem);
+    flex-direction: column;
+    min-height: min(48rem, calc(100dvh - 2 * var(--auth-inset)));
+    transition: none;
+  }
+  .auth-panel, .auth-surface.has-brand-panel > .auth-panel {
+    width: 100%;
+    min-width: 0;
+    flex: 1;
+    padding: calc(var(--semantic-spacing-padding-lg) * 1px);
+  }
+  .auth-brand-header { position: relative; height: auto; min-height: calc(var(--global-spacing-10) * 1px); }
+  .auth-brand-header .auth-demo { position: static; }
+  .auth-demo-panel {
+    width: min(100%, 24rem);
+    max-height: calc(100dvh - var(--global-spacing-20) * 1px);
+    overscroll-behavior: contain;
+  }
+  .auth-demo-row > span { min-width: 0; overflow-wrap: anywhere; }
+  .auth-demo-row .button { flex: none; }
+  .auth-body, .auth-brand-disclosure { min-width: 0; }
+  .auth-brand-disclosure { align-self: center; }
+  .auth-surface.has-brand-panel > .auth-brand-panel {
+    width: 100%;
+    border-left: 0;
+    border-top: 1px solid var(--semantic-colors-border-primary-default);
+  }
+  .auth-brand-panel .auth-brand-canvas { min-height: 0; height: clamp(12rem, 40svh, 22rem); }
+  .auth-brand-mark { max-width: 32%; }
+  .auth-links, .auth-photo-actions { flex-wrap: wrap; gap: calc(var(--semantic-spacing-gap-md) * 1px); }
+  .auth-profile-photo { flex-wrap: wrap; }
+  .auth-otp-boxes { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .auth-page .callout { flex-wrap: wrap; }
+}
+@media (width < 640px) {
+  .auth-surface, .auth-surface.has-brand-panel, .auth-surface.is-welcome {
+    min-height: calc(100dvh - 2 * var(--auth-inset));
+  }
+}

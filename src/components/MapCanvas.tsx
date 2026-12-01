@@ -24,7 +24,7 @@ export function MapCanvas({ current, selected, source, isDisabled = false, onSel
   const camera = useRef(initial)
   const animation = useRef(0)
   const drag = useRef<{ x:number; y:number; view:Camera } | null>(null)
-  const container = useRef<HTMLElement>(null)
+  const container = useRef<HTMLDivElement>(null)
   const fit = Math.min(size.width/MAP_WIDTH,size.height/MAP_HEIGHT)
   const offsetX = (size.width-MAP_WIDTH*fit)/2, offsetY = (size.height-MAP_HEIGHT*fit)/2
   useEffect(() => {
@@ -73,8 +73,8 @@ export function MapCanvas({ current, selected, source, isDisabled = false, onSel
   const isRight=selected.id==='fra' && x+326<size.width
   const isVisible=x>=0 && x<=size.width && y>=0 && y<=size.height
   const endDrag=() => {drag.current=null;setIsDragging(false)}
-  return <section ref={container} className={`warehouse-map${isDragging?' is-dragging':''}`} aria-label="Warehouse network map">
-    <svg viewBox={`0 0 ${size.width} ${size.height}`} aria-label="Interactive warehouse map"
+  return <section className={`warehouse-map${isDragging?' is-dragging':''}`} aria-label="Warehouse network map">
+    <div className="warehouse-map-viewport" ref={container}><svg viewBox={`0 0 ${size.width} ${size.height}`} aria-label="Interactive warehouse map"
       onPointerDown={event=>{if(event.button!==0||(event.target as Element).closest('[role="button"]'))return;cancelAnimationFrame(animation.current);drag.current={x:event.clientX,y:event.clientY,view:camera.current};setIsDragging(true);event.currentTarget.setPointerCapture(event.pointerId)}}
       onPointerMove={event=>{const d=drag.current;if(d)move({k:d.view.k,x:d.view.x+(event.clientX-d.x)/fit,y:d.view.y+(event.clientY-d.y)/fit},true)}}
       onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={endDrag}>
@@ -86,7 +86,7 @@ export function MapCanvas({ current, selected, source, isDisabled = false, onSel
         </g>
       </g>
       {warehouseCatalog.map(w=><MapMarker key={w.id} warehouse={{...w,point:project(w.point)}} state={w.id===selected.id?'Selected':'Default'} isCurrent={w.id===current.id} scale={1} isDisabled={isDisabled || w.isDisabled} onHover={isHovered=>setHoveredId(isHovered?w.id:null)} onSelect={()=>onSelect(w)}/>)}
-    </svg>
+    </svg></div>
     {isVisible&&<MapPopover warehouse={selected} status={selected.id===current.id?'Current':'Selected'} placement={isRight?'Right':'Above'} x={x} y={y} viewport={size}/>}
     <div className="warehouse-map-controls"><Button onClick={()=>move(initial)}><img src={globe} alt=""/>Show all warehouses</Button><div><Button isIconOnly className="warehouse-map-zoom" aria-label="Zoom in" disabled={view.k>=8} onClick={()=>zoom(1.6)}><img src={zoomIn} alt=""/></Button><Button isIconOnly className="warehouse-map-zoom" aria-label="Zoom out" disabled={view.k<=1} onClick={()=>zoom(1/1.6)}><img src={zoomOut} alt=""/></Button></div></div>
     <div className="warehouse-map-legend"><span><i className="warehouse-legend-marker"/>Warehouse</span><span><i className="warehouse-legend-route"/>Transfer route</span><span><img src={dot} alt=""/>Goods in transit</span></div>

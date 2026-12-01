@@ -165,3 +165,20 @@
   .panel[open], .panel::backdrop, .callout, .spinner { animation: none; }
   .defaultBin, .detailedFields { transition: none; }
 }
+
+@media (width < 640px) {
+  .panel { width: min(100%, 560px); height: 100dvh; }
+  .quantityRow, .reviewBox, .fields { grid-template-columns: minmax(0, 1fr); }
+  .quantityBox, .reviewBox > svg { justify-self: center; max-width: 100%; }
+  .successHero > svg, .reviewBox > svg { max-width: 100%; height: auto; }
+  .modeRow { align-items: flex-start; flex-direction: column; }
+  .defaultBin[data-hidden] { display: none; }
+  .footer { flex-wrap: wrap; padding-bottom: max(var(--gap-xl), env(safe-area-inset-bottom)); }
+  .footerHint { flex: 1 1 6rem; }
+  .product { flex-wrap: wrap; }
+  .product :global(.product-identity) { flex: 1 1 8rem; }
+  .product :global(.product-identity strong) { white-space: normal; }
+  .binHeading, .callout, .undo { flex-wrap: wrap; }
+  .binRow { gap: var(--gap-sm); }
+  .binRow :global(button) { white-space: normal; }
+}

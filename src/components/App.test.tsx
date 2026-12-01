@@ -42,7 +42,7 @@ it('collapses and expands the sidebar and preserves shelf labels', () => {
   render(<App />)
   fireEvent.click(screen.getByRole('button', { name: 'Collapse sidebar' }))
   expect(screen.getByRole('button', { name: 'Expand sidebar' }).getAttribute('aria-expanded')).toBe('false')
-  expect(screen.queryByLabelText('Current warehouse')).toBeNull()
+  expect(screen.queryByRole('region', { name: 'Current warehouse' })).toBeNull()
   expect(screen.getByLabelText('Graphic Cards A1')).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'Expand sidebar' }))
   expect(screen.getByLabelText('Current warehouse')).toBeTruthy()
@@ -170,4 +170,27 @@ it('shows Low Stock only below 50% shelf health and preserves Out Of Stock for e
   expect(within(cooling).getByText('Out Of Stock').closest('.card-title')).toBeTruthy()
   const available = within(cooling).getByText('Available').parentElement!
   expect(within(available).getByText('0')).toBeTruthy()
+})
+
+it('adapts shelf previews and navigation on resize while keeping the product search', () => {
+  vi.stubGlobal('innerWidth', 390)
+  render(<App />)
+  const search = screen.getByRole('textbox', { name: 'Search products' })
+  fireEvent.change(search, { target: { value: 'MBD-0104' } })
+  expect(screen.getByRole('button', { name: 'Open navigation' })).toBeTruthy()
+  expect(screen.getAllByRole('button', { name: /^View Shelf / })).toHaveLength(2)
+  fireEvent.click(screen.getByRole('button', { name: 'Show all 8 shelves' }))
+  expect(screen.getAllByRole('button', { name: /^View Shelf / })).toHaveLength(8)
+  fireEvent.click(screen.getByRole('button', { name: 'Show fewer shelves' }))
+
+  vi.stubGlobal('innerWidth', 768)
+  fireEvent.resize(window)
+  expect(screen.getByRole('button', { name: 'Expand sidebar' })).toBeTruthy()
+  expect(screen.getAllByRole('button', { name: /^View Shelf / })).toHaveLength(4)
+
+  vi.stubGlobal('innerWidth', 1440)
+  fireEvent.resize(window)
+  expect(screen.getAllByRole('button', { name: /^View Shelf / })).toHaveLength(8)
+  expect(screen.queryByRole('button', { name: 'Show all 8 shelves' })).toBeNull()
+  expect((screen.getByRole('textbox', { name: 'Search products' }) as HTMLInputElement).value).toBe('MBD-0104')
 })
