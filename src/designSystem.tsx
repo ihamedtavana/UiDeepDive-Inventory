@@ -10,6 +10,7 @@ import { ButtonDocumentation } from './components/ButtonDocumentation'
 import { CalloutDocumentation } from './components/CalloutDocumentation'
 import { ChartDocumentation } from './components/ChartDocumentation'
 import { ColorFoundation } from './components/ColorFoundation'
+import { DateRangeDocumentation } from './components/DateRangeDocumentation'
 import { DropdownDocumentation } from './components/DropdownDocumentation'
 import { IconographyFoundation } from './components/IconographyFoundation'
 import { InputFieldDocumentation } from './components/InputFieldDocumentation'
@@ -67,6 +68,7 @@ const pages = new Map([
   ['/designsystem/components/button', ButtonDocumentation],
   ['/designsystem/components/callout', CalloutDocumentation],
   ['/designsystem/components/chart', ChartDocumentation],
+  ['/designsystem/components/date-range', DateRangeDocumentation],
   ['/designsystem/components/dropdown', DropdownDocumentation],
   ['/designsystem/components/map', MapDocumentation],
   ['/designsystem/components/pagination', PaginationDocumentation],

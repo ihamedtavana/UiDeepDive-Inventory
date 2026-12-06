@@ -4,6 +4,17 @@ import { TabButton } from './TabButton'
 
 type Props = { sections: readonly (readonly [label: string, id: string])[]; label: string }
 
+function revealSectionLink(scroller: HTMLElement, link: HTMLElement) {
+  const viewport = scroller.getBoundingClientRect()
+  const bounds = link.getBoundingClientRect()
+  const fadeWidth = scroller.dataset.hasMore === 'true'
+    ? parseFloat(getComputedStyle(scroller).getPropertyValue('--semantic-spacing-gap-2xl')) || 0
+    : 0
+  const rightEdge = viewport.right - fadeWidth
+  if (bounds.left < viewport.left) scroller.scrollLeft += bounds.left - viewport.left
+  else if (bounds.right > rightEdge) scroller.scrollLeft += bounds.right - rightEdge
+}
+
 export function DesignSystemSectionLinks({ sections, label }: Props) {
   const scroller = useRef<HTMLDivElement>(null)
   const getHash = () => window.location.hash.slice(1)
@@ -61,17 +72,15 @@ export function DesignSystemSectionLinks({ sections, label }: Props) {
   useEffect(() => {
     const element = scroller.current
     const activeLink = element?.querySelector<HTMLElement>('[aria-current="location"]')
-    if (!element || !activeLink) return
-    const viewport = element.getBoundingClientRect()
-    const link = activeLink.getBoundingClientRect()
-    const fadeWidth = element.dataset.hasMore === 'true' ? parseFloat(getComputedStyle(element).getPropertyValue('--semantic-spacing-gap-2xl')) : 0
-    const rightEdge = viewport.right - (Number.isFinite(fadeWidth) ? fadeWidth : 0)
-    if (link.left < viewport.left) element.scrollLeft += link.left - viewport.left
-    else if (link.right > rightEdge) element.scrollLeft += link.right - rightEdge
+    if (element && activeLink) revealSectionLink(element, activeLink)
   }, [activeSection])
 
   return <nav className="docs-section-links" aria-label={label}>
-    <div className="docs-tabs-scroller" ref={scroller}>
+    <div className="docs-tabs-scroller" ref={scroller} onFocus={event => {
+      if (event.target instanceof HTMLAnchorElement && event.target.matches(':focus-visible')) {
+        revealSectionLink(event.currentTarget, event.target)
+      }
+    }}>
       <div className="date-controls">
         <Tab label={label}>
           {sections.map(([title, id], index) => <TabButton key={id} href={`#${id}`}
