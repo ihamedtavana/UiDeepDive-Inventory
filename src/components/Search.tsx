@@ -1,5 +1,6 @@
 import searchIcon from '../assets/imgSearchMd.svg'
 import { FocusRing } from './FocusRing'
+import { Badge } from './Badge'
 import { DropdownMenuBase } from './DropdownMenuBase'
 import { DropdownOption } from './DropdownOption'
 import { scrollPopoverItemIntoView } from './useAnchoredPopover'
@@ -8,8 +9,8 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type InputHTMLAttr
 import './Search.css'
 
 type Suggestion = { value: string; label: string; description: string }
-type Props = Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> & { isInline?: boolean; isCollapsed?: boolean; isSelected?: boolean; onExpand?: () => void; inputRef?: RefObject<HTMLInputElement | null>; suggestions?: Suggestion[]; onSelectSuggestion?: (value: string) => void }
-export function Search({ isInline = false, isCollapsed = false, isSelected = false, onExpand, inputRef, suggestions, onSelectSuggestion, ...inputProps }: Props) {
+type Props = Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> & { icon?: string; hasShortcut?: boolean; isInline?: boolean; isCollapsed?: boolean; isSelected?: boolean; onExpand?: () => void; inputRef?: RefObject<HTMLInputElement | null>; suggestions?: Suggestion[]; onSelectSuggestion?: (value: string) => void }
+export function Search({ icon = searchIcon, hasShortcut = false, isInline = false, isCollapsed = false, isSelected = false, onExpand, inputRef, suggestions, onSelectSuggestion, ...inputProps }: Props) {
   const [isPointerFocus, setIsPointerFocus] = useState(false)
   const [isOpen, setIsOpen] = useState(false)
   const [active, setActive] = useState(0)
@@ -41,9 +42,9 @@ export function Search({ isInline = false, isCollapsed = false, isSelected = fal
     if (option && list) scrollPopoverItemIntoView(option, list)
   }, [activeIndex, isVisible, id, inputProps.value])
   const select = (value: string) => { setIsOpen(false); onSelectSuggestion?.(value) }
-  if (isCollapsed) return <button className="search search--collapsed" type="button" aria-label={inputProps['aria-label'] ?? 'Search SKU or bin'} onClick={onExpand}><img className="icon" src={searchIcon} alt="" /><FocusRing /></button>
+  if (isCollapsed) return <button className="search search--collapsed" type="button" aria-label={inputProps['aria-label'] ?? 'Search SKU or bin'} onClick={onExpand}><img className="icon" src={icon} alt="" /><FocusRing /></button>
   const results = isVisible && (<div ref={popup} className="search-suggestions" style={isInline ? undefined : position}><div className="search-suggestions-heading">Search results</div><DropdownMenuBase id={`${id}-menu`} label="Search suggestions">{suggestions?.map((suggestion, index) => <DropdownOption key={suggestion.value} id={`${id}-option-${index}`} isSelected={index === activeIndex} hasSelectionIndicator={false} state={index === activeIndex ? 'Hover' : 'Default'} onPointerMove={() => setActive(index)} onPointerDown={event => event.preventDefault()} onClick={() => select(suggestion.value)} label={<span className="search-suggestion-label"><strong>{suggestion.label}</strong><span>{suggestion.description}</span></span>} />)}</DropdownMenuBase><div className="search-suggestions-footer" role="status">{suggestions?.length ? '↑ ↓ to navigate · Enter to open · Esc to close' : 'No results found. Try a page, product, SKU or bin.'}</div></div>)
-  return <><label ref={root} className={`search${isSelected ? ' is-selected' : ''}${isPointerFocus ? ' is-pointer-focus' : ''}`}><img className="icon" src={searchIcon} alt="" /><input aria-label="Search SKU or bin" placeholder="Search SKU, bin…" {...inputProps} ref={inputRef}
+  return <><label ref={root} className={`search${isSelected ? ' is-selected' : ''}${isPointerFocus ? ' is-pointer-focus' : ''}`}><img className="icon" src={icon} alt="" /><input aria-label="Search SKU or bin" placeholder="Search SKU, bin…" {...inputProps} ref={inputRef}
     role={suggestions ? 'combobox' : inputProps.role} aria-autocomplete={suggestions ? 'list' : undefined} aria-expanded={suggestions ? isVisible : undefined} aria-controls={isVisible ? `${id}-menu` : inputProps['aria-controls']} aria-activedescendant={isVisible && suggestions?.length ? `${id}-option-${activeIndex}` : undefined}
     onFocus={event => { setIsOpen(true); inputProps.onFocus?.(event) }} onChange={event => { setActive(0); setIsOpen(true); inputProps.onChange?.(event) }}
     onKeyDown={event => {
@@ -54,6 +55,6 @@ export function Search({ isInline = false, isCollapsed = false, isSelected = fal
         else if (event.key === 'Tab') setIsOpen(false)
       }
       inputProps.onKeyDown?.(event)
-    }} onPointerDown={event => { setIsPointerFocus(true); setIsOpen(true); inputProps.onPointerDown?.(event) }} onBlur={event => { setIsPointerFocus(false); setIsOpen(false); inputProps.onBlur?.(event) }} /><FocusRing /></label>
+    }} onPointerDown={event => { setIsPointerFocus(true); setIsOpen(true); inputProps.onPointerDown?.(event) }} onBlur={event => { setIsPointerFocus(false); setIsOpen(false); inputProps.onBlur?.(event) }} />{hasShortcut && <Badge>⌘K</Badge>}<FocusRing /></label>
     {results && (isInline ? results : createPortal(results, document.body))}</>
 }

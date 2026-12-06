@@ -5,6 +5,7 @@ import { useListPreview } from './useListPreview'
 import { Badge } from './Badge'
 import { ChartTooltip } from './ChartTooltip'
 import { Button } from './Button'
+import { ShipmentCard, type DashboardShipment } from './ShipmentCard'
 import { TabButton } from './TabButton'
 import { SectionCard } from './SectionCard'
 import { SectionCardTitle } from './SectionCardTitle'
@@ -15,11 +16,6 @@ import { customMovementBars, movementRows, movementDateFormatter, periodMovement
 import chartIcon from '../assets/remaining1_imgBarChart11.svg'
 import trendIcon from '../assets/remaining1_imgTrendUp01.svg'
 import truckIcon from '../assets/remaining1_imgTruck2.svg'
-import shipmentIcon from '../assets/remaining1_imgTruck01.svg'
-import checkIcon from '../assets/remaining1_imgCheck.svg'
-import packageIcon from '../assets/remaining1_imgPackage.svg'
-import clockIcon from '../assets/remaining1_imgClock.svg'
-import mapIcon from '../assets/remaining1_imgMap01.svg'
 import van from '../assets/remaining1_imgWhiteMercedesStyleSprinterVanSideProfile2.webp'
 import truck from '../assets/remaining1_imgWhiteAtegoBoxTruckProfile1.webp'
 import lorry from '../assets/remaining1_imgMercedesBenzActrosSideProfile1.webp'
@@ -37,7 +33,7 @@ const chartData: Record<PresetPeriod, { label: string; detail: string; incoming:
   '90 days': [1100, 1120, 1150, 1120, 1180, 1290].map((incoming, i) => ({ label: ['Aug 3', 'Aug 18', 'Sep 2', 'Sep 17', 'Oct 2', 'Oct 17'][i], detail: ['Aug 3–17', 'Aug 18–Sep 1', 'Sep 2–16', 'Sep 17–Oct 1', 'Oct 2–16', 'Oct 17–31'][i] + ', 2026', incoming, outgoing: [1000, 1050, 1080, 1050, 1120, 1190][i] })),
 }
 
-const shipments = [
+const shipments: DashboardShipment[] = [
   {id:'SHP-2041',vehicle:'Mercedes-Benz Atego 818',status:'Loading',image:van,destination:'Center-02',end:'04 Nov',units:'410',percent:0,km:'550'},
   {id:'SHP-2043',vehicle:'Mercedes-Benz Atego 818',status:'In Transit',image:truck,destination:'WH-01',end:'06 Nov',units:'700',percent:51,km:'980'},
   {id:'SHP-2044',vehicle:'Mercedes-Benz Actros 1845',status:'Delivered',image:lorry,destination:'WH-01',end:'06 Nov',units:'1200',percent:100,km:'940'},
@@ -88,7 +84,7 @@ export function InventoryActivity({ period, warehouse, deliveries, onOpenShipmen
       </div>
     </SectionCard>
     <SectionCard className="shipments-section"><SectionCardTitle icon={truckIcon} hasChevron isExpanded={isShipmentsExpanded} controlsId={shipmentsId} onToggle={() => setIsShipmentsExpanded(expanded => !expanded)} action={<Badge>4</Badge>}>Shipments On Road</SectionCardTitle>
-      <div id={shipmentsId} className="section-disclosure" inert={!isShipmentsExpanded} aria-hidden={!isShipmentsExpanded || undefined}><div className="section-disclosure-body"><div id={shipmentPreview.listId} className="shipments-content"><div className="shipments-summary"><span>3 Active　/　1 Delivered</span><Button hierarchy="primary" appearance="ghost" className="accent-action" onClick={onOpenShipments}>View All</Button></div>{shipmentPreview.items.map(s=><article className="shipment" key={s.id}><div className="shipment-top"><div><strong>{s.id}</strong><p>{s.vehicle}</p><Badge tone={s.status==='Delivered'?'success':s.status==='In Transit'?'warning':'brand'}>{s.status}</Badge></div><img src={s.image} alt="" /></div><div className="shipment-route"><div className="route-labels"><strong>New York Central</strong><strong>{s.destination}</strong></div><div className="shipment-progress" role="progressbar" aria-label={`Shipment ${s.id} progress`} aria-valuenow={s.percent} aria-valuemin={0} aria-valuemax={100}><span className={`shipment-track${s.percent===100?' is-complete':''}`}><span style={{width:`${s.percent}%`}} /></span><i className={`shipment-marker${s.percent===100?' is-complete':''}`} style={{left:`calc(12px + (100% - 24px) * ${s.percent / 100})`}}><img src={s.percent===100?checkIcon:shipmentIcon} alt="" /></i></div><div className="route-dates"><span>01 Nov</span><span>{s.end}</span></div></div><div className="shipment-metrics"><span><img className="icon" src={packageIcon} alt="" />{s.units} <small>Units</small></span><span><img className="icon" src={clockIcon} alt="" />{s.percent}%</span><span><img className="icon" src={mapIcon} alt="" />{s.km} <small>KM</small></span></div></article>)}{shipmentPreview.toggle}</div></div></div>
+      <div id={shipmentsId} className="section-disclosure" inert={!isShipmentsExpanded} aria-hidden={!isShipmentsExpanded || undefined}><div className="section-disclosure-body"><div id={shipmentPreview.listId} className="shipments-content"><div className="shipments-summary"><span>3 Active　/　1 Delivered</span><Button hierarchy="primary" appearance="ghost" className="accent-action" onClick={onOpenShipments}>View All</Button></div>{shipmentPreview.items.map(shipment => <ShipmentCard key={shipment.id} shipment={shipment} />)}{shipmentPreview.toggle}</div></div></div>
     </SectionCard>
   </div>
 }

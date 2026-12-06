@@ -121,6 +121,49 @@
 .stepperValue input:focus { outline: none; }
 .stepper :global(.button) { border: none; }
 .stepper :global(.button > span:first-child) { font-size: calc(var(--global-type-size-lg) * 1px); }
+
+.stepperDocumentation {
+  --gap-xs: calc(var(--semantic-spacing-gap-xs) * 1px);
+  --gap-sm: calc(var(--semantic-spacing-gap-sm) * 1px);
+  --gap-md: calc(var(--semantic-spacing-gap-md) * 1px);
+  --subtle: var(--semantic-colors-background-surface-secondary-default);
+  --border: var(--semantic-colors-border-primary-default);
+  --foreground: var(--semantic-colors-text-primary-default);
+  --muted: var(--semantic-colors-text-tertiary-default);
+  --error: var(--semantic-colors-feedback-error-primary-text);
+  --radius: calc(var(--semantic-radius-md) * 1px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-md);
+}
+.stepperDocumentation .stepper {
+  min-height: calc(var(--global-spacing-14) * 1px);
+  background: var(--semantic-colors-background-surface-primary-default);
+}
+.stepperDocumentation .stepper:has(input:disabled) { background: var(--subtle); }
+.stepperDocumentation .stepperValue input {
+  field-sizing: content;
+  min-width: 1ch;
+  max-width: 3ch;
+  line-height: calc(var(--semantic-typography-display-lg-lineheight) * 1px);
+  font-weight: var(--semantic-typography-display-lg-weight);
+}
+.stepperDocumentation .stepperValue input::placeholder { color: var(--muted); opacity: 1; }
+.stepperDecrease, .stepperIncrease {
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  mask-repeat: no-repeat;
+  mask-position: center;
+}
+.stepperDecrease { mask-image: url('../assets/design-system/quantity-decrease.svg'); }
+.stepperIncrease { mask-image: url('../assets/design-system/quantity-increase.svg'); }
+:global([data-stepper-preview="Pressed"]) .stepper { border-color: var(--semantic-colors-border-accent-default); }
+:global([data-stepper-preview="Focused"]) .stepper {
+  outline: var(--focus-ring-width) solid var(--component-focus-ring-color);
+  outline-offset: var(--gap-xs);
+  clip-path: inset(0 0 calc(-1 * (var(--gap-xs) + var(--focus-ring-width))));
+}
 .presets { display: flex; gap: var(--gap-md); flex-wrap: wrap; }
 .stats { border-top: 1px solid var(--border); padding-top: var(--gap-lg); display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap-md); }
 .stats div { display: flex; flex-direction: column-reverse; gap: var(--gap-xs); }
@@ -157,10 +200,60 @@
 .binRow :global(button:disabled) { background: var(--semantic-colors-background-surface-tertiary-default); }
 .binRow :global(button[aria-pressed='true']) { border-color: var(--semantic-colors-border-accent-default); background: var(--semantic-colors-background-brand-tertiary-default); }
 
+.binPickerDocumentation {
+  padding: calc(var(--semantic-spacing-padding-md) * 1px);
+  gap: calc(var(--semantic-spacing-gap-md) * 1px);
+  border: 1px solid var(--semantic-colors-border-primary-default);
+  border-radius: calc(var(--semantic-radius-md) * 1px);
+  background: var(--semantic-colors-background-surface-secondary-default);
+  font-size: calc(var(--semantic-typography-label-sm-regular-fontsize) * 1px);
+  line-height: calc(var(--semantic-typography-label-sm-regular-lineheight) * 1px);
+}
+.binPickerDocumentation[data-invalid] { border-color: var(--semantic-colors-data-visualization-negative); }
+.binPickerDocumentation .binHeading { gap: calc(var(--semantic-spacing-gap-md) * 1px); }
+.binPickerDocumentation .binHeading > strong { flex-shrink: 0; }
+.binPickerDocumentation .binHeading > span { color: var(--semantic-colors-text-secondary-default); text-align: end; }
+.binPickerDocumentation .binHeading > .invalid { color: var(--semantic-colors-feedback-error-primary-text); }
+.binPickerDocumentation .binRow { gap: calc(var(--semantic-spacing-gap-md) * 1px); }
+.binPickerDocumentation .binRow > span { color: var(--semantic-colors-text-tertiary-default); }
+.binPickerDocumentation .binRow :global(button) { padding-inline: calc(var(--semantic-spacing-gap-xs) * 1px); }
+.binPickerDocumentation .binRow :global(button:disabled) {
+  --button-shadow: 0 0 0 0 transparent;
+  background: var(--component-button-filled-secondary-background-disable);
+}
+.binPickerDocumentation[data-compact] .binRow :global(button) {
+  --button-shadow: 0 0 0 0 transparent;
+  min-height: calc(var(--global-spacing-6) * 1px);
+  border-radius: calc(var(--semantic-radius-sm) * 1px);
+  font-size: calc(var(--semantic-typography-label-sm-regular-fontsize) * 1px);
+  line-height: calc(var(--semantic-typography-label-sm-regular-lineheight) * 1px);
+  font-weight: var(--semantic-typography-label-sm-regular-weight);
+}
+.binPickerDocumentation[data-compact] .binRow :global(button:enabled:not(:hover, :active)) { color: var(--semantic-colors-text-secondary-default); }
+.binPickerDocumentation[data-compact] .binRow :global(button:disabled) { background: var(--semantic-colors-background-surface-tertiary-default); }
+.binPickerDocumentation .binRow :global(button[data-selected]) {
+  --button-border: var(--semantic-colors-border-accent-default);
+  background: var(--semantic-colors-background-brand-tertiary-default);
+}
+
+@media (width < 768px) {
+  .binPickerDocumentation .binHeading {
+    display: grid;
+    gap: calc(var(--semantic-spacing-gap-xs) * 1px);
+  }
+  .binPickerDocumentation .binHeading > span { text-align: start; }
+  .binPickerDocumentation .binRow { column-gap: calc(var(--semantic-spacing-gap-sm) * 1px); }
+  .binPickerDocumentation .binRow :global(button),
+  .binPickerDocumentation[data-compact] .binRow :global(button) {
+    min-height: calc(var(--global-spacing-11) * 1px);
+  }
+}
+
 .callout { --gap-sm: calc(var(--semantic-spacing-gap-sm) * 1px); display: flex; align-items: flex-start; gap: calc(var(--semantic-spacing-gap-md) * 1px); border: 1px solid var(--semantic-colors-feedback-error-primary-border); border-radius: calc(var(--semantic-radius-md) * 1px); background: var(--semantic-colors-feedback-error-primary-background); color: var(--semantic-colors-feedback-error-primary-text); padding: calc(var(--semantic-spacing-padding-md) * 1px); animation: appear 160ms ease-out both; }
 .callout > div { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: calc(var(--semantic-spacing-gap-sm) * 1px); }
 .callout.success { color: var(--semantic-colors-feedback-success-primary-text); background: var(--semantic-colors-feedback-success-primary-background); border-color: var(--semantic-colors-feedback-success-primary-border); }
 .callout.info { color: var(--semantic-colors-feedback-info-primary-text); background: var(--semantic-colors-feedback-info-primary-background); border-color: var(--semantic-colors-feedback-info-primary-border); }
+.callout.warning { color: var(--semantic-colors-feedback-warning-primary-text); background: var(--semantic-colors-feedback-warning-primary-background); border-color: var(--semantic-colors-feedback-warning-primary-border); }
 .callout strong { display: flex; align-items: center; gap: calc(var(--semantic-spacing-gap-md) * 1px); margin: 0; font-size: calc(var(--semantic-typography-label-md-default-fontsize) * 1px); line-height: calc(var(--semantic-typography-label-md-default-lineheight) * 1px); font-weight: var(--semantic-typography-label-md-default-weight); }
 .callout p { margin: 0; padding-left: calc(var(--semantic-spacing-padding-xl) * 1px); font-size: calc(var(--semantic-typography-label-sm-regular-fontsize) * 1px); line-height: calc(var(--semantic-typography-label-sm-regular-lineheight) * 1px); font-weight: var(--semantic-typography-label-sm-regular-weight); }
 .callout :global(.icon) { flex: none; }
