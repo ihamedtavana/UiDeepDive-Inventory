@@ -8,6 +8,8 @@
 }
 
 .empty-state[data-size="compact"] { width: 280px; gap: calc(var(--semantic-spacing-gap-lg) * 1px); }
+.empty-state[data-size="compact"]:has(> .empty-illustration) { gap: calc(var(--semantic-spacing-gap-sm) * 1px); }
+.empty-state[data-size="compact"] > .empty-illustration { zoom: .4; }
 .empty-state-copy { display: grid; gap: calc(var(--semantic-spacing-gap-xs) * 1px); }
 .empty-state-copy h3 {
   margin: 0;
