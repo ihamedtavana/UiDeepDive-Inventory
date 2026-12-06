@@ -83,6 +83,13 @@
 
 .warehouse-radio-indicator { display: block; flex: none; }
 
+.warehouse-option[data-state="Hover"] { background: var(--semantic-colors-background-surface-primary-hover); }
+.warehouse-option[data-state="Pressed"] { background: var(--semantic-colors-background-surface-primary-pressed); }
+.warehouse-option[data-state="Focused"] {
+  outline: var(--focus-ring-width) solid var(--component-focus-ring-color);
+  outline-offset: calc(var(--semantic-spacing-gap-xs) * 1px);
+}
+
 @media (forced-colors: active) {
   .warehouse-list-card { outline: 1px solid ButtonText; }
   .warehouse-list-card:has(input:checked) { outline-color: Highlight; }

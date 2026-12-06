@@ -13,6 +13,7 @@ type Props = {
   onSelect: () => void
 } & ({
   variant?: 'compact'
+  state?: WarehouseOptionState | 'Pressed'
 } | {
   variant: 'list-card'
   groupName: string
@@ -57,5 +58,12 @@ export function WarehouseOption(props: Props) {
       <FocusRing />
     </label>
   }
-  return <button className={`warehouse-option${isSelected ? ' is-selected' : ''}`} type="button" aria-pressed={isSelected} disabled={warehouse.isDisabled} onClick={onSelect}><span><strong>{warehouse.name}</strong><small>{warehouse.location}</small></span><Badge>{warehouse.shelves} Shelves</Badge></button>
+  const { state } = props
+  const isDisabled = warehouse.isDisabled || state === 'Disabled'
+  const isPressed = state ? state === 'Selected' : isSelected
+  return <button className={`warehouse-option${isPressed ? ' is-selected' : ''}`} data-state={state}
+    type="button" aria-pressed={isPressed} disabled={isDisabled} onClick={onSelect}>
+    <span><strong>{warehouse.name}</strong><small>{warehouse.location}</small></span>
+    <Badge>{warehouse.shelves} Shelves</Badge>
+  </button>
 }
