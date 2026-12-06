@@ -31,6 +31,7 @@ export default defineConfig({
         fileURLToPath(new URL('./designsystem/components/stock-box.html', import.meta.url)),
         fileURLToPath(new URL('./designsystem/components/shelf-bin-card.html', import.meta.url)),
         fileURLToPath(new URL('./designsystem/components/shipment-card.html', import.meta.url)),
+        fileURLToPath(new URL('./designsystem/components/chart.html', import.meta.url)),
         fileURLToPath(new URL('./designsystem/components/warehouse-list-card.html', import.meta.url)),
         fileURLToPath(new URL('./designsystem/components/map.html', import.meta.url)),
         fileURLToPath(new URL('./designsystem/components/auth.html', import.meta.url)),

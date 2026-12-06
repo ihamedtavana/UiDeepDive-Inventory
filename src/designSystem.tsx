@@ -8,6 +8,7 @@ import { BadgeDocumentation } from './components/BadgeDocumentation'
 import { BinPickerDocumentation } from './components/BinPickerDocumentation'
 import { ButtonDocumentation } from './components/ButtonDocumentation'
 import { CalloutDocumentation } from './components/CalloutDocumentation'
+import { ChartDocumentation } from './components/ChartDocumentation'
 import { ColorFoundation } from './components/ColorFoundation'
 import { DropdownDocumentation } from './components/DropdownDocumentation'
 import { IconographyFoundation } from './components/IconographyFoundation'
@@ -65,6 +66,7 @@ const pages = new Map([
   ['/designsystem/components/bin-picker', BinPickerDocumentation],
   ['/designsystem/components/button', ButtonDocumentation],
   ['/designsystem/components/callout', CalloutDocumentation],
+  ['/designsystem/components/chart', ChartDocumentation],
   ['/designsystem/components/dropdown', DropdownDocumentation],
   ['/designsystem/components/map', MapDocumentation],
   ['/designsystem/components/pagination', PaginationDocumentation],
