@@ -1,4 +1,4 @@
-import { INVENTORY_CATALOG, SHELF_CATALOG } from './inventoryCatalog'
+import { SHELF_CATALOG, warehouseProducts } from './inventoryCatalog'
 import { warehouseCatalog, dashboardPath, switchPath } from './warehouseCatalog'
 import { shipmentCatalog } from './shipmentCatalog'
 
@@ -30,7 +30,7 @@ export function searchSite(query: string, currentWarehouse: string): SiteSearchR
     ...warehouseCatalog.flatMap(warehouse => [
       { value: `warehouse-${warehouse.id}`, label: warehouse.name, description: `Warehouse · ${warehouse.location}`, path: dashboardPath(warehouse.id), keywords: warehouse.location, priority: 30 },
       ...SHELF_CATALOG.map(shelf => ({ value: `shelf-${warehouse.id}-${shelf.code}`, label: `${shelf.category} · Shelf ${shelf.code}`, description: `Shelf · ${warehouse.name}`, path: `/warehouses/${warehouse.id}/shelves/${shelf.code}`, keywords: `${warehouse.location} ${shelf.description} bin shelf`, priority: warehouse.id === current.id ? 35 : 15 })),
-      ...INVENTORY_CATALOG.map(product => ({ value: `product-${warehouse.id}-${product.sku}`, label: product.name, description: `Product · ${product.sku} · ${warehouse.name}`, path: `/warehouses/${warehouse.id}/shelves/${product.shelf}`, section: 'products' as const, productSku: product.sku, keywords: `${product.category} ${product.defaultBin} ${warehouse.location} product sku bin`, priority: warehouse.id === current.id ? 25 : 5 })),
+      ...warehouseProducts(warehouse.name).map(product => ({ value: `product-${warehouse.id}-${product.stockId}`, label: product.name, description: `Product · ${product.sku} · ${warehouse.name}`, path: `/warehouses/${warehouse.id}/shelves/${product.shelf}`, section: 'products' as const, productSku: product.sku, keywords: `${product.category} ${product.defaultBin} ${warehouse.location} product sku bin ${product.barcode ?? ''}`, priority: warehouse.id === current.id ? 25 : 5 })),
     ]),
     ...shipmentCatalog.map(shipment => ({ value: shipment.id, label: shipment.id, description: `Shipment · ${shipment.destination} · ${shipment.status}`, path: `/warehouses/${current.id}/shipments`, shipmentId: shipment.id, keywords: `${shipment.vehicle} ${shipment.driver} ${shipment.corridor} shipment`, priority: 25 })),
   ]

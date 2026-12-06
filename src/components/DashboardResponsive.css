@@ -53,7 +53,7 @@
     flex-wrap: wrap;
   }
   .dashboard-content .overview-heading, .dashboard-content .date-range { white-space: normal; }
-  .dashboard-content .overview-controls, .dashboard-content .date-picker-anchor { max-width: 100%; }
+  .dashboard-content .overview-controls, .dashboard-content .date-controls { max-width: 100%; }
   .dashboard-content .overview-card .card-title { min-height: var(--touch-size); height: auto; }
   .dashboard-content .overview-card .card-title-label { white-space: normal; overflow-wrap: anywhere; }
   .dashboard-content .overview-cards, .dashboard-content .shelf-grid {
@@ -218,7 +218,6 @@
     border-radius: calc(var(--semantic-radius-md) * 1px);
   }
   .mobile-date-controls .tab { height: auto; flex-wrap: wrap; padding-block: var(--gap-sm); }
-  .mobile-date-controls .date-panel { width: 100%; }
   .dashboard-content .shelf-summary, .dashboard-content .movement-summary {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

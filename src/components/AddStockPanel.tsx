@@ -10,6 +10,7 @@ import { StockSource } from './StockSource'
 import { StockSuccess } from './StockSuccess'
 import { TabButton } from './TabButton'
 import { boxStateFor } from './StockBox'
+import { localDateValue } from './dateValues'
 import { allocateStock, readStockDeliveries, saveStockDelivery, shelfBins, stockCount, undoStockDelivery, units, UNDO_WINDOW, type StockDelivery, type StockDetails, type StockMode, type StockProduct } from './stockInventory'
 import arrow from '../assets/imgChevronRight.svg'
 import retry from '../assets/stock-refresh-ccw-01.svg'
@@ -26,12 +27,6 @@ type AddStockPanelProps = {
   onClose: () => void
 }
 
-function initialDetails(): StockDetails {
-  const today = new Date()
-  const receivedOn = [today.getFullYear(), today.getMonth() + 1, today.getDate()].map(value => String(value).padStart(2, '0')).join('-')
-  return { supplier: '', reference: '', receivedOn, batch: '', note: '' }
-}
-
 export function AddStockPanel({ product, warehouse, deliveries, onInventoryChange, onClose }: AddStockPanelProps) {
   const defaultShelf = product.defaultBin.split('-')[0]
   const [mode, setMode] = useState<StockMode>('quick')
@@ -40,7 +35,8 @@ export function AddStockPanel({ product, warehouse, deliveries, onInventoryChang
   const [shelf, setShelf] = useState(defaultShelf)
   const [selection, setSelection] = useState<string[]>([])
   const [isSplit, setIsSplit] = useState(false)
-  const [details, setDetails] = useState(initialDetails)
+  const today = localDateValue(new Date())
+  const [details, setDetails] = useState<StockDetails>(() => ({ supplier: '', reference: '', receivedOn: today, batch: '', note: '' }))
   const [review, setReview] = useState<StockDelivery | null>(null)
   const [receipt, setReceipt] = useState<{ delivery: StockDelivery; before: number; inventory: StockDelivery[] } | null>(null)
   const [isSaving, setIsSaving] = useState(false)
@@ -56,7 +52,8 @@ export function AddStockPanel({ product, warehouse, deliveries, onInventoryChang
   const targetWarehouse = isDetailed ? destination : warehouse
   const targetShelf = isDetailed ? shelf : defaultShelf
   const bins = shelfBins(deliveries, targetWarehouse, targetShelf)
-  const onHand = stockCount(deliveries, product.sku, targetWarehouse)
+  const stockId = product.stockId ?? product.sku
+  const onHand = stockCount(deliveries, stockId, targetWarehouse)
   const selected = isDetailed ? selection : [product.defaultBin]
   const quantity = Number(value)
   const { allocations, remaining } = allocateStock(quantity, bins, selected)
@@ -64,7 +61,7 @@ export function AddStockPanel({ product, warehouse, deliveries, onInventoryChang
   const room = shownBin?.room ?? 0
   const shownBinId = shownBin?.id ?? ''
   const hasOverCapacity = quantity > room && (!isDetailed || Boolean(shownBin)) && (!isSplit || remaining > 0)
-  const canSubmit = quantity > 0 && remaining === 0
+  const canSubmit = quantity > 0 && remaining === 0 && (!isDetailed || details.receivedOn <= today)
   const canConfirm = review?.allocations.every(item => item.quantity <= (bins.find(bin => bin.id === item.bin)?.room ?? 0))
   const hasCapacityChanged = error === 'capacity' || Boolean(review && !receipt && !canConfirm)
   const boxPhase = isSaving ? 'saving' : error === 'save' ? 'error' : 'edit'
@@ -96,7 +93,7 @@ export function AddStockPanel({ product, warehouse, deliveries, onInventoryChang
   }
 
   const draft = (): StockDelivery => ({
-    id: crypto.randomUUID(), sku: product.sku, warehouse: targetWarehouse, shelf: targetShelf, allocations,
+    id: crypto.randomUUID(), sku: stockId, warehouse: targetWarehouse, shelf: targetShelf, allocations,
     details: isDetailed ? details : { supplier: '', reference: '', receivedOn: '', batch: '', note: '' }, savedAt: 0,
   })
 
@@ -187,7 +184,7 @@ export function AddStockPanel({ product, warehouse, deliveries, onInventoryChang
             <div className={styles.detailedFields} data-expanded={isDetailed} inert={!isDetailed} aria-hidden={!isDetailed || undefined}>
               <div className={styles.detailedClip}><div className={styles.detailedContent}>
                 <StockDestination warehouse={destination} shelf={shelf} defaultBin={shelf === defaultShelf ? product.defaultBin : ''} bins={bins} selected={selection} allocations={allocations} remaining={remaining} hasError={hasOverCapacity} isSplit={isSplit} onWarehouse={next => { setDestination(next); resetDestination() }} onShelf={next => { setShelf(next); resetDestination() }} onBin={selectBin} />
-                <StockSource details={details} onChange={change => setDetails(current => ({ ...current, ...change }))} />
+                <StockSource details={details} latestReceivedOn={today} onChange={change => setDetails(current => ({ ...current, ...change }))} />
               </div></div>
             </div>
           </div>

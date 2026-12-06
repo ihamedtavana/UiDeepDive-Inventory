@@ -1,0 +1,28 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="400" height="172" viewBox="0 0 400 172" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Movement Box">
+<ellipse id="Shadow / From" cx="100" cy="166.04" rx="55.88" ry="3.96" fill="#EBEBEB"/>
+<ellipse id="Shadow / To" cx="300" cy="166.04" rx="55.88" ry="3.96" fill="#EBEBEB"/>
+<g id="From bin / Back">
+<path id="Flap back" d="M56.2552 84.5168H143.745L138.465 61.8832H61.5352L56.2552 84.5168Z" fill="#FAFAFA" stroke-linecap="round" stroke-linejoin="round" stroke="#404040"/>
+<path id="Opening" d="M47.2 99.6L56.2552 84.5168H143.745L152.8 99.6H47.2Z" fill="#EBEBEB" stroke-linecap="round" stroke-linejoin="round" stroke="#404040"/>
+<path id="Flap left" d="M47.2 99.6L56.2552 84.5168L31.1576 59.7976L16.9192 74.8808L47.2 99.6Z" fill="white" stroke-linecap="round" stroke-linejoin="round" stroke="#404040"/>
+<path id="Flap right" d="M152.8 99.6L143.745 84.5168L168.842 59.7976L183.081 74.8808L152.8 99.6Z" fill="white" stroke-linecap="round" stroke-linejoin="round" stroke="#404040"/>
+</g>
+<g id="To bin / Back">
+<path id="Flap back_2" d="M256.255 84.5168H343.745L338.465 61.8832H261.535L256.255 84.5168Z" fill="#FAFAFA" stroke-linecap="round" stroke-linejoin="round" stroke="#404040"/>
+<path id="Opening_2" d="M247.2 99.6L256.255 84.5168H343.745L352.8 99.6H247.2Z" fill="#EBEBEB" stroke-linecap="round" stroke-linejoin="round" stroke="#404040"/>
+<path id="Flap left_2" d="M247.2 99.6L256.255 84.5168L231.158 59.7976L216.919 74.8808L247.2 99.6Z" fill="white" stroke-linecap="round" stroke-linejoin="round" stroke="#404040"/>
+<path id="Flap right_2" d="M352.8 99.6L343.745 84.5168L368.842 59.7976L383.081 74.8808L352.8 99.6Z" fill="white" stroke-linecap="round" stroke-linejoin="round" stroke="#404040"/>
+</g>
+<g id="Units">
+</g>
+<g id="From bin / Face">
+<path d="M47.2 99.6H152.8V154C152.8 159.302 148.502 163.6 143.2 163.6H56.8C51.4981 163.6 47.2 159.302 47.2 154V99.6Z" fill="white"/>
+<path d="M47.2 99.6H152.8V154C152.8 159.302 148.502 163.6 143.2 163.6H56.8C51.4981 163.6 47.2 159.302 47.2 154V99.6Z" stroke="#404040"/>
+</g>
+<g id="To bin / Face">
+<path d="M247.2 99.6H352.8V154C352.8 159.302 348.502 163.6 343.2 163.6H256.8C251.498 163.6 247.2 159.302 247.2 154V99.6Z" fill="white"/>
+<path d="M247.2 99.6H352.8V154C352.8 159.302 348.502 163.6 343.2 163.6H256.8C251.498 163.6 247.2 159.302 247.2 154V99.6Z" stroke="#404040"/>
+</g>
+</g>
+</svg>

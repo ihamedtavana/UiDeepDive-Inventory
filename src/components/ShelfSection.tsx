@@ -14,9 +14,10 @@ type ShelfSectionProps = {
   onShelf: (shelf: string) => void
   isDetail?: boolean
   onAddStock: (product: StockProduct) => void
+  onOpenBin?: (id: string) => void
 }
 
-export function ShelfSection({ shelf, warehouse, deliveries, onBack, onShelf, onAddStock, isDetail = false }: ShelfSectionProps) {
+export function ShelfSection({ shelf, warehouse, deliveries, onBack, onShelf, onAddStock, onOpenBin, isDetail = false }: ShelfSectionProps) {
   const headingId = useId()
   useEffect(() => { if (isDetail) document.getElementById(headingId)?.focus({ preventScroll: true }) }, [isDetail, headingId, shelf])
   const remembered = useRef<Record<string, string>>({ A: 'A1', B: 'B1', C: 'C1' })
@@ -35,7 +36,7 @@ export function ShelfSection({ shelf, warehouse, deliveries, onBack, onShelf, on
             : bin.used < bin.product.minimum ? { tone: 'warning', label: 'Low stock' } as const
             : bin.used === 24 ? { tone: 'neutral', label: 'Full' } as const : { tone: 'success', label: 'In stock' } as const
           return <BinCard key={bin.id} bin={bin.id} product={bin.product} quantity={bin.used} contents={bin.contents}
-            badge={<Badge tone={status.tone}>{status.label}</Badge>} onClick={() => onAddStock({ ...bin.product, defaultBin: bin.id })} />
+            badge={<Badge tone={status.tone}>{status.label}</Badge>} onClick={() => onOpenBin ? onOpenBin(bin.id) : onAddStock({ ...bin.product, defaultBin: bin.id })} />
         })}</div>
       </div>)}
     </div>

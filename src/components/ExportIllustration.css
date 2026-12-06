@@ -1,0 +1,65 @@
+.export-illustration { position: relative; width: 228px; height: 165px; }
+.export-illustration :is(img, svg, .export-paper-group, .export-ring-group, .export-ring-animation) { position: absolute; }
+.export-paper-group, .export-ring-group, .export-ring-animation { inset: 0; }
+.export-illustration-shadow { left: 62px; top: 147.5px; }
+.export-paper-back { position: absolute; left: 61px; top: 32px; width: 90px; height: 114px; rotate: -7deg; background: var(--semantic-colors-background-surface-secondary-default); border: 1.2px solid var(--semantic-colors-border-strong-default); border-radius: calc(var(--semantic-radius-xs) * 1px); }
+.export-paper-sheet { position: absolute; left: 66px; top: 32px; width: 96px; height: 120px; }
+.export-paper-page { inset: 0 auto auto 0; }
+.export-paper-fold { left: 73.4px; top: 0; }
+.export-paper-line { position: absolute; left: 10px; top: 12px; width: 40px; height: 6px; background: var(--semantic-colors-data-visualization-tertiary); border-radius: calc(var(--semantic-radius-full) * 1px); }
+.export-paper-line--short { top: 22px; width: 26px; }
+.export-paper-array { position: absolute; left: 10px; top: 36px; display: grid; grid-template-columns: repeat(4, 16px); grid-template-rows: repeat(4, 12px); gap: calc(var(--semantic-spacing-gap-sm) * 1px); }
+.export-paper-array :is(span, i) { display: block; border-radius: calc(var(--semantic-radius-2xs) * 1px); }
+.export-paper-array span { background: var(--semantic-colors-data-visualization-tertiary); }
+.export-paper-array i { height: 100%; background: var(--semantic-colors-data-visualization-positive); }
+.export-paper-stamp, .export-ring-stamp { position: absolute; left: 130px; top: 118px; width: 40px; height: 40px; rotate: -8deg; }
+.export-paper-stamp img, .export-ring-stamp img { left: 2px; top: 2px; }
+.export-paper-stamp svg { left: 11.4px; top: 14.5px; }
+.export-paper-stamp-static { display: none; left: 130px; top: 118px; rotate: -8deg; }
+.export-art-check path, .export-ring-progress path { fill: none; stroke: var(--semantic-colors-data-visualization-neutral); stroke-linecap: round; stroke-linejoin: round; }
+.export-paper-sparks { left: 113px; top: 101px; opacity: 0; }
+.export-ring-static { display: none; }
+.export-illustration[data-variant='downloaded'] .export-illustration-shadow { left: 68px; top: 138.5px; }
+.export-ring-face { left: 56px; top: 26px; }
+.export-ring-track, .export-ring-progress { left: 66.5px; top: 36.5px; }
+.export-ring-progress path { stroke: var(--semantic-colors-data-visualization-positive); }
+.export-ring-pulse { position: absolute; left: 56px; top: 26px; width: 116px; height: 116px; border: 1px solid var(--semantic-colors-data-visualization-positive); border-radius: calc(var(--semantic-radius-full) * 1px); opacity: 0; }
+.export-ring-stamp { left: 81px; top: 51px; width: 66px; height: 66px; rotate: 0deg; }
+.export-ring-stamp svg { left: 20.74px; top: 24.31px; }
+.export-ring-bit { position: absolute; rotate: var(--bit-turn); }
+.export-ring-bit i { display: block; width: 5px; height: 10px; border-radius: calc(var(--semantic-radius-2xs) * 1px); background: var(--semantic-colors-data-visualization-positive); }
+@media (prefers-reduced-motion: reduce) {
+  .export-ring-static { display: block; }
+  .export-ring-animation { display: none; }
+  .export-paper-stamp-static { display: block; }
+  .export-paper-stamp { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .export-paper-group { animation: export-paper-lift 480ms ease-out both; }
+  .export-ring-group { animation: export-paper-lift 480ms ease-out both; }
+  .export-illustration-shadow { animation: export-shadow-rise 480ms ease-out both; }
+  .export-paper-back { animation: export-paper-fan 480ms cubic-bezier(.45, 1.45, .8, 1) 120ms both; }
+  .export-paper-line { animation: export-paper-heading 180ms ease-out 320ms both, export-art-reveal 140ms ease-out 320ms both; }
+  .export-paper-line--short { animation-delay: 380ms; }
+  .export-paper-array i { animation: export-cell-in 180ms cubic-bezier(.45, 1.45, .8, 1) both, export-art-reveal 120ms ease-out both; }
+  .export-paper-stamp { animation: export-paper-stamp 340ms ease-out 1050ms both, export-art-reveal 80ms ease-out 1050ms both; }
+  .export-ring-stamp { animation: export-ring-stamp 340ms ease-out 1000ms both; }
+  .export-paper-stamp path { animation: export-check-draw 240ms ease-out 1250ms both; }
+  .export-ring-stamp path { animation: export-check-draw 240ms ease-out 1200ms both; }
+  .export-paper-sparks { animation: export-paper-spark-burst 430ms ease-out 1370ms both; }
+  .export-ring-pulse { animation: export-sparks 590ms ease-out 1160ms both; }
+  .export-ring-progress path { animation: export-check-draw 650ms ease-in-out 400ms both; }
+  .export-ring-bit { animation: export-ring-bit 330ms cubic-bezier(.45, 1.45, .8, 1) both; }
+}
+@keyframes export-paper-lift { 0% { opacity: 0; translate: 0 14px; } 66.7% { opacity: 1; translate: 0 -3px; } }
+@keyframes export-art-reveal { from { opacity: 0; } }
+@keyframes export-shadow-rise { 0% { opacity: 0; scale: .5 1; } 66.7% { opacity: 1; scale: 1.06 1; } }
+@keyframes export-paper-fan { from { rotate: 0deg; translate: 8px 5px; } }
+@keyframes export-paper-heading { from { scale: .3 1; } }
+@keyframes export-cell-in { from { scale: .4; } }
+@keyframes export-paper-stamp { 0% { scale: .2; rotate: 17deg; } 58.8% { scale: 1.14; } }
+@keyframes export-paper-spark-burst { 0% { opacity: 0; scale: .6; } 18.6% { opacity: 1; } 100% { opacity: 0; scale: 1.25; } }
+@keyframes export-ring-stamp { 0% { opacity: 0; scale: .2; rotate: 20deg; } 58.8% { opacity: 1; scale: 1.12; } }
+@keyframes export-check-draw { from { stroke-dasharray: 0 1; } to { stroke-dasharray: 1 1; } }
+@keyframes export-sparks { 0% { opacity: 0; scale: .6; } 20% { opacity: 1; } 100% { opacity: 0; scale: 1.25; } }
+@keyframes export-ring-bit { from { opacity: 0; scale: .3; } }

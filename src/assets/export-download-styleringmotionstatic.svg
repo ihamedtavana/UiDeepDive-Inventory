@@ -1,0 +1,31 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="228" height="165" viewBox="0 0 228 165" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Success Check Illustration">
+<ellipse id="Shadow" cx="114" cy="143.25" rx="46" ry="4.75" fill="#EBEBEB"/>
+<g id="Dial">
+<circle id="Face" cx="114" cy="84" r="57.399" fill="white" stroke-width="1.20192" stroke="#404040"/>
+<path id="Track" d="M114.011 40C125.68 40 136.872 44.6357 145.123 52.8873C153.375 61.1389 158.011 72.3305 158.011 84C158.011 95.6695 153.375 106.861 145.123 115.113C136.872 123.364 125.68 128 114.011 128C102.391 128.006 91.2401 123.414 82.993 115.228C74.7458 107.043 70.0716 95.9267 69.9905 84.307C69.9095 72.6873 74.4281 61.5073 82.5602 53.2071C90.6923 44.9069 101.778 40.1606 113.397 40.004" stroke-width="7" stroke-linecap="round" stroke="#EBEBEB"/>
+<path id="Progress" d="M114.011 40C125.68 40 136.872 44.6357 145.123 52.8873C153.375 61.1389 158.011 72.3305 158.011 84C158.011 95.6695 153.375 106.861 145.123 115.113C136.872 123.364 125.68 128 114.011 128C102.391 128.006 91.2401 123.414 82.993 115.228C74.7458 107.043 70.0716 95.9267 69.9905 84.307C69.9095 72.6873 74.4281 61.5073 82.5602 53.2071C90.6923 44.9069 101.778 40.1606 113.397 40.004" stroke-width="7" stroke-linecap="round" stroke="#22C55E"/>
+</g>
+<circle id="Pulse" opacity="0" cx="114" cy="84" r="57" stroke-width="2" stroke="#22C55E"/>
+<g id="Stamp">
+<circle id="Disc" cx="114" cy="84" r="29.7981" fill="#22C55E" stroke-width="2.40385" stroke="white"/>
+<path id="Check" d="M103.438 84.825L110.425 91.4875L124.562 77.5125" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" stroke="white"/>
+</g>
+<g id="Sparks" opacity="0">
+<path id="Spark 1" d="M50.95 58.53L42.61 55.16" stroke-width="1.6" stroke-linecap="round" stroke="#404040"/>
+<path id="Spark 2" d="M65.08 36.76L58.61 30.51" stroke-width="1.6" stroke-linecap="round" stroke="#404040"/>
+<path id="Spark 3" d="M86.34 21.88L82.68 13.66" stroke-width="1.6" stroke-linecap="round" stroke="#404040"/>
+<path id="Spark 4" d="M141.66 21.88L145.32 13.66" stroke-width="1.6" stroke-linecap="round" stroke="#404040"/>
+<path id="Spark 5" d="M162.92 36.76L169.39 30.51" stroke-width="1.6" stroke-linecap="round" stroke="#404040"/>
+<path id="Spark 6" d="M177.05 58.53L185.39 55.16" stroke-width="1.6" stroke-linecap="round" stroke="#404040"/>
+</g>
+<g id="Confetti">
+<rect id="Bit 1" x="44.3349" y="36.4199" width="5" height="10" rx="2" transform="rotate(30 44.3349 36.4199)" fill="#22C55E"/>
+<circle id="Bit 2" cx="184" cy="38" r="2.39904" fill="white" stroke-width="1.20192" stroke="#404040"/>
+<path id="Bit 3" d="M185.645 114.133L186.551 113.71C187.302 113.36 188.195 113.685 188.545 114.436L191.08 119.874C191.431 120.624 191.106 121.517 190.355 121.867L189.449 122.29C188.698 122.64 187.805 122.315 187.455 121.564L184.92 116.126C184.569 115.376 184.894 114.483 185.645 114.133Z" fill="#BBF7D0" stroke="#404040"/>
+<circle id="Bit 4" cx="42" cy="120" r="2.39904" fill="white" stroke-width="1.20192" stroke="#404040"/>
+<path id="Bit 5" d="M27.8529 80.183L28.3529 79.317C28.7671 78.5995 29.6845 78.3537 30.4019 78.7679L35.5981 81.7679C36.3155 82.1822 36.5613 83.0995 36.1471 83.817L35.6471 84.683C35.2329 85.4005 34.3155 85.6463 33.5981 85.232L28.4019 82.232C27.6845 81.8178 27.4387 80.9005 27.8529 80.183Z" fill="#BBF7D0" stroke="#404040"/>
+<rect id="Bit 6" x="199.662" y="73.0842" width="5" height="10" rx="2" transform="rotate(55 199.662 73.0842)" fill="#22C55E"/>
+</g>
+</g>
+</svg>

@@ -97,6 +97,46 @@ it('leaves an expired delivery in inventory', async () => {
   expect(readStockDeliveries()).toEqual([delivery])
 })
 
+it('searches shelves and suppliers, applies a calendar date, and preserves both selections', async () => {
+  render(<App />)
+  const { dialog } = openProduct('GeForce RTX 4070 Super')
+  fireEvent.click(dialog.getByRole('button', { name: 'Detailed add' }))
+
+  const shelf = dialog.getByRole('button', { name: 'Shelf: A1 · Graphics Cards' })
+  fireEvent.click(shelf)
+  const searchShelves = dialog.getByRole('searchbox', { name: 'Search shelves' })
+  fireEvent.change(searchShelves, { target: { value: 'graphics' } })
+  expect(dialog.getAllByRole('option')).toHaveLength(1)
+  fireEvent.keyDown(searchShelves, { key: 'Enter' })
+  expect(document.activeElement).toBe(shelf)
+
+  fireEvent.click(dialog.getByRole('button', { name: 'Supplier: Select supplier' }))
+  const searchSuppliers = dialog.getByRole('searchbox', { name: 'Search suppliers' })
+  fireEvent.change(searchSuppliers, { target: { value: 'Helios' } })
+  expect(dialog.getByText('No supplier named “Helios”')).toBeTruthy()
+  fireEvent.change(searchSuppliers, { target: { value: 'rotterdam' } })
+  fireEvent.keyDown(searchSuppliers, { key: 'Enter' })
+  expect(dialog.getByRole('button', { name: 'Supplier: Atlas Components' })).toBeTruthy()
+
+  fireEvent.change(dialog.getByRole('textbox', { name: 'Quantity to add' }), { target: { value: '5' } })
+  fireEvent.click(dialog.getByRole('button', { name: /A1-L2-S3, room for 24/ }))
+  const receivedOn = dialog.getByRole('button', { name: /^Received on:/ })
+  const review = dialog.getByRole<HTMLButtonElement>('button', { name: 'Review' })
+  fireEvent.click(receivedOn)
+  const calendar = within(dialog.getByRole('dialog', { name: 'Received on' }))
+  expect(dialog.getByText('Stock can’t be received in the future.')).toBeTruthy()
+  expect(calendar.getByRole<HTMLButtonElement>('button', { name: 'Next month' }).disabled).toBe(true)
+  fireEvent.click(calendar.getByRole('button', { name: 'Previous month' }))
+  const date = calendar.getAllByRole<HTMLButtonElement>('button').find(button => button.dataset.date && !button.disabled && !button.dataset.outsideMonth)!
+  fireEvent.click(date)
+  expect(receivedOn.textContent).toContain('Today')
+  fireEvent.click(calendar.getByRole('button', { name: 'Apply' }))
+  fireEvent.click(review)
+  expect(dialog.getByText('Atlas Components')).toBeTruthy()
+  fireEvent.click(dialog.getByRole('button', { name: 'Add 5 units' }))
+  await waitFor(() => expect(readStockDeliveries()[0]?.details).toMatchObject({ supplier: 'Atlas Components', receivedOn: date.dataset.date }))
+})
+
 it('preserves the quantity and detailed draft across mode switches and hides inactive controls', () => {
   render(<App />)
   const { dialog } = openProduct('GeForce RTX 4070 Super')

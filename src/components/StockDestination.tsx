@@ -1,10 +1,16 @@
 import { BinPicker } from './BinPicker'
+import { Dropdown } from './Dropdown'
 import { SectionCardTitle } from './SectionCardTitle'
-import { STOCK_SHELVES, WAREHOUSES, shelfLabel, type StockBin, type Allocation } from './stockInventory'
+import { SHELF_CATALOG } from './inventoryCatalog'
+import { warehouseCatalog } from './warehouseCatalog'
+import { shelfLabel, type StockBin, type Allocation } from './stockInventory'
 import location from '../assets/stock-send-01.svg'
 import building from '../assets/stock-building-02.svg'
 import shelfIcon from '../assets/stock-layers-three-01.svg'
 import styles from './AddStockPanel.module.css'
+
+const warehouseOptions = warehouseCatalog.map(({ name, location, shelves }) => ({ value: name, label: name, description: `${location} · ${shelves} shelves`, icon: building }))
+const shelfOptions = SHELF_CATALOG.map(({ code, icon }) => ({ value: code, label: shelfLabel(code), group: `Zone ${code[0]}`, icon }))
 
 type StockDestinationProps = {
   warehouse: string
@@ -25,8 +31,10 @@ export function StockDestination({ warehouse, shelf, defaultBin, bins, selected,
   return <section className={styles.card}>
     <SectionCardTitle icon={location} variant="compact" isIconTinted>Destination</SectionCardTitle>
     <div className={styles.fields}>
-      <label>Warehouse<span className={styles.select}><img className="icon" src={building} alt="" /><select value={warehouse} onChange={event => onWarehouse(event.target.value)}>{WAREHOUSES.map(value => <option key={value}>{value}</option>)}</select></span></label>
-      <label>Shelf<span className={styles.select}><img className="icon" src={shelfIcon} alt="" /><select value={shelf} onChange={event => onShelf(event.target.value)}>{STOCK_SHELVES.map(item => <option key={item.code} value={item.code}>{shelfLabel(item.code)}</option>)}</select></span></label>
+      <div className={styles.dropdownField}>Warehouse<Dropdown label="Warehouse" leadingIcon={building} popupSize="wide" sectionLabel={`${warehouseOptions.length} warehouses`}
+        value={warehouse} options={warehouseOptions} onChange={onWarehouse} /></div>
+      <div className={styles.dropdownField}>Shelf<Dropdown label="Shelf" leadingIcon={shelfIcon} popupSize="wide" popupAlignment="end" searchPlaceholder="Search shelves…"
+        value={shelf} options={shelfOptions} onChange={onShelf} /></div>
       <BinPicker shelf={shelfLabel(shelf)} defaultBin={defaultBin} bins={bins} selected={selected} allocations={allocations} remaining={remaining} hasError={hasError} isSplit={isSplit} onSelect={onBin} />
     </div>
   </section>

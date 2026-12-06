@@ -74,7 +74,13 @@ html:has(.warehouse-switch-shell) { scrollbar-gutter:auto; }
 .warehouse-list-card--selected { box-shadow:calc(var(--semantic-elevation-xs-offsetx)*1px) calc(var(--semantic-elevation-xs-offsety)*1px) calc(var(--semantic-elevation-xs-radius)*1px) calc(var(--semantic-elevation-xs-spread)*1px) var(--semantic-elevation-xs-color); }
 .warehouse-map-popover { box-shadow:calc(var(--semantic-elevation-xs-offsetx)*1px) calc(var(--semantic-elevation-xs-offsety)*1px) calc(var(--semantic-elevation-xs-radius)*1px) calc(var(--semantic-elevation-xs-spread)*1px) var(--semantic-elevation-xs-color); }
 
-/* Keep navigation and its workspace in the same spatial transition. */
+@media (width >= 1024px) and (prefers-reduced-motion: no-preference) {
+  .app-shell > main > :is(.warehouse-switch-workspace, .shipments-workspace) {
+    animation: warehouse-workspace-in 300ms cubic-bezier(.2, .8, .2, 1);
+  }
+}
+
+/* Compact layouts retain the document transition. */
 :root[data-warehouse-transition] .app-shell > .sidebar { view-transition-name:warehouse-navigation; }
 :root[data-warehouse-transition] .app-shell > main { view-transition-name:warehouse-workspace; }
 ::view-transition-group(warehouse-navigation), ::view-transition-group(warehouse-workspace) { animation-duration:520ms; animation-timing-function:cubic-bezier(.22,1,.36,1); }

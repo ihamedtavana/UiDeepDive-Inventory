@@ -1,0 +1,56 @@
+@property --movement-x { syntax: '<length>'; initial-value: 0px; inherits: false; }
+@property --movement-y { syntax: '<length>'; initial-value: 0px; inherits: false; }
+@property --movement-turn { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+
+.movement-box { position: relative; width: 240px; height: 172px; overflow: hidden; }
+.movement-box[data-type="transfer"] { width: 400px; }
+.movement-box-animation, .movement-box-carton { position: absolute; inset: 0; }
+.movement-box img { position: absolute; display: block; }
+.movement-box [data-track] { translate: var(--movement-x) var(--movement-y); }
+.movement-box[data-motion="animated"] .movement-box-static { display: none; }
+.movement-box-shadow { left: 50.15px; top: 157.5px; }
+.movement-box-flap-back { left: 64.7px; top: 31.63px; }
+.movement-box-opening { left: 53.38px; top: 59.92px; }
+.movement-box-flap-left { left: 15.51px; top: 29.03px; }
+.movement-box-flap-right { left: 174.03px; top: 29.03px; }
+.movement-box-transfer-shadow { top: 162.08px; }
+.movement-box-transfer-shadow--from { left: 44.12px; }
+.movement-box-transfer-shadow--to { left: 244.12px; }
+.movement-box-transfer-bin { inset: 0; }
+.movement-box-parcel {
+  position: absolute;
+  width: 16px;
+  height: 12px;
+  background: var(--semantic-colors-data-visualization-brand);
+  border-radius: calc(var(--semantic-radius-2xs) * 1px);
+  rotate: calc(var(--movement-base-angle) + var(--movement-turn));
+}
+.movement-box-face {
+  position: absolute;
+  left: 54px;
+  top: 79.4px;
+  width: 132px;
+  height: 80px;
+  border: 1.25px solid var(--semantic-colors-border-strong-default);
+  border-radius: 0 0 calc(var(--semantic-radius-l) * 1px) calc(var(--semantic-radius-l) * 1px);
+  background: var(--semantic-colors-background-surface-primary-default);
+}
+.movement-box[data-type="transfer"] .movement-box-parcel {
+  width: 12.8px;
+  height: 9.6px;
+  border-radius: calc(var(--semantic-radius-2xs) * .8px);
+}
+.movement-box[data-type="transfer"] .movement-box-face {
+  top: 99.6px;
+  width: 105.6px;
+  height: 64px;
+  border-width: 1px;
+  border-radius: 0 0 calc(var(--semantic-radius-l) * .8px) calc(var(--semantic-radius-l) * .8px);
+}
+.movement-box-face--from { left: 47.2px; }
+.movement-box-face--to { left: 247.2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .movement-box[data-motion="animated"] .movement-box-static { display: block; }
+  .movement-box-animation { display: none; }
+}

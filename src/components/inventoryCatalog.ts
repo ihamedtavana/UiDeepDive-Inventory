@@ -64,3 +64,65 @@ export const INVENTORY_CATALOG = SHELF_CATALOG.flatMap(shelf => names[shelf.code
 export function catalogProduct(sku: string) {
   return INVENTORY_CATALOG.find(product => product.sku === sku)
 }
+
+export type InventoryProduct = Omit<typeof INVENTORY_CATALOG[number], 'category' | 'shelf'> & {
+  stockId: string
+  category: string
+  shelf: string
+  supplier?: string
+  unitCost?: string
+  barcode?: string
+  isActive?: boolean
+  openingStock?: number
+  openingBin?: string
+  isDeleted?: boolean
+}
+
+const productKey = 'ui-deep-core.products.v1'
+const seedProducts: InventoryProduct[] = INVENTORY_CATALOG.map(product => ({ ...product, stockId: product.sku }))
+let cachedRaw: string | null = null
+let cachedWarehouses = new Map<string, InventoryProduct[]>()
+
+function readCatalogChanges() {
+  const raw = window.localStorage.getItem(productKey)
+  const changes = JSON.parse(raw ?? '{}') as Record<string, InventoryProduct[]>
+  return { raw, changes }
+}
+
+export function warehouseProducts(warehouse: string) {
+  try {
+    const raw = window.localStorage.getItem(productKey)
+    if (raw === null) return seedProducts
+    if (cachedRaw !== raw) {
+      cachedRaw = raw
+      cachedWarehouses = new Map<string, InventoryProduct[]>()
+    }
+    const existing = cachedWarehouses.get(warehouse)
+    if (existing) return existing
+
+    const { changes } = readCatalogChanges()
+    const products = new Map(seedProducts.map(product => [product.stockId, product]))
+    for (const change of changes[warehouse] ?? []) {
+      if (change.isDeleted) products.delete(change.stockId)
+      else products.set(change.stockId, change)
+    }
+    const result = [...products.values()]
+    cachedWarehouses.set(warehouse, result)
+    return result
+  } catch {
+    return seedProducts
+  }
+}
+
+export function warehouseProduct(warehouse: string, stockId: string) {
+  return warehouseProducts(warehouse).find(product => product.stockId === stockId)
+}
+
+export function saveWarehouseProduct(warehouse: string, product: InventoryProduct) {
+  const { changes } = readCatalogChanges()
+  const match = warehouseProducts(warehouse).find(item => item.stockId !== product.stockId && item.sku.toUpperCase() === product.sku.toUpperCase())
+  if (match && !product.isDeleted) return false
+  changes[warehouse] = [...(changes[warehouse] ?? []).filter(item => item.stockId !== product.stockId), product]
+  window.localStorage.setItem(productKey, JSON.stringify(changes))
+  return true
+}

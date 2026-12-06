@@ -1,0 +1,17 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="240" height="172" viewBox="0 0 240 172" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Movement Box">
+<ellipse id="Shadow" cx="120" cy="162.45" rx="69.85" ry="4.95" fill="#EBEBEB"/>
+<g id="Carton">
+<path id="Flap back" d="M65.319 60.546H174.681L168.081 32.254H71.919L65.319 60.546Z" fill="#FAFAFA" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" stroke="#404040"/>
+<path id="Opening" d="M54 79.4L65.319 60.546H174.681L186 79.4H54Z" fill="#EBEBEB" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" stroke="#404040"/>
+<path id="Flap left" d="M54 79.4L65.319 60.546L33.947 29.647L16.149 48.501L54 79.4Z" fill="white" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" stroke="#404040"/>
+<path id="Flap right" d="M186 79.4L174.681 60.546L206.053 29.647L223.851 48.501L186 79.4Z" fill="white" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" stroke="#404040"/>
+<g id="Units">
+</g>
+<g id="Face">
+<path d="M54 79.4H186V147.4C186 154.027 180.627 159.4 174 159.4H66C59.3726 159.4 54 154.027 54 147.4V79.4Z" fill="white"/>
+<path d="M54 79.4H186V147.4C186 154.027 180.627 159.4 174 159.4H66C59.3726 159.4 54 154.027 54 147.4V79.4Z" stroke="#404040" stroke-width="1.25"/>
+</g>
+</g>
+</g>
+</svg>

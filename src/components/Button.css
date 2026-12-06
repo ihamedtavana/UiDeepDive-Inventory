@@ -22,6 +22,10 @@
 .button--primary.button--ghost:hover { background: var(--component-button-borderless-primary-background-hover); }
 .button--primary.button--ghost:active { background: var(--component-button-borderless-primary-background-pressed); }
 .button--primary.button--ghost:disabled { color: var(--component-button-borderless-primary-text-icon-disabled); background: transparent; }
+.button--destructive.button--primary:enabled { background: var(--semantic-colors-feedback-error-secondary-background); color: var(--component-button-filled-primary-text-icon-default); }
+.button--destructive.button--primary:enabled:hover { background: var(--global-colors-red-600); }
+.button--destructive.button--primary:enabled:active { background: var(--global-colors-red-700); }
+.button--destructive.button--secondary:enabled { color: var(--semantic-colors-feedback-error-primary-text); }
 .button--small { min-height: calc(var(--global-spacing-8) * 1px); padding: 0 calc(var(--semantic-spacing-padding-md) * 1px); }
 .button--medium { min-height: calc(var(--global-spacing-10) * 1px); padding: 0 calc(var(--semantic-spacing-padding-md) * 1px); }
 .button--icon { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; flex: none; }

@@ -1,0 +1,8 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="400" height="172" viewBox="0 0 400 172" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="To bin / Back">
+<path id="Flap back" d="M256.255 84.5168H343.745L338.465 61.8832H261.535L256.255 84.5168Z" fill="#FAFAFA" stroke-linecap="round" stroke-linejoin="round" stroke="#404040"/>
+<path id="Opening" d="M247.2 99.6L256.255 84.5168H343.745L352.8 99.6H247.2Z" fill="#EBEBEB" stroke-linecap="round" stroke-linejoin="round" stroke="#404040"/>
+<path id="Flap left" d="M247.2 99.6L256.255 84.5168L231.158 59.7976L216.919 74.8808L247.2 99.6Z" fill="white" stroke-linecap="round" stroke-linejoin="round" stroke="#404040"/>
+<path id="Flap right" d="M352.8 99.6L343.745 84.5168L368.842 59.7976L383.081 74.8808L352.8 99.6Z" fill="white" stroke-linecap="round" stroke-linejoin="round" stroke="#404040"/>
+</g>
+</svg>

@@ -24,7 +24,7 @@ export function ShipmentsOnRoad({ onClose, initialShipmentId }: { onClose: () =>
         <TabButton isSelected={view === 'list'} onClick={() => setView('list')}>List</TabButton>
         <TabButton isSelected={view === 'map'} onClick={() => setView('map')}>Map</TabButton>
       </Tab>
-    </div><div className="shipment-search"><Search hasShortcut={false} aria-label="Search shipments" placeholder="Search shipments…" value={query} onChange={e=>setQuery(e.target.value)}/><div className="divider"/></div><div className="shipment-list-caption"><span>4 active · 1 delivered</span><Badge>{matches.length}</Badge></div><div className="shipment-list" role="group" aria-label="Shipments on road">{matches.map((s,index)=><ShipmentListCard key={s.id} ref={el=>{cards.current[index]=el}} shipment={s} state={selected.id===s.id?'Selected':'Default'} onSelect={() => {
+    </div><div className="shipment-search"><Search aria-label="Search shipments" placeholder="Search shipments…" value={query} onChange={e=>setQuery(e.target.value)}/><div className="divider"/></div><div className="shipment-list-caption"><span>4 active · 1 delivered</span><Badge>{matches.length}</Badge></div><div className="shipment-list" role="group" aria-label="Shipments on road">{matches.map((s,index)=><ShipmentListCard key={s.id} ref={el=>{cards.current[index]=el}} shipment={s} state={selected.id===s.id?'Selected':'Default'} onSelect={() => {
       setSelected(s)
       if (isCompact) {
         setView('map')
