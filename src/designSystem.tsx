@@ -34,6 +34,7 @@ import { TopNavigationDocumentation } from './components/TopNavigationDocumentat
 import { TypographyFoundation } from './components/TypographyFoundation'
 import { WarehouseListCardDocumentation } from './components/WarehouseListCardDocumentation'
 import { WarehouseSwitcherDocumentation } from './components/WarehouseSwitcherDocumentation'
+import { ShelfCardDocumentation } from './components/ShelfCardDocumentation'
 import './tokens/tokens.css'
 import './components/App.css'
 import './components/ColorFoundation.css'
@@ -87,6 +88,7 @@ const pages = new Map([
   ['/designsystem/components/top-navigation', TopNavigationDocumentation],
   ['/designsystem/components/warehouse-list-card', WarehouseListCardDocumentation],
   ['/designsystem/components/warehouse-switcher', WarehouseSwitcherDocumentation],
+  ['/designsystem/components/shelf-card', ShelfCardDocumentation],
   ['/designsystem/foundation/iconography', IconographyFoundation],
   ['/designsystem/foundation/layout', LayoutFoundation],
   ['/designsystem/foundation/radius', RadiusFoundation],
