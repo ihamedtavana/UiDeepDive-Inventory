@@ -1,5 +1,6 @@
 import { Avatar } from './Avatar'
 import { Badge } from './Badge'
+import { Breadcrumb } from './Breadcrumb'
 import { Button } from './Button'
 import { useEffect, useId, useRef, useState } from 'react'
 import { NavigationPopover } from './NavigationPopover'
@@ -11,7 +12,19 @@ import settings from '../assets/iconTopSettings.svg'
 import menuIcon from '../assets/imgLayoutRight.svg'
 import addIcon from '../assets/top0_imgLeadingIcon.svg'
 
-export function TopNavigation({ warehouse = 'New York Central', shelf, page, onOpenMenu, onNewMovement }: { page?: string; onOpenMenu?: () => void; onNewMovement?: () => void; warehouse?: string; shelf?: string }) {
+type DashboardNavigationProps = { page?: string; onOpenMenu?: () => void; onNewMovement?: () => void; warehouse?: string; shelf?: string; variant?: 'dashboard' }
+type TopNavigationProps = DashboardNavigationProps | { variant: 'design-system'; section: string; page: string }
+
+export function TopNavigation(props: TopNavigationProps) {
+  if (props.variant === 'design-system') {
+    return <header className="top-navigation top-navigation--docs">
+      <Breadcrumb location={props.section} page={props.page} />
+    </header>
+  }
+  return <DashboardNavigation {...props} />
+}
+
+function DashboardNavigation({ warehouse = 'New York Central', shelf, page, onOpenMenu, onNewMovement }: DashboardNavigationProps) {
   const [panel, setPanel] = useState<NavigationPanel>()
   const [read, setRead] = useState(readNavigationReadState)
   const controls = useRef<HTMLDivElement>(null)

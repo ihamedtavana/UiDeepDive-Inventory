@@ -1,0 +1,105 @@
+.chart-docs-previews {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: calc(var(--global-spacing-10) * 1px);
+  padding: calc(var(--semantic-spacing-padding-xl) * 1px);
+  border-radius: var(--docs-radius-large);
+  background: var(--semantic-colors-background-surface-secondary-default);
+}
+
+.chart-docs-previews figure {
+  display: grid;
+  justify-items: start;
+  gap: var(--docs-gap);
+  margin: 0;
+}
+
+.chart-docs-previews .chart-bar { height: 120px; }
+.chart-docs-previews .chart-bar.incoming.is-active { background: var(--semantic-colors-data-visualization-brand); }
+.chart-docs-previews .chart-bar.outgoing.is-active { background: var(--semantic-colors-data-visualization-primary); }
+
+.chart-docs-previews .chart-tooltip {
+  position: static;
+  z-index: auto;
+  visibility: visible;
+}
+
+.chart-documentation .docs-guidelines { column-gap: var(--docs-padding-large); }
+.chart-docs-accessibility .badge, .chart-docs-audit .badge { vertical-align: middle; }
+.docs-table.chart-docs-audit tbody td:nth-child(2) { color: var(--docs-body); }
+
+@media (min-width: 1280px) {
+  .chart-docs-anatomy col:nth-child(-n+2), .chart-docs-accessibility col:first-child { width: 212px; }
+  .chart-docs-properties col:first-child { width: 192px; }
+  .chart-docs-properties col:nth-child(2) { width: 152px; }
+  .chart-docs-properties col:nth-child(3) { width: 122px; }
+  .chart-docs-properties col:nth-child(4) { width: 35.57%; }
+  .chart-docs-tokens col:first-child { width: 232px; }
+  .chart-docs-tokens col:nth-child(2) { width: 48.28%; }
+  .chart-docs-context col:first-child { width: 28.31%; }
+  .chart-docs-context col:last-child { width: 95px; }
+  .chart-docs-accessibility col:last-child { width: 157px; }
+  .docs-table.chart-docs-audit col:nth-child(-n+2) { width: 182px; }
+  .docs-table.chart-docs-audit col:last-child { width: 105px; }
+}
+
+@media (width < 1280px) {
+  .chart-docs-anatomy { --docs-table-cols: minmax(0, 144px) minmax(0, 112px) minmax(0, 1fr); }
+  .chart-docs-properties { --docs-table-cols: minmax(0, 144px) minmax(0, 1fr) minmax(0, 1fr); }
+  .chart-docs-tokens { --docs-table-cols: minmax(0, 112px) minmax(0, 1fr) 64px; }
+  .chart-docs-context { --docs-table-cols: minmax(0, 160px) minmax(0, 1fr) 64px; }
+  .chart-docs-accessibility { --docs-table-cols: minmax(0, 150px) minmax(0, 1fr) max-content; }
+
+  .chart-docs-properties :is(td:nth-child(3), td:nth-child(5)) .docs-stacked-label {
+    display: inline;
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    white-space: normal;
+    font-weight: var(--semantic-typography-label-sm-default-weight);
+  }
+}
+
+@media (768px <= width < 1280px) {
+  .chart-docs-properties thead th:is(:nth-child(3), :nth-child(5)) {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+
+  .chart-docs-properties tbody tr > :first-child { grid-row: span 2; }
+  .chart-docs-properties tbody tr > :nth-child(3) { grid-column: 2; grid-row: 2; }
+  .chart-docs-properties tbody tr > :nth-child(5) { grid-column: 3; grid-row: 2; }
+}
+
+@media (width < 768px) {
+  .chart-documentation #overview { scroll-margin-top: var(--docs-toolbar-height); }
+  .chart-docs-previews {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: calc(var(--semantic-spacing-gap-2xl) * 1px) var(--docs-padding-large);
+    padding: var(--docs-padding-large);
+  }
+
+  .chart-documentation .docs-metrics > div { justify-content: flex-end; }
+  .chart-docs-anatomy { --docs-table-cols: repeat(2, minmax(0, 1fr)); }
+  .chart-docs-anatomy tbody tr > :last-child { grid-column: 1 / -1; }
+  .chart-docs-tokens, .chart-docs-context { --docs-table-cols: minmax(0, 1fr); }
+  .chart-docs-properties { --docs-table-cols: repeat(2, minmax(0, 1fr)); }
+  .chart-docs-properties tbody tr > :first-child,
+  .chart-docs-properties tbody tr > :nth-child(4) { grid-column: 1 / -1; }
+  .chart-docs-properties tbody .docs-stacked-label,
+  .chart-docs-context tbody td:last-child .docs-stacked-label {
+    display: inline;
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    white-space: normal;
+    font-weight: var(--semantic-typography-label-sm-default-weight);
+  }
+  .chart-docs-accessibility { --docs-table-cols: minmax(0, 1fr) max-content; }
+  .chart-docs-accessibility tbody tr > :nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+  .chart-docs-accessibility tbody tr > :last-child { grid-column: 2; grid-row: 1; }
+}

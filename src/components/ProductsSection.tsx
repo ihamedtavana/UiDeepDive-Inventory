@@ -1,8 +1,9 @@
 import type { Period } from './dashboardPeriod'
-import { Fragment, useState } from 'react'
+import { useState } from 'react'
 import { Badge } from './Badge'
 import { Button } from './Button'
 import { FocusRing } from './FocusRing'
+import { Pagination } from './Pagination'
 import { SectionCard } from './SectionCard'
 import { SectionCardTitle } from './SectionCardTitle'
 import { ProductIdentity } from './ProductIdentity'
@@ -99,7 +100,7 @@ export function ProductsSection({ warehouse, deliveries, onAddStock, onAddProduc
         : <Button isIconOnly className="more-button" aria-label={`Manage stock for ${p.name}`} aria-haspopup="dialog" onClick={() => onAddStock(p)}><span aria-hidden="true">···</span></Button>}</td></tr> })}
       </tbody></table>
       {visible.length === 0 && <p className="empty-message">No matching products</p>}
-      <footer className="table-footer"><span>Showing {filtered.length ? `${(currentPage - 1) * pageSize + 1}–${Math.min(currentPage * pageSize, filtered.length)}` : '0'} of {filtered.length} products</span><nav className="pagination" aria-label="Product pages"><Button isIconOnly appearance="ghost" disabled={currentPage <= 1} onClick={() => setPage(currentPage - 1)} aria-label="Previous page"><span className="pagination-chevron pagination-chevron--previous" aria-hidden="true" /></Button>{pages.map((number, index) => <Fragment key={number}>{index > 0 && number - pages[index - 1] > 1 && <span aria-hidden="true">…</span>}<Button appearance={currentPage === number ? 'filled' : 'ghost'} aria-label={`Page ${number}`} aria-current={currentPage === number ? 'page' : undefined} onClick={() => setPage(number)}>{number}</Button></Fragment>)}<Button isIconOnly appearance="ghost" disabled={currentPage >= pageCount} onClick={() => setPage(currentPage + 1)} aria-label="Next page"><span className="pagination-chevron" aria-hidden="true" /></Button></nav></footer>
+      <footer className="table-footer"><span>Showing {filtered.length ? `${(currentPage - 1) * pageSize + 1}–${Math.min(currentPage * pageSize, filtered.length)}` : '0'} of {filtered.length} products</span><Pagination label="Product pages" page={currentPage} pageCount={pageCount} pages={pages} onPageChange={setPage} /></footer>
     </div>
   </SectionCard>
 }

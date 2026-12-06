@@ -1,11 +1,10 @@
 import './Dropdown.css'
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { Button } from './Button'
+import { DropdownTrigger } from './DropdownTrigger'
 import { DropdownMenuBase } from './DropdownMenuBase'
 import { DropdownOption } from './DropdownOption'
 import { FocusRing } from './FocusRing'
 import { scrollPopoverItemIntoView, useAnchoredPopover } from './useAnchoredPopover'
-import chevron from '../assets/iconChevronDown.svg'
 import searchIcon from '../assets/remaining2_imgSearchMd.svg'
 import catalogSearchIcon from '../assets/catalog-option-search.svg'
 
@@ -106,11 +105,11 @@ export function Dropdown({ label, value, options, isDisabled = false, leadingIco
   }
 
   return <div className="dropdown" ref={root} onKeyDown={onKeyDown} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setIsOpen(false) }}>
-    <Button id={`${id}-trigger`} ref={trigger} disabled={isDisabled} leadingIcon={leadingIcon} aria-label={`${label}: ${selectionLabel}`}
-      aria-haspopup="listbox" aria-expanded={isOpen} aria-controls={isOpen ? `${id}-menu` : undefined} className="dropdown-trigger"
+    <DropdownTrigger id={`${id}-trigger`} ref={trigger} disabled={isDisabled} leadingIcon={leadingIcon} aria-label={`${label}: ${selectionLabel}`}
+      aria-haspopup="listbox" aria-expanded={isOpen} aria-controls={isOpen ? `${id}-menu` : undefined} state={isOpen ? 'Open' : 'Default'}
       onClick={() => isOpen ? close() : open()}>
-      <span className="dropdown-value" data-placeholder={!selected && !value ? true : undefined}>{selectionLabel}</span><img className={`icon dropdown-chevron${isOpen ? ' is-open' : ''}`} src={chevron} alt="" />
-    </Button>
+      <span className="dropdown-value" data-placeholder={!selected && !value ? true : undefined}>{selectionLabel}</span>
+    </DropdownTrigger>
     {isOpen && <div ref={popup} popover="manual" data-anchored-popover="" className="dropdown-popup is-open" data-size={popupSize} data-variant={variant}>
       {searchPlaceholder && <label className="dropdown-search"><img src={isCatalog ? catalogSearchIcon : searchIcon} className="icon" alt="" /><input ref={search} type="search"
         aria-label={searchPlaceholder.replace(/…$/, '')} placeholder={searchPlaceholder} value={query} onChange={event => { setQuery(event.target.value); setActive(null) }} /><FocusRing /></label>}

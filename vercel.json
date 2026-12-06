@@ -1,9 +1,46 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "cleanUrls": true,
   "rewrites": [
     {
-      "source": "/(.*)",
-      "destination": "/index.html"
+      "source": "/warehouses/:path*",
+      "destination": "/"
+    },
+    {
+      "source": "/dashboard",
+      "destination": "/"
+    },
+    {
+      "source": "/switch-warehouse",
+      "destination": "/"
+    },
+    {
+      "source": "/shipments-on-road",
+      "destination": "/"
+    },
+    {
+      "source": "/signin",
+      "destination": "/"
+    },
+    {
+      "source": "/signup",
+      "destination": "/"
+    },
+    {
+      "source": "/login/:path*",
+      "destination": "/"
+    },
+    {
+      "source": "/register/:path*",
+      "destination": "/"
+    },
+    {
+      "source": "/forgot-password/:path*",
+      "destination": "/"
+    },
+    {
+      "source": "/reset-password/:path*",
+      "destination": "/"
     }
   ]
 }
