@@ -29,11 +29,15 @@ export function readOrderProgress(warehouse: string, id: keyof typeof orders) {
   try { return orderProgress()[`${warehouse}:${id}`] ?? {} } catch { return {} }
 }
 
+export function currentOrderStep(id: keyof typeof orders, progress: Partial<Record<OrderStep, string>>) {
+  return [...orderSteps].reverse().find(step => progress[step]) ?? orders[id].initialStep
+}
+
 export function advanceOrder(warehouse: string, id: keyof typeof orders, next: OrderStep) {
   const all = orderProgress()
   const key = `${warehouse}:${id}`
   const progress = all[key] ?? {}
-  const current = [...orderSteps].reverse().find(step => progress[step]) ?? orders[id].initialStep
+  const current = currentOrderStep(id, progress)
   if (orderSteps.indexOf(next) === orderSteps.indexOf(current) + 1) {
     all[key] = { ...progress, [next]: new Date().toISOString() }
     window.localStorage.setItem(orderStorage, JSON.stringify(all))

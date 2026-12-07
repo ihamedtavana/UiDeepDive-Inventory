@@ -26,7 +26,6 @@ html:has(.warehouse-switch-shell) { scrollbar-gutter:auto; }
 .warehouse-list-heading>span { min-width:0; display:flex; flex-direction:column; gap:calc(var(--semantic-spacing-gap-sm)*1px); }
 .warehouse-switch-workspace strong { font-size:calc(var(--semantic-typography-title-sm-default-fontsize)*1px); font-weight:var(--semantic-typography-title-sm-default-weight); line-height:calc(var(--semantic-typography-title-sm-default-lineheight)*1px); }
 .warehouse-list-card .badges { flex-wrap:wrap; }
-.warehouse-list-empty { padding:calc(var(--semantic-spacing-padding-md)*1px); color:var(--semantic-colors-text-secondary-default); }
 .switch-action-bar { display:flex; flex-direction:column; gap:calc(var(--semantic-spacing-gap-lg)*1px); padding:calc(var(--semantic-spacing-padding-lg)*1px); border-top:1px solid var(--semantic-colors-border-primary-default); background:var(--semantic-colors-background-primary); }
 .switch-action-selection { display:flex; align-items:center; gap:calc(var(--semantic-spacing-gap-lg)*1px); }
 .switch-action-selection>span:last-child { display:flex; flex-direction:column; gap:calc(var(--semantic-spacing-gap-xs)*1px); }

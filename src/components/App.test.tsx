@@ -97,7 +97,7 @@ it('filters products by stock, combines search, and resets pagination', () => {
 
 it('filters recent movements by direction', () => {
   render(<App />)
-  fireEvent.click(screen.getByRole('button', { name: 'Outbound' }))
+  fireEvent.click(screen.getByRole('radio', { name: 'Outbound' }))
   expect(screen.getByText('990 Pro 1TB')).toBeTruthy()
   expect(screen.queryByText('Intel Core i7 14700K')).toBeNull()
 })
@@ -137,15 +137,15 @@ it('shows recent movements within the selected range and preserves direction fil
   const section = screen.getByRole('heading', { name: 'Recent stock movements' }).closest('section')!
   const rows = () => within(section).getAllByRole('row').slice(1)
   fireEvent.click(screen.getByRole('button', { name: 'Today' }))
-  expect(rows()).toHaveLength(3)
+  expect(rows()).toHaveLength(2)
   expect(rows().every(row => row.textContent?.includes('31 Oct 2026'))).toBe(true)
   fireEvent.click(screen.getByRole('button', { name: '90 days' }))
   expect(rows()).toHaveLength(5)
-  fireEvent.click(within(section).getByRole('button', { name: 'Inbound' }))
-  expect(rows()).toHaveLength(3)
-  expect(rows().every(row => row.textContent?.includes('Inbound'))).toBe(true)
+  fireEvent.click(within(section).getByRole('radio', { name: 'Outbound' }))
+  expect(rows()).toHaveLength(5)
+  expect(rows().every(row => row.textContent?.includes('Outbound'))).toBe(true)
   fireEvent.click(screen.getByRole('button', { name: 'Today' }))
-  expect(rows()).toHaveLength(2)
+  expect(rows()).toHaveLength(1)
 })
 
 

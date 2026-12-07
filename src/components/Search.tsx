@@ -3,6 +3,7 @@ import { FocusRing } from './FocusRing'
 import { Badge } from './Badge'
 import { DropdownMenuBase } from './DropdownMenuBase'
 import { DropdownOption } from './DropdownOption'
+import { EmptyState } from './EmptyState'
 import { scrollPopoverItemIntoView } from './useAnchoredPopover'
 import { createPortal } from 'react-dom'
 import { useEffect, useId, useLayoutEffect, useRef, useState, type InputHTMLAttributes, type RefObject } from 'react'
@@ -43,7 +44,12 @@ export function Search({ icon = searchIcon, hasShortcut = false, isInline = fals
   }, [activeIndex, isVisible, id, inputProps.value])
   const select = (value: string) => { setIsOpen(false); onSelectSuggestion?.(value) }
   if (isCollapsed) return <button className="search search--collapsed" type="button" aria-label={inputProps['aria-label'] ?? 'Search SKU or bin'} onClick={onExpand}><img className="icon" src={icon} alt="" /><FocusRing /></button>
-  const results = isVisible && (<div ref={popup} className="search-suggestions" style={isInline ? undefined : position}><div className="search-suggestions-heading">Search results</div><DropdownMenuBase id={`${id}-menu`} label="Search suggestions">{suggestions?.map((suggestion, index) => <DropdownOption key={suggestion.value} id={`${id}-option-${index}`} isSelected={index === activeIndex} hasSelectionIndicator={false} state={index === activeIndex ? 'Hover' : 'Default'} onPointerMove={() => setActive(index)} onPointerDown={event => event.preventDefault()} onClick={() => select(suggestion.value)} label={<span className="search-suggestion-label"><strong>{suggestion.label}</strong><span>{suggestion.description}</span></span>} />)}</DropdownMenuBase><div className="search-suggestions-footer" role="status">{suggestions?.length ? '↑ ↓ to navigate · Enter to open · Esc to close' : 'No results found. Try a page, product, SKU or bin.'}</div></div>)
+  const results = isVisible && <div ref={popup} className="search-suggestions" style={isInline ? undefined : position}>
+    <div className="search-suggestions-heading">Search results</div>
+    <DropdownMenuBase id={`${id}-menu`} label="Search suggestions">{suggestions?.map((suggestion, index) => <DropdownOption key={suggestion.value} id={`${id}-option-${index}`} isSelected={index === activeIndex} hasSelectionIndicator={false} state={index === activeIndex ? 'Hover' : 'Default'} onPointerMove={() => setActive(index)} onPointerDown={event => event.preventDefault()} onClick={() => select(suggestion.value)} label={<span className="search-suggestion-label"><strong>{suggestion.label}</strong><span>{suggestion.description}</span></span>} />)}</DropdownMenuBase>
+    {suggestions?.length ? <div className="search-suggestions-footer" role="status">↑ ↓ to navigate · Enter to open · Esc to close</div>
+      : <div className="empty-state-region"><EmptyState size="compact" icon="search" title="No results found" description="Try a page, product, SKU or bin." /></div>}
+  </div>
   return <><label ref={root} className={`search${isSelected ? ' is-selected' : ''}${isPointerFocus ? ' is-pointer-focus' : ''}`}><img className="icon" src={icon} alt="" /><input aria-label="Search SKU or bin" placeholder="Search SKU, bin…" {...inputProps} ref={inputRef}
     role={suggestions ? 'combobox' : inputProps.role} aria-autocomplete={suggestions ? 'list' : undefined} aria-expanded={suggestions ? isVisible : undefined} aria-controls={isVisible ? `${id}-menu` : inputProps['aria-controls']} aria-activedescendant={isVisible && suggestions?.length ? `${id}-option-${activeIndex}` : undefined}
     onFocus={event => { setIsOpen(true); inputProps.onFocus?.(event) }} onChange={event => { setActive(0); setIsOpen(true); inputProps.onChange?.(event) }}

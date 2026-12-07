@@ -1,5 +1,6 @@
 import { useId, type KeyboardEvent } from 'react'
 import { Button } from './Button'
+import { EmptyState } from './EmptyState'
 import { type StockBin, type Allocation, units } from './stockInventory'
 import styles from './AddStockPanel.module.css'
 
@@ -63,7 +64,7 @@ export function BinPicker(props: BinPickerProps) {
     onKeyDown={isDocumentation ? moveSelection : undefined}>
     <div className={styles.binHeading}><strong id={isDocumentation ? titleId : undefined}>Shelf {shelf}</strong>
       <span id={isDocumentation ? hintId : undefined} className={hasError ? styles.invalid : undefined} aria-live="polite">{hint}</span></div>
-    {levels.map((level, index) => <div className={styles.binRow} key={level}>
+    {bins.length ? levels.map((level, index) => <div className={styles.binRow} key={level}>
       <span className={styles.muted}>L{level}</span>
       {bins.slice(index * 4, index * 4 + 4).map((bin, slot) => {
         const amount = isSplit ? props.allocations.find(item => item.bin === bin.id)?.quantity : undefined
@@ -78,6 +79,6 @@ export function BinPicker(props: BinPickerProps) {
         const { remaining } = props
         return <Button key={bin.id} aria-label={`${bin.id}, ${bin.room ? `room for ${bin.room}` : 'full'}${amount ? `, ${units(amount)} assigned` : ''}`} aria-pressed={isSelected} disabled={isSelected ? false : bin.room === 0 || (isSplit && remaining === 0)} onClick={() => onSelect(bin.id)}>{bin.room === 0 ? 'Full' : bin.label}{amount ? ` · ${amount}` : ''}</Button>
       })}
-    </div>)}
+    </div>) : <EmptyState size="compact" icon="bins" title="No bins on this shelf" />}
   </div>
 }

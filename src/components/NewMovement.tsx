@@ -5,12 +5,13 @@ import { Button } from './Button'
 import { DatePicker } from './DatePicker'
 import { Dropdown } from './Dropdown'
 import { InputField } from './InputField'
-import { MovementBox } from './MovementBox'
+import { MovementReceipt } from './MovementReceipt'
 import { OverlayHeader } from './OverlayHeader'
 import { StockCallout } from './StockCallout'
 import { Tab } from './Tab'
 import { TabButton } from './TabButton'
-import { dateLabel, localDateValue } from './dateValues'
+import { localDateValue } from './dateValues'
+import { createMovementReceipt, movementTypeLabels } from './inventoryHistory'
 import { warehouseProducts } from './inventoryCatalog'
 import { BIN_CAPACITY, inventoryBins, saveMovement, undoStockDelivery, units, UNDO_WINDOW, type MovementType, type StockDelivery } from './stockInventory'
 import packageIcon from '../assets/imgPackage.svg'
@@ -36,7 +37,6 @@ import styles from './AddStockPanel.module.css'
 import './InventoryInteractions.css'
 import './InventoryFlows.css'
 
-const typeLabels = { inbound: 'Inbound', outbound: 'Outbound', transfer: 'Transfer between bins' }
 const productSearchPlaceholder = 'Search products, SKU or barcode…'
 const productCategoryIcons = new Map([
   ['Graphics Cards', graphicsIcon], ['Processors', processorIcon], ['Motherboards', motherboardIcon], ['RAM', ramIcon],
@@ -78,7 +78,6 @@ export function NewMovement({ warehouse, deliveries, initialSku, initialBin, ini
       keywords: [product.category, product.barcode].filter(Boolean).join(' '), icon: productCategoryIcons.get(product.category) ?? packageIcon,
     }))
   const product = productOptions.find(item => item.value === sku)
-  const productLabel = product && `${product.label} · ${product.suffix}`
   const bins = inventoryBins(deliveries, warehouse)
   const fromBin = bins.find(bin => bin.id === source)
   const toBin = bins.find(bin => bin.id === destination)
@@ -152,37 +151,28 @@ export function NewMovement({ warehouse, deliveries, initialSku, initialBin, ini
     const options = isSource ? sourceOptions : destinationOptions
     return <div className="interaction-field">{kind} bin<Dropdown label={`${kind} bin`} leadingIcon={location} value={value}
       placeholder="Select bin" options={options} searchPlaceholder="Search bins…" isDisabled={!product}
-      emptyMessage={query => query ? 'No bins match your search.' : isSource ? 'This product has no stock to move.' : 'No destinations have space available.'}
+      emptyIcon="bins" emptyMessage={query => query ? 'No bins match your search.' : isSource ? 'This product has no stock to move.' : 'No destinations have space available.'}
       onChange={next => { if (isSource) { setSource(next); if (next === destination) setDestination('') } else setDestination(next) }} /></div>
   }
 
   const referenceField = <InputField label="Reference" value={reference} leadingIcon={hash} placeholder={referencePlaceholders[type]} error={referenceError}
     aria-required={type === 'outbound' || undefined} onBlur={() => setHasEditedReference(true)} onChange={event => setReference(event.target.value)} />
-  const recordedDate = receipt && new Date(receipt.savedAt)
-  const recordedDay = recordedDate && (localDateValue(recordedDate) === today ? 'Today' : dateLabel(localDateValue(recordedDate)))
-  const recordedTime = recordedDate?.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false })
   const fieldCountText = `${errorCount} ${errorCount === 1 ? 'field needs' : 'fields need'} attention`
 
   return <AddStockDrawer titleId={id} variant="modal" className="inventory-flow-modal movement-modal" isBusy={isSaving} onClose={onClose}>{close => <>
     <OverlayHeader id={id} title={receipt ? 'Movement recorded' : 'New movement'}
       description={receipt ? `Stock updated in ${warehouse}.` : 'Record stock coming in, going out or moving between bins.'} closeIcon={closeIcon} isBusy={isSaving} onClose={close} />
-    {receipt ? <>
-      <div className={`${styles.body} interaction-body`}>
-        <div className="interaction-success movement-confirmation" role="status"><MovementBox type={type} /><strong>{units(amount)} {type === 'inbound' ? 'received' : type === 'outbound' ? 'dispatched' : 'moved'}</strong><span>{productLabel} · {type === 'inbound' ? `into ${destination}` : type === 'outbound' ? `from ${source}` : `${source} → ${destination}`}</span></div>
-        <dl className="interaction-details interaction-panel movement-summary-details"><div><dt>Type</dt><dd>{typeLabels[type]}</dd></div><div><dt>Product</dt><dd>{productLabel}</dd></div>
-          <div><dt>{type === 'transfer' ? 'From → To' : 'Bin'}</dt><dd>{type === 'transfer' ? `${source} → ${destination}` : source || destination}</dd></div>
-          <div><dt>Reference</dt><dd>{receipt.details.reference || '—'}</dd></div><div><dt>Recorded</dt><dd>{recordedDay}, {recordedTime} · Daniel Moore</dd></div></dl>
-        <div className="interaction-panel interaction-tile interaction-split movement-undo"><span className="interaction-inline"><span className="icon movement-undo-clock" aria-hidden="true" />{hasUndoExpired ? 'The 10-minute undo window has ended.' : 'Made a mistake? You can undo this for the next 10 minutes.'}</span><Button leadingIcon={undoIcon} disabled={hasUndoExpired} onClick={undo}>Undo</Button></div>
-        {error && <StockCallout title="Undo unavailable">{error}</StockCallout>}
-      </div>
-      <footer className={styles.footer}><span className={styles.footerHint}>Movement ID MV-{receipt.id.slice(0, 5).toUpperCase()}</span><Button leadingIcon={anotherIcon} size="medium" onClick={recordAnother}>Record another</Button><Button hierarchy="primary" size="medium" onClick={close}>Done</Button></footer>
-    </> : <form className="interaction-form" onSubmit={event => { event.preventDefault(); submit() }}>
+    {receipt ? <MovementReceipt receipt={createMovementReceipt(receipt, { name: product?.label ?? receipt.sku, sku: product?.suffix ?? receipt.sku })}
+      recordedBy="Daniel Moore" secondaryAction={<Button leadingIcon={anotherIcon} size="medium" onClick={recordAnother}>Record another</Button>} onDone={close}>
+      <div className="interaction-panel interaction-tile interaction-split movement-undo"><span className="interaction-inline"><span className="icon movement-undo-clock" aria-hidden="true" />{hasUndoExpired ? 'The 10-minute undo window has ended.' : 'Made a mistake? You can undo this for the next 10 minutes.'}</span><Button leadingIcon={undoIcon} disabled={hasUndoExpired} onClick={undo}>Undo</Button></div>
+      {error && <StockCallout title="Undo unavailable">{error}</StockCallout>}
+    </MovementReceipt> : <form className="interaction-form" onSubmit={event => { event.preventDefault(); submit() }}>
       <fieldset className={`${styles.body} interaction-body movement-fields`} disabled={isSaving} aria-label="Movement details">
         <div className="interaction-field"><strong>Movement type</strong><Tab label="Movement type">
-          {(Object.keys(typeLabels) as MovementType[]).map(option => <TabButton key={option} isSelected={type === option} onClick={() => changeType(option)}>{typeLabels[option]}</TabButton>)}
+          {(Object.keys(movementTypeLabels) as MovementType[]).map(option => <TabButton key={option} isSelected={type === option} onClick={() => changeType(option)}>{movementTypeLabels[option]}</TabButton>)}
         </Tab></div>
         <div className="interaction-field">Product<Dropdown variant="catalog" popupSize="wide" label="Product" value={sku} leadingIcon={product?.icon ?? packageIcon} placeholder="Select product" searchPlaceholder={productSearchPlaceholder} options={productOptions}
-          emptyMessage={() => 'No matching products.'} onChange={value => { if (value !== sku) { setSku(value); setSource(''); setDestination(''); setError('') } }} /></div>
+          emptyIcon="products" emptyMessage={() => 'No matching products.'} onChange={value => { if (value !== sku) { setSku(value); setSource(''); setDestination(''); setError('') } }} /></div>
         <div className="interaction-grid interaction-grid--two">
           <InputField label="Quantity" type="number" min={1} step={1} placeholder="0 units" value={quantity} error={quantityError || undefined} helper={hasSource && fromBin ? `${units(available)} available in ${source}` : undefined} onChange={event => setQuantity(event.target.value)} />
           {type === 'transfer' ? referenceField : binPicker(hasSource ? 'From' : 'To')}

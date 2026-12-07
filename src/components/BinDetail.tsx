@@ -9,7 +9,7 @@ import { SectionCardTitle } from './SectionCardTitle'
 import { StockCallout } from './StockCallout'
 import { saveWarehouseProduct, warehouseProduct } from './inventoryCatalog'
 import { movementDateFormatter, movementRows } from './inventoryHistory'
-import { BIN_CAPACITY, inventoryBins, stockTone, type StockDelivery, type StockProduct } from './stockInventory'
+import { BIN_CAPACITY, incomingStock, inventoryBins, stockTone, type StockDelivery, type StockProduct } from './stockInventory'
 import checkIcon from '../assets/movement-submit.svg'
 import closeIcon from '../assets/overlay-close.svg'
 import moveIcon from '../assets/bin-detail-move.svg'
@@ -46,10 +46,13 @@ export function BinDetail({ warehouse, binId, deliveries, onInventoryChange, onA
   const history = movementRows(deliveries, warehouse, '90 days', { shelf, bin: binId })
   const isDefault = product?.defaultBin === binId
   const assigned = product ? { ...product, defaultBin: binId } : null
+  const incoming = product && isDefault
+    ? incomingStock(product, deliveries.filter(delivery => delivery.warehouse === warehouse && delivery.sku === product.stockId).flatMap(delivery => delivery.allocations))
+    : 0
   const metrics = [
     { label: 'On hand', value: stock, marker: 'on-hand' },
     { label: 'Other products', value: bin.used - stock, marker: 'other' },
-    { label: 'Incoming', value: 0, marker: 'incoming' },
+    { label: 'Incoming', value: incoming > 0 ? `+${incoming}` : 0, marker: 'incoming' },
     { label: 'Minimum', value: minimum },
   ]
 
@@ -82,7 +85,10 @@ export function BinDetail({ warehouse, binId, deliveries, onInventoryChange, onA
           <span>{bin.room} slots free</span>
         </div>
         <div className={styles.capacitySlots} role="meter" aria-label="Bin capacity" aria-valuemin={0} aria-valuemax={BIN_CAPACITY} aria-valuenow={Math.min(bin.used, BIN_CAPACITY)} aria-valuetext={`${bin.used} of ${BIN_CAPACITY} units`}>
-          {Array.from({ length: BIN_CAPACITY }, (_, index) => <span key={index} data-slot={index < stock ? 'on-hand' : index < bin.used ? 'other' : undefined} />)}
+          {Array.from({ length: BIN_CAPACITY }, (_, index) => {
+            const state = index < stock ? 'on-hand' : index < bin.used ? 'other' : index < bin.used + incoming ? 'incoming' : undefined
+            return <span key={index} data-slot={state} />
+          })}
         </div>
         <dl className={styles.metrics}>
           {metrics.map(({ label, value, marker }) => <div key={label}>
@@ -120,14 +126,14 @@ export function BinDetail({ warehouse, binId, deliveries, onInventoryChange, onA
             <time className={drawer.muted} dateTime={row.date}>{movementDateFormatter.format(new Date(`${row.date}T00:00:00Z`))}</time>
           </li>)}
         </ul> : <div className={styles.emptyMovements}>
-          <EmptyState size="compact" illustration="movements" motion="static" title="No movements recorded for this bin." />
+          <EmptyState size="compact" icon="bins" title="No movements recorded for this bin." />
         </div>}
       </section>
     </div>
     <footer className={drawer.footer}>
       <span className={`${drawer.footerHint} ${styles.footerHint}`}>Bin {binId}</span>
       <Button size="medium" leadingIcon={moveIcon} disabled={!assigned || stock === 0} onClick={() => { if (assigned) onMove(assigned) }}>Move</Button>
-      <Button className={styles.addStock} size="medium" hierarchy="primary" leadingIcon={plusIcon} disabled={!assigned || !bin.room} onClick={() => { if (assigned) onAddStock(assigned) }}>Add stock</Button>
+      <Button size="medium" hierarchy="primary" leadingIcon={plusIcon} disabled={!assigned || !bin.room} onClick={() => { if (assigned) onAddStock(assigned) }}>Add stock</Button>
     </footer>
   </>}</AddStockDrawer>
 }

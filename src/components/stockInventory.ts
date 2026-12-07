@@ -75,6 +75,12 @@ export function stockCount(deliveries: StockDelivery[], sku: string, warehouse: 
   return product ? stockSnapshot(deliveries, warehouse).counts.get(product.stockId) ?? 0 : 0
 }
 
+export function incomingStock(product: InventoryProduct, allocations: Allocation[]) {
+  if (product.initial >= product.minimum) return 0
+  const added = allocations.reduce((sum, allocation) => sum + allocation.quantity, 0)
+  return Math.max(0, BIN_CAPACITY - added)
+}
+
 function resolveProduct(warehouse: string, sku: string) {
   return warehouseProduct(warehouse, sku) ?? warehouseProducts(warehouse).find(product => product.sku === sku)
 }

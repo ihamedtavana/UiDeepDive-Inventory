@@ -5,6 +5,7 @@ import { TabButton } from './TabButton'
 import { Search } from './Search'
 import { Badge } from './Badge'
 import { Button } from './Button'
+import { EmptyState } from './EmptyState'
 import { WarehouseListCard } from './WarehouseListCard'
 import { SwitchActionBar } from './SwitchActionBar'
 import { MapCanvas } from './MapCanvas'
@@ -38,7 +39,7 @@ export function SwitchWarehouse({ selected, onSelect, onClose }: { selected: str
       </Tab>
     </div>
     <div className="warehouse-search"><Search aria-label="Search warehouses" placeholder="Search warehouses…" value={query} disabled={isBusy} onChange={event=>setQuery(event.target.value)}/><div className="divider"/></div><div className="warehouse-list-caption"><span>All warehouses</span><Badge>{matches.length}</Badge></div>
-    <div className="warehouse-list" role="radiogroup" aria-label="Warehouses">{matches.map((w,index)=><WarehouseListCard ref={el=>{cards.current[w.id]=el}} key={w.id} warehouse={w} isDisabled={isBusy} state={w.id===candidate.id?'Selected':'Default'} isCurrent={current.id===w.id} isTabbable={tabbable===w.id} onSelect={()=>choose(w,'list')} onKeyDown={event=>{if(!['ArrowDown','ArrowRight','ArrowUp','ArrowLeft','Home','End'].includes(event.key))return;event.preventDefault();const next=event.key==='Home'?0:event.key==='End'?matches.length-1:(index+(event.key==='ArrowDown'||event.key==='ArrowRight'?1:-1)+matches.length)%matches.length;choose(matches[next],'list');cards.current[matches[next].id]?.focus()}}/>)}{!matches.length&&<p role="status" className="warehouse-list-empty">No warehouses match “{query}”.</p>}</div>
+    <div className="warehouse-list" role={matches.length ? 'radiogroup' : undefined} aria-label={matches.length ? 'Warehouses' : undefined}>{matches.map((w,index)=><WarehouseListCard ref={el=>{cards.current[w.id]=el}} key={w.id} warehouse={w} isDisabled={isBusy} state={w.id===candidate.id?'Selected':'Default'} isCurrent={current.id===w.id} isTabbable={tabbable===w.id} onSelect={()=>choose(w,'list')} onKeyDown={event=>{if(!['ArrowDown','ArrowRight','ArrowUp','ArrowLeft','Home','End'].includes(event.key))return;event.preventDefault();const next=event.key==='Home'?0:event.key==='End'?matches.length-1:(index+(event.key==='ArrowDown'||event.key==='ArrowRight'?1:-1)+matches.length)%matches.length;choose(matches[next],'list');cards.current[matches[next].id]?.focus()}}/>)}{!matches.length&&<div className="empty-state-region"><EmptyState size="compact" icon="warehouses" title={`No warehouses match “${query}”.`} /></div>}</div>
     </section>
     <MapCanvas current={current} selected={candidate} source={source} isDisabled={isBusy} onSelect={w=>choose(w,'map')}/>
     <SwitchActionBar current={current} selected={candidate} state={isBusy?'Switching':current.id===candidate.id?'Same Warehouse':'Ready'} onCancel={onClose} onConfirm={confirm}/>

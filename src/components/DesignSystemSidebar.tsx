@@ -1,5 +1,6 @@
 import { useState, type RefObject } from 'react'
 import { Button } from './Button'
+import { EmptyState } from './EmptyState'
 import { Search } from './Search'
 import { SectionCard } from './SectionCard'
 import { SidebarMenuButton } from './SidebarMenuButton'
@@ -109,7 +110,7 @@ export function DesignSystemSidebar({ mode, page, searchInput, onClose }: Props)
         </div>
       )}
       {searchQuery && !visibleMenus.length &&
-        <p className="section-label" role="status">No matching pages</p>}
+        <EmptyState size="compact" icon="search" title="No matching pages" />}
     </nav>
     {!isCollapsed && <>
       <div className="divider" />

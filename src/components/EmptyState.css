@@ -4,19 +4,26 @@
   gap: calc(var(--semantic-spacing-gap-xl) * 1px);
   width: 400px;
   max-width: 100%;
+  margin-inline: auto;
   text-align: center;
 }
 
 .empty-state[data-size="compact"] { width: 280px; gap: calc(var(--semantic-spacing-gap-lg) * 1px); }
-.empty-state[data-size="compact"]:has(> .empty-illustration) { gap: calc(var(--semantic-spacing-gap-sm) * 1px); }
-.empty-state[data-size="compact"] > .empty-illustration { zoom: .4; }
-.empty-state-copy { display: grid; gap: calc(var(--semantic-spacing-gap-xs) * 1px); }
+.table-wrap > .empty-state, .movement-chart > .empty-state, .empty-state-region {
+  padding-block: calc(var(--semantic-spacing-padding-xl) * 1px);
+}
+.empty-state-copy { display: grid; gap: calc(var(--semantic-spacing-gap-sm) * 1px); overflow-wrap: anywhere; }
 .empty-state-copy h3 {
   margin: 0;
   color: var(--semantic-colors-text-primary-default);
   font: var(--semantic-typography-title-md-weight) calc(var(--semantic-typography-title-md-fontsize) * 1px) / calc(var(--semantic-typography-title-md-lineheight) * 1px) var(--semantic-typography-fontname);
 }
-.empty-state[data-size="compact"] h3 { font-size: calc(var(--semantic-typography-title-sm-default-fontsize) * 1px); }
+.empty-state[data-size="compact"] h3 {
+  font: var(--semantic-typography-title-sm-default-weight) calc(var(--semantic-typography-title-sm-default-fontsize) * 1px) / calc(var(--semantic-typography-title-sm-default-lineheight) * 1px) var(--semantic-typography-fontname);
+}
+:is([data-variant="drawer"], .docs-drawer, .navigation-drawer) .empty-state-copy h3 {
+  font: var(--semantic-typography-body-sm-regular-weight) calc(var(--semantic-typography-body-sm-regular-fontsize) * 1px) / calc(var(--semantic-typography-body-sm-regular-lineheight) * 1px) var(--semantic-typography-fontname);
+}
 .empty-state-copy p {
   margin: 0;
   color: var(--semantic-colors-text-tertiary-default);
@@ -36,7 +43,7 @@
   overflow: hidden;
 }
 
-.empty-art-tile {
+.empty-state-icon, .empty-art-tile {
   display: grid;
   place-items: center;
   flex: none;
@@ -47,7 +54,17 @@
   border-radius: calc(var(--semantic-radius-md) * 1px);
 }
 .empty-art-tile img { display: block; }
-.empty-state-icon { width: calc(var(--global-spacing-10) * 1px); height: calc(var(--global-spacing-10) * 1px); border-radius: calc(var(--semantic-radius-l) * 1px); }
+
+.empty-state-icon {
+  width: calc(var(--global-spacing-10) * 1px);
+  height: calc(var(--global-spacing-10) * 1px);
+  border-radius: calc(var(--semantic-radius-l) * 1px);
+}
+.empty-state-icon img {
+  display: block;
+  width: calc(var(--global-spacing-5) * 1px);
+  height: calc(var(--global-spacing-5) * 1px);
+}
 
 .empty-art-ring, .empty-art-ring-inner, .empty-art-orbit, .empty-art-satellite, .empty-art-center, .empty-art-dot { position: absolute; }
 .empty-art-ring { left: 50px; top: 2px; }
@@ -95,7 +112,16 @@
   border-radius: calc(var(--semantic-radius-l) * 1px);
   box-shadow: var(--empty-art-shadow);
 }
-.empty-art-bins { display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(3, 1fr); gap: calc(var(--semantic-spacing-gap-md) * 1px); }
+.empty-art-bins {
+  left: calc(var(--global-spacing-6) * 1px);
+  top: calc(var(--semantic-spacing-padding-md) * 1px);
+  width: max-content;
+  height: auto;
+  display: grid;
+  grid-template-columns: repeat(4, 38px);
+  grid-template-rows: repeat(3, 28px);
+  gap: calc(var(--semantic-spacing-gap-md) * 1px);
+}
 .empty-art-bins i { background: var(--semantic-colors-background-surface-secondary-default); border: 1px dashed var(--empty-art-border); border-radius: calc(var(--semantic-radius-sm) * 1px); }
 .empty-art-bin-icon, .empty-art-report-icon { position: absolute; }
 .empty-art-bin-icon { left: 104px; top: 56px; }
@@ -186,5 +212,5 @@
 @keyframes empty-row-to-middle { 45%, 100% { width: 208px; transform: translate(-16px, -50px); border-color: var(--semantic-colors-background-brand-primary-default); } }
 @keyframes empty-row-enter { 45%, 100% { opacity: 1; transform: translateY(-50px); } }
 @keyframes empty-bin-top { 60% { opacity: .35; } 99.94%, 100% { opacity: .84935; } }
-@keyframes empty-bin-right { 40% { opacity: 1; } 99.93%, 100% { opacity: .35; } }
-@keyframes empty-bin-bottom { 80% { opacity: 1; } 99.93%, 100% { opacity: .84935; } }
+@keyframes empty-bin-right { 0% { opacity: 1; animation-timing-function: linear; } 40% { opacity: 1; } 99.93%, 100% { opacity: .35; } }
+@keyframes empty-bin-bottom { 0% { opacity: 1; animation-timing-function: linear; } 80% { opacity: 1; } 99.93%, 100% { opacity: .84935; } }

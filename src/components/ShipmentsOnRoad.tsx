@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Button } from './Button'
+import { EmptyState } from './EmptyState'
 import { useCompactMapLayout } from './useDashboardLayout'
 import { Tab } from './Tab'
 import { TabButton } from './TabButton'
@@ -30,5 +31,5 @@ export function ShipmentsOnRoad({ onClose, initialShipmentId }: { onClose: () =>
         setView('map')
         requestAnimationFrame(() => heading.current?.focus())
       }
-    }} onKeyDown={event=>{if(!['ArrowDown','ArrowUp','Home','End'].includes(event.key))return;event.preventDefault();const next=event.key==='Home'?0:event.key==='End'?matches.length-1:Math.max(0,Math.min(matches.length-1,index+(event.key==='ArrowDown'?1:-1)));cards.current[next]?.focus()}}/>)}{!matches.length&&<p role="status">No shipments match “{query}”.</p>}</div></section><ShipmentRouteMap shipment={selected}/></div>
+    }} onKeyDown={event=>{if(!['ArrowDown','ArrowUp','Home','End'].includes(event.key))return;event.preventDefault();const next=event.key==='Home'?0:event.key==='End'?matches.length-1:Math.max(0,Math.min(matches.length-1,index+(event.key==='ArrowDown'?1:-1)));cards.current[next]?.focus()}}/>)}{!matches.length&&<div className="empty-state-region"><EmptyState size="compact" icon="shipments" title={query.trim() ? `No shipments match “${query}”.` : 'No shipments on the road'} /></div>}</div></section>{selected ? <ShipmentRouteMap shipment={selected}/> : <div className="empty-state-region"><EmptyState illustration="shipments" title="No shipment route to show" /></div>}</div>
 }

@@ -6,13 +6,13 @@ import { Badge } from './Badge'
 import { ChartTooltip } from './ChartTooltip'
 import { Button } from './Button'
 import { ShipmentCard, type DashboardShipment } from './ShipmentCard'
-import { TabButton } from './TabButton'
+import { Tab } from './Tab'
+import { EmptyState } from './EmptyState'
 import { SectionCard } from './SectionCard'
 import { SectionCardTitle } from './SectionCardTitle'
 import { ProductIdentity } from './ProductIdentity'
 import type { StockDelivery } from './stockInventory'
-import { orderId } from './demoOrders'
-import { customMovementBars, movementRows, movementDateFormatter, periodMovementTotals } from './inventoryHistory'
+import { customMovementBars, movementRows, movementDateFormatter, periodMovementTotals, type MovementReceiptData } from './inventoryHistory'
 import chartIcon from '../assets/remaining1_imgBarChart11.svg'
 import trendIcon from '../assets/remaining1_imgTrendUp01.svg'
 import truckIcon from '../assets/remaining1_imgTruck2.svg'
@@ -38,7 +38,9 @@ const shipments: DashboardShipment[] = [
   {id:'SHP-2043',vehicle:'Mercedes-Benz Atego 818',status:'In Transit',image:truck,destination:'WH-01',end:'06 Nov',units:'700',percent:51,km:'980'},
   {id:'SHP-2044',vehicle:'Mercedes-Benz Actros 1845',status:'Delivered',image:lorry,destination:'WH-01',end:'06 Nov',units:'1200',percent:100,km:'940'},
 ]
-export function InventoryActivity({ period, warehouse, deliveries, onOpenShipments, onOpenOrder, onViewLog, shelf }: { shelf?: string; onOpenShipments?: () => void; onOpenOrder?: (id: NonNullable<ReturnType<typeof orderId>>) => void; onViewLog?: () => void; period: Period; warehouse: string; deliveries: StockDelivery[] }) {
+const movementFilters = [{ label: 'Inbound' }, { label: 'Outbound' }, { label: 'Transfer' }]
+
+export function InventoryActivity({ period, warehouse, deliveries, onOpenShipments, onOpenMovement, onViewLog, shelf }: { shelf?: string; onOpenShipments?: () => void; onOpenMovement: (receipt: MovementReceiptData) => void; onViewLog?: () => void; period: Period; warehouse: string; deliveries: StockDelivery[] }) {
   const rows = movementRows(deliveries, warehouse, period, { shelf })
   const periodBars = typeof period === 'string' ? [...chartData[period]] : customMovementBars(rows, period)
   if (typeof period === 'string') {
@@ -52,18 +54,45 @@ export function InventoryActivity({ period, warehouse, deliveries, onOpenShipmen
   const peak = Math.max(5, ...periodBars.flatMap(bar => [bar.incoming, bar.outgoing]))
   const step = 10 ** Math.floor(Math.log10(peak / 5))
   const max = Math.ceil(peak / (5 * step)) * 5 * step
-  const [filter,setFilter] = useState('All')
+  const [filter,setFilter] = useState('Inbound')
   const [isMovementExpanded, setIsMovementExpanded] = useState(true)
   const [isShipmentsExpanded, setIsShipmentsExpanded] = useState(true)
   const movementId = useId()
   const shipmentsId = useId()
   const [dismissedTooltip,setDismissedTooltip] = useState<string | null>(null)
-  const movementFilters = ['All', 'Inbound', 'Outbound', 'Transfer']
-  const filtered = rows.filter(m => filter === 'All' || m.type === filter).slice(0, 5)
+  const filtered = rows.filter(movement => movement.type === filter).slice(0, 5)
   const movementPreview = useListPreview(filtered, !shelf && layout === 'mobile' ? 2 : Infinity, 'movements')
   const shipmentPreview = useListPreview(shipments, layout === 'desktop' ? Infinity : 2, 'shipments')
-  const recentMovements = <section className="recent-movements"><SectionCardTitle icon={trendIcon} action={<><div className="movement-filter" role="group" aria-label="Movement type">{movementFilters.map(v=><TabButton key={v} isSelected={filter===v} onClick={()=>setFilter(v)}>{v}</TabButton>)}</div><Button hierarchy="primary" appearance="ghost" className="accent-action" onClick={onViewLog}>View log</Button></>}>{shelf ? `Recent movements · Shelf ${shelf}` : 'Recent stock movements'}</SectionCardTitle>
-        <div className="table-wrap"><table className="data-table movements-table"><thead><tr><th>Product</th><th>Type</th><th>Qty</th><th>Date</th></tr></thead><tbody id={movementPreview.listId}>{movementPreview.items.map(m=>{const order = orderId(m.partner); return <tr key={m.id}><td><div className="movement-product"><ProductIdentity name={m.name} category={m.sku} image={m.image} />{order && onOpenOrder ? <Button className="movement-order" aria-haspopup="dialog" onClick={() => onOpenOrder(order)}>{m.partner}</Button> : <Badge>{m.partner}</Badge>}</div></td><td data-label="Type"><Badge tone={m.type==='Inbound'?'success':m.type==='Outbound'?'error':'neutral'}>{m.type}</Badge></td><td data-label="Qty"><strong>{m.quantity}</strong></td><td data-label="Date" className="table-muted"><time dateTime={m.date}>{movementDateFormatter.format(new Date(`${m.date}T00:00:00Z`))}</time></td></tr>})}</tbody></table>{movementPreview.toggle}{!filtered.length && <p className="empty-message" role="status">{shelf ? 'No movements for this shelf.' : 'No movements in this period.'}</p>}</div>
+  const recentMovements = <section className="recent-movements"><SectionCardTitle icon={trendIcon} action={<><Tab label="Movement type" options={movementFilters} selected={filter} onChangeSelection={setFilter} /><Button hierarchy="primary" appearance="ghost" className="accent-action" onClick={onViewLog}>View log</Button></>}>{shelf ? `Recent movements · Shelf ${shelf}` : 'Recent stock movements'}</SectionCardTitle>
+        <div className="table-wrap">
+          <table className="data-table movements-table">
+            <thead><tr><th>Product</th><th>Type</th><th>Qty</th><th>Date</th></tr></thead>
+            <tbody id={movementPreview.listId}>
+              {movementPreview.items.map(movement => (
+                <tr key={movement.id}>
+                  <td><div className="movement-product">
+                    <ProductIdentity name={movement.name} category={movement.sku} image={movement.image} />
+                    <Button
+                      appearance="ghost"
+                      className="movement-row-action"
+                      aria-label={`View ${movement.type.toLowerCase()} movement for ${movement.name}${movement.partner ? ` · ${movement.partner}` : ''}`}
+                      aria-haspopup="dialog"
+                      onClick={() => onOpenMovement(movement.receipt)}
+                    >
+                      <Badge>{movement.partner}</Badge>
+                    </Button>
+                  </div></td>
+                  <td data-label="Type"><Badge tone={movement.type === 'Inbound' ? 'success' : movement.type === 'Outbound' ? 'error' : 'neutral'}>{movement.type}</Badge></td>
+                  <td data-label="Qty"><strong>{movement.quantity}</strong></td>
+                  <td data-label="Date" className="table-muted"><time dateTime={movement.date}>{movementDateFormatter.format(new Date(`${movement.date}T00:00:00Z`))}</time></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {movementPreview.toggle}
+          {!filtered.length && <EmptyState illustration="movements" title={shelf ? 'No movements for this shelf.' : 'No movements in this period.'}
+            description={`No ${filter.toLowerCase()} activity matches the current selection.`} />}
+        </div>
       </section>
   if (shelf) return <SectionCard className="shelf-recent-movements">{recentMovements}</SectionCard>
   return <div className={`activity-layout${isMovementExpanded && isShipmentsExpanded ? ' is-expanded' : ''}`}>
@@ -73,18 +102,18 @@ export function InventoryActivity({ period, warehouse, deliveries, onOpenShipmen
       <div className="section-disclosure-body">
       <div className="movement-chart">
         <div className="movement-summary">{[[format(incoming + outgoing),'Movements'],[format(incoming),'Incoming'],[format(outgoing),'Outbound'],[`${incoming >= outgoing ? '+' : ''}${format(incoming - outgoing)}`,'Net movement']].map(([v,l])=><div key={l}><strong>{v}</strong><span className={l === 'Incoming' ? 'legend-incoming' : l === 'Outbound' ? 'legend-outbound' : undefined}>{l}</span></div>)}</div>
-        <div className="chart-area" role="group" aria-label={`${typeof period === 'string' ? period : periodRangeLabel(period, true)} inventory movements`}>
+        {incoming || outgoing ? <div className="chart-area" role="group" aria-label={`${typeof period === 'string' ? period : periodRangeLabel(period, true)} inventory movements`}>
           <div className="chart-axis" aria-hidden="true">{[1, .8, .6, .4, .2, 0].map(v=><span key={v}>{format(Math.round(max * v))}</span>)}</div>
           <div className="chart-plot">{periodBars.map(bar=><div className={`chart-group${dismissedTooltip === bar.label ? ' is-tooltip-dismissed' : ''}`} key={bar.label} tabIndex={0} role="group" aria-label={`${bar.label}: ${bar.incoming.toLocaleString('en-US')} incoming, ${bar.outgoing.toLocaleString('en-US')} outbound`} aria-describedby={`chart-tooltip-${bar.label}`} onMouseEnter={() => setDismissedTooltip(null)} onFocus={() => setDismissedTooltip(null)} onKeyDown={event => { if (event.key === 'Escape') setDismissedTooltip(bar.label) }}><div className="chart-pair"><div className="chart-track"><div className="chart-bar incoming" style={{height:`${bar.incoming/max*100}%`}} /></div><div className="chart-track"><div className="chart-bar outgoing" style={{height:`${bar.outgoing/max*100}%`}} /></div></div><ChartTooltip id={`chart-tooltip-${bar.label}`} label={bar.detail} incoming={bar.incoming} outbound={bar.outgoing} /></div>)}</div>
           <div className="chart-months" aria-hidden="true">{periodBars.map(bar=><span key={bar.label}>{bar.label}</span>)}</div>
-        </div>
+        </div> : <EmptyState illustration="chart" title="No movement data for this range" description="Choose a different date range to see inbound and outbound activity." />}
       </div>
       {recentMovements}
       </div>
       </div>
     </SectionCard>
     <SectionCard className="shipments-section"><SectionCardTitle icon={truckIcon} hasChevron isExpanded={isShipmentsExpanded} controlsId={shipmentsId} onToggle={() => setIsShipmentsExpanded(expanded => !expanded)} action={<Badge>4</Badge>}>Shipments On Road</SectionCardTitle>
-      <div id={shipmentsId} className="section-disclosure" inert={!isShipmentsExpanded} aria-hidden={!isShipmentsExpanded || undefined}><div className="section-disclosure-body"><div id={shipmentPreview.listId} className="shipments-content"><div className="shipments-summary"><span>3 Active　/　1 Delivered</span><Button hierarchy="primary" appearance="ghost" className="accent-action" onClick={onOpenShipments}>View All</Button></div>{shipmentPreview.items.map(shipment => <ShipmentCard key={shipment.id} shipment={shipment} />)}{shipmentPreview.toggle}</div></div></div>
+      <div id={shipmentsId} className="section-disclosure" inert={!isShipmentsExpanded} aria-hidden={!isShipmentsExpanded || undefined}><div className="section-disclosure-body"><div id={shipmentPreview.listId} className="shipments-content">{shipments.length ? <><div className="shipments-summary"><span>3 Active　/　1 Delivered</span><Button hierarchy="primary" appearance="ghost" className="accent-action" onClick={onOpenShipments}>View All</Button></div>{shipmentPreview.items.map(shipment => <ShipmentCard key={shipment.id} shipment={shipment} />)}{shipmentPreview.toggle}</> : <div className="empty-state-region"><EmptyState illustration="shipments" title="No shipments on the road" /></div>}</div></div></div>
     </SectionCard>
   </div>
 }

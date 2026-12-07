@@ -6,7 +6,7 @@ import { OverlayHeader } from './OverlayHeader'
 import { OrderStatus } from './OrderStatus'
 import { ProductIdentity } from './ProductIdentity'
 import { StockCallout } from './StockCallout'
-import { advanceOrder, demoOrder, orderSteps, readOrderProgress, type OrderStep } from './demoOrders'
+import { advanceOrder, currentOrderStep, demoOrder, orderSteps, readOrderProgress, type OrderStep } from './demoOrders'
 import { shipmentCatalog } from './shipmentCatalog'
 import styles from './AddStockPanel.module.css'
 
@@ -18,7 +18,7 @@ export function OrderDetail({ order, warehouse, onTrack, onClose }: { order: Par
   const data = demoOrder(order)
   const [progress, setProgress] = useState(() => readOrderProgress(warehouse, order))
   const [error, setError] = useState(false)
-  const step = [...orderSteps].reverse().find(item => progress[item]) ?? data.initialStep
+  const step = currentOrderStep(order, progress)
   const next = orderSteps[orderSteps.indexOf(step) + 1]
   const stamps: Partial<Record<OrderStep, string>> = data.initialStep === 'Packed' ? { Created: '28 Oct · 15:20', Picked: '29 Oct · 08:40', Packed: '29 Oct · 09:05' } : { Created: '26 Oct · 08:30' }
   for (const stage of orderSteps) if (progress[stage]) stamps[stage] = orderDate.format(new Date(progress[stage]!))

@@ -1,5 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { App } from './App'
 import { ExportInventory } from './ExportInventory'
 import { NewMovement } from './NewMovement'
 import { TopNavigation } from './TopNavigation'
@@ -20,6 +21,84 @@ afterEach(() => {
   vi.useRealTimers()
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
+})
+
+it('opens the movement receipt for an outbound order reference and restores row focus', async () => {
+  const entries = new Map<string, string>()
+  vi.stubGlobal('localStorage', { getItem: (key: string) => entries.get(key) ?? null, setItem: (key: string, value: string) => entries.set(key, value) })
+  render(<App path="/warehouses/nyc/dashboard" />)
+
+  const section = screen.getByRole('heading', { name: 'Recent stock movements' }).closest('section')!
+  expect(within(section).getAllByRole('radio').map(radio => radio.textContent)).toEqual(['Inbound', 'Outbound', 'Transfer'])
+  fireEvent.click(within(section).getByRole('radio', { name: 'Outbound' }))
+  const rowAction = within(section).getByRole('button', { name: 'View outbound movement for RM850e · Order #10482' })
+  expect(rowAction.getAttribute('aria-haspopup')).toBe('dialog')
+  expect(rowAction.textContent).toBe('Order #10482')
+  rowAction.focus()
+  fireEvent.click(rowAction)
+
+  const detail = within(screen.getByRole('dialog', { name: 'Movement details' }))
+  expect(screen.queryByRole('dialog', { name: 'Order #10482' })).toBeNull()
+  expect(detail.getByText('20 units dispatched')).toBeTruthy()
+  fireEvent.click(detail.getByRole('button', { name: 'Done' }))
+
+  await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Movement details' })).toBeNull())
+  expect(document.activeElement).toBe(rowAction)
+})
+
+it('shows sample bin transfers in a fresh dashboard and opens the animated receipt', () => {
+  const setItem = vi.fn()
+  vi.stubGlobal('localStorage', { getItem: () => null, setItem })
+  render(<App path="/warehouses/nyc/dashboard" />)
+  const section = within(screen.getByRole('heading', { name: 'Recent stock movements' }).closest('section')!)
+
+  for (const type of ['Inbound', 'Outbound', 'Transfer']) {
+    fireEvent.click(section.getByRole('radio', { name: type }))
+    expect(section.getAllByRole('button', { name: new RegExp(`^View ${type.toLowerCase()} movement`) })).toHaveLength(5)
+  }
+  fireEvent.click(section.getByRole('button', { name: /View transfer movement.*TRF-1001/ }))
+
+  const dialog = screen.getByRole('dialog', { name: 'Movement details' })
+  expect(within(dialog).getByText('4 units moved')).toBeTruthy()
+  expect(within(dialog).getByText('A2-L2-S2 → A2-L2-S3', { exact: true })).toBeTruthy()
+  expect(dialog.querySelector('.movement-box')?.getAttribute('data-type')).toBe('transfer')
+  expect(setItem).not.toHaveBeenCalled()
+})
+
+it('shows the stored receipt data and the correct animation for each movement type', async () => {
+  vi.useFakeTimers()
+  const savedAt = Date.now()
+  const source = { bin: 'A1-L2-S2', quantity: 4 }
+  const destination = { bin: 'A1-L2-S3', quantity: 4 }
+  const deliveries: StockDelivery[] = [
+    { id: 'receipt-inbound', warehouse, sku: 'GPU-0106', shelf: 'A1', savedAt, allocations: [destination, { bin: 'A1-L2-S4', quantity: 2 }], details: { reference: 'PO-7', supplier: 'Parts Supplier', receivedOn: '', batch: 'Batch 8', note: 'Fragile parts' } },
+    { id: 'receipt-outbound', warehouse, sku: 'GPU-0106', shelf: 'A1', savedAt, allocations: [], movement: { type: 'outbound', source }, details: { reference: 'Dispatch-2', supplier: '', receivedOn: '', batch: '', note: '' } },
+    { id: 'receipt-transfer', warehouse, sku: 'GPU-0106', shelf: 'A1', savedAt, allocations: [destination], movement: { type: 'transfer', source }, details: { reference: 'TRF-3', supplier: '', receivedOn: '', batch: '', note: '' } },
+  ]
+  const setItem = vi.fn()
+  vi.stubGlobal('localStorage', { getItem: (key: string) => key === 'ui-deep-core.stock-deliveries.v1' ? JSON.stringify(deliveries) : null, setItem })
+  render(<App path="/warehouses/nyc/dashboard" />)
+  const section = within(screen.getByRole('heading', { name: 'Recent stock movements' }).closest('section')!)
+
+  for (const [type, reference, summary, details] of [
+    ['inbound', 'PO-7', '6 units received', ['A1-L2-S3 (4 units), A1-L2-S4 (2 units)', 'Parts Supplier', 'Batch 8', 'Fragile parts']],
+    ['outbound', 'Dispatch-2', '4 units dispatched', ['A1-L2-S2']],
+    ['transfer', 'TRF-3', '4 units moved', ['A1-L2-S2 → A1-L2-S3']],
+  ] as const) {
+    fireEvent.click(section.getByRole('radio', { name: new RegExp(`^${type}$`, 'i') }))
+    fireEvent.click(section.getByRole('button', { name: new RegExp(`^View ${type} movement.*${reference}$`) }))
+    const dialog = screen.getByRole('dialog', { name: 'Movement details' })
+    const receipt = within(dialog)
+    expect(receipt.getByText(summary)).toBeTruthy()
+    expect(receipt.getByText(reference)).toBeTruthy()
+    for (const detail of details) expect(receipt.getByText(detail, { exact: true })).toBeTruthy()
+    expect(dialog.querySelector('.movement-box')?.getAttribute('data-type')).toBe(type)
+    expect(dialog.querySelector('.movement-box')?.getAttribute('data-motion')).toBe('animated')
+    expect(receipt.queryByRole('button', { name: 'Undo' })).toBeNull()
+    fireEvent.click(receipt.getByRole('button', { name: 'Done' }))
+    await act(async () => { await vi.advanceTimersByTimeAsync(250) })
+  }
+  expect(setItem).not.toHaveBeenCalled()
 })
 
 it('separates product selection from search without scrolling the movement dialog', async () => {
@@ -139,16 +218,20 @@ it('marks each inbox as read independently and keeps preview actions enabled', (
   expect(messages.getByRole<HTMLButtonElement>('button', { name: 'Open inbox' }).disabled).toBe(false)
   expect(messages.getByRole<HTMLButtonElement>('button', { name: 'New message' }).disabled).toBe(false)
   fireEvent.click(messages.getByRole('button', { name: 'Mark all as read' }))
-  expect(messages.getByRole('button', { name: /Unread\s+0/ })).toBeTruthy()
+  expect(messages.getByRole<HTMLButtonElement>('button', { name: 'Mark all as read' }).disabled).toBe(true)
+  const unreadMessages = messages.getByRole('radio', { name: /Unread\s+0/ })
+  expect(unreadMessages.textContent).toContain('Unread·0')
   expect(messages.getByRole<HTMLButtonElement>('button', { name: 'Sara Kim' }).disabled).toBe(false)
 
   fireEvent.click(screen.getByRole('button', { name: 'Notifications' }))
   const notifications = within(screen.getByRole('dialog', { name: 'Notifications' }))
-  expect(notifications.getByRole('button', { name: /Unread\s+4/ })).toBeTruthy()
+  expect(notifications.getByRole('radio', { name: /Unread\s+4/ })).toBeTruthy()
   fireEvent.click(notifications.getByRole('button', { name: 'SHP-2044 delivered to WH-01, unread' }))
-  expect(notifications.getByRole('button', { name: /Unread\s+3/ })).toBeTruthy()
+  expect(notifications.getByRole('radio', { name: /Unread\s+3/ })).toBeTruthy()
   expect(notifications.getByRole<HTMLButtonElement>('button', { name: 'SHP-2044 delivered to WH-01' }).disabled).toBe(false)
   expect(notifications.getByRole<HTMLButtonElement>('button', { name: 'Download' }).disabled).toBe(false)
+  fireEvent.click(notifications.getByRole('button', { name: 'Mark all as read' }))
+  expect(notifications.getByRole<HTMLButtonElement>('button', { name: 'Mark all as read' }).disabled).toBe(true)
   fireEvent.click(notifications.getByRole('button', { name: 'Notification settings' }))
   expect(screen.getByRole('dialog', { name: 'Notifications' })).toBeTruthy()
   fireEvent.keyDown(notifications.getByRole('button', { name: 'Notification settings' }), { key: 'Escape' })
@@ -157,6 +240,7 @@ it('marks each inbox as read independently and keeps preview actions enabled', (
   expect(screen.queryByRole('dialog')).toBeNull()
   fireEvent.click(screen.getByRole('button', { name: 'Account' }))
   const account = within(screen.getByRole('dialog', { name: 'Daniel Moore' }))
+  expect(account.queryByRole('button', { name: 'Keyboard shortcuts' })).toBeNull()
   expect(account.getAllByRole<HTMLButtonElement>('button').every(button => !button.disabled)).toBe(true)
   fireEvent.click(account.getByRole('button', { name: 'Sign out' }))
   expect(window.location.pathname).toBe(path)

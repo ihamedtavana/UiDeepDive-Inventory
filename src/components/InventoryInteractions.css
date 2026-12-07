@@ -41,7 +41,18 @@
 .interaction-item-list { list-style: none; margin: 0; padding: 0; }
 .interaction-item-list .product-identity { flex: 1; }
 .local-movement-table { table-layout: auto; }
-.movement-product .movement-order { min-height: calc(var(--global-spacing-6) * 1px); font-size: inherit; font-weight: inherit; }
+.movements-table tr:has(.movement-row-action) { position: relative; }
+.movement-product .movement-row-action.button {
+  position: static;
+  flex: none;
+  min-height: calc(var(--global-spacing-6) * 1px);
+  padding: 0;
+  background: transparent;
+}
+.movement-row-action::after { content: ''; position: absolute; inset: 0; }
+.movements-table tr:has(.movement-row-action:hover) > td { background: var(--component-button-borderless-secondary-background-hover); }
+.movements-table tr:has(.movement-row-action:active) > td { background: var(--component-button-borderless-secondary-background-pressed); }
+.movement-row-action.button > .focus-ring { inset: var(--focus-ring-width); }
 
 .date-picker { position: relative; display: grid; gap: calc(var(--semantic-spacing-gap-sm) * 1px); }
 .date-picker-trigger[aria-expanded='true'] { --button-border: var(--semantic-colors-border-accent-default); }
@@ -131,7 +142,6 @@
 .nav-popover-header { display: flex; justify-content: space-between; align-items: center; gap: calc(var(--semantic-spacing-gap-md) * 1px); padding: calc(var(--semantic-spacing-padding-md) * 1px) calc(var(--semantic-spacing-padding-lg) * 1px); }
 .nav-popover-tabs { padding-inline: calc(var(--semantic-spacing-padding-md) * 1px); padding-block-end: calc(var(--semantic-spacing-padding-md) * 1px); border-bottom: 1px solid var(--semantic-colors-border-primary-default); }
 .nav-popover-tabs .tab { width: fit-content; }
-.nav-filter-count { display: grid; place-items: center; min-width: calc(var(--global-spacing-4) * 1px); height: calc(var(--global-spacing-4) * 1px); border-radius: calc(var(--semantic-radius-xs) * 1px); background: var(--semantic-colors-background-surface-secondary-default); font-size: calc(var(--semantic-typography-caption-sm-regular-fontsize) * 1px); }
 .nav-popover-list { display: grid; align-content: start; gap: calc(var(--semantic-spacing-gap-xs) * 1px); padding: calc(var(--semantic-spacing-padding-xs) * 1px); min-height: 0; overflow: auto; overscroll-behavior: contain; }
 .nav-popover-account { display: flex; align-items: center; gap: calc(var(--semantic-spacing-gap-lg) * 1px); padding: calc(var(--semantic-spacing-padding-sm) * 1px) calc(var(--semantic-spacing-padding-md) * 1px); }
 .nav-popover-account .avatar { width: calc(var(--global-spacing-10) * 1px); height: calc(var(--global-spacing-10) * 1px); flex: none; }
@@ -141,12 +151,15 @@
 .nav-popover-options .button, .nav-popover-row.button { justify-content: flex-start; }
 .nav-popover-entry { border-radius: calc(var(--semantic-radius-md) * 1px); }
 .nav-popover-entry[data-unread='true'] { background: var(--semantic-colors-background-surface-secondary-default); }
+.nav-popover-entry:hover { background: var(--component-button-borderless-secondary-background-hover); }
+.nav-popover-entry:has(> .nav-popover-row:active) { background: var(--component-button-borderless-secondary-background-pressed); }
+.nav-popover-entry > .nav-popover-row.button { background: transparent; }
 .nav-popover-row.button { width: 100%; align-items: flex-start; gap: calc(var(--semantic-spacing-gap-lg) * 1px); padding: calc(var(--semantic-spacing-padding-md) * 1px); font: inherit; text-align: start; white-space: normal; }
 .nav-popover-copy { display: grid; gap: calc(var(--semantic-spacing-gap-xs) * 1px); flex: 1; min-width: 0; }
 .nav-popover-copy strong { font-weight: var(--semantic-typography-label-sm-default-weight); }
 .nav-popover-description { color: var(--semantic-colors-text-secondary-default); }
-.nav-popover-icon, .nav-initials, .nav-popover-empty-icon { width: calc(var(--global-spacing-8) * 1px); height: calc(var(--global-spacing-8) * 1px); flex: none; display: grid; place-items: center; border-radius: calc(var(--semantic-radius-md) * 1px); background: var(--semantic-colors-background-surface-secondary-default); }
-.nav-popover-icon, .nav-popover-empty-icon { border: 1px solid var(--semantic-colors-border-primary-default); }
+.nav-popover-icon, .nav-initials { width: calc(var(--global-spacing-8) * 1px); height: calc(var(--global-spacing-8) * 1px); flex: none; display: grid; place-items: center; border-radius: calc(var(--semantic-radius-md) * 1px); background: var(--semantic-colors-background-surface-secondary-default); }
+.nav-popover-icon { border: 1px solid var(--semantic-colors-border-primary-default); }
 .nav-initials { border-radius: calc(var(--semantic-radius-full) * 1px); background: var(--semantic-colors-background-surface-tertiary-default); color: var(--semantic-colors-text-secondary-default); }
 .nav-initials[data-tone='brand'] { background: var(--semantic-colors-background-brand-tertiary-default); color: var(--component-badge-filled-brand-text-icon-default); }
 .nav-initials[data-tone='info'] { background: var(--semantic-colors-feedback-info-primary-background); color: var(--semantic-colors-feedback-info-primary-text); }
@@ -159,9 +172,7 @@
 .nav-popover-group { margin: 0; padding: calc(var(--semantic-spacing-padding-sm) * 1px) calc(var(--semantic-spacing-padding-md) * 1px); }
 .nav-popover-entry:has(.nav-popover-row-action) .nav-popover-row { padding-block-end: calc(var(--semantic-spacing-padding-sm) * 1px); }
 .nav-popover-row-action { margin-block-end: calc(var(--semantic-spacing-padding-md) * 1px); margin-inline-start: calc((var(--global-spacing-8) + var(--semantic-spacing-gap-lg) + var(--semantic-spacing-padding-md)) * 1px); }
-.nav-popover-empty { display: grid; justify-items: center; gap: calc(var(--semantic-spacing-gap-md) * 1px); padding: calc(var(--global-spacing-10) * 1px) calc(var(--semantic-spacing-padding-lg) * 1px); text-align: center; }
-.nav-popover-empty p { margin: 0; }
-.nav-popover-empty-icon { width: calc(var(--global-spacing-10) * 1px); height: calc(var(--global-spacing-10) * 1px); }
+.nav-popover-empty { padding: calc(var(--global-spacing-10) * 1px) calc(var(--semantic-spacing-padding-lg) * 1px); }
 .nav-popover-footer { border-top: 1px solid var(--semantic-colors-border-primary-default); padding: calc(var(--semantic-spacing-padding-xs) * 1px); }
 
 .overview-heading .overview-sync-button { padding: 0; min-height: 0; }

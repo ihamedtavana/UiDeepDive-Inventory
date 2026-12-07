@@ -2,8 +2,8 @@ import { useEffect, useRef, useState, type RefObject } from 'react'
 import { Avatar } from './Avatar'
 import { Badge } from './Badge'
 import { Button } from './Button'
+import { EmptyState } from './EmptyState'
 import { Tab } from './Tab'
-import { TabButton } from './TabButton'
 import { useAnchoredPopover } from './useAnchoredPopover'
 import { demoMessages, demoNotifications, type NavigationPanel } from './navigationData'
 import avatar from '../assets/top0_imgAvatar.webp'
@@ -12,26 +12,21 @@ import composeIcon from '../assets/nav-popover-compose.svg'
 import settingsIcon from '../assets/nav-popover-notification-settings.svg'
 import profileIcon from '../assets/nav-popover-account-profile.svg'
 import profileSettingsIcon from '../assets/nav-popover-account-settings.svg'
-import keyboardIcon from '../assets/nav-popover-account-keyboard.svg'
 import helpIcon from '../assets/nav-popover-account-help.svg'
 import signOutIcon from '../assets/nav-popover-account-sign-out.svg'
 import arrowIcon from '../assets/nav-popover-arrow.svg'
-import emptyMessagesIcon from '../assets/nav-popover-empty-messages.svg'
-import emptyNotificationsIcon from '../assets/nav-popover-empty-notifications.svg'
 import './InventoryInteractions.css'
 
 const headings = { messages: 'Messages', notifications: 'Notifications', profile: 'Daniel Moore' }
 const accountActions = [
   { label: 'Profile', icon: profileIcon },
   { label: 'Settings', icon: profileSettingsIcon },
-  { label: 'Keyboard shortcuts', icon: keyboardIcon },
   { label: 'Help & Support', icon: helpIcon },
 ]
-type Filter = 'All' | 'Unread' | 'Mentions'
 type Props = { id: string; anchor: RefObject<HTMLButtonElement | null>; panel: NavigationPanel; read: Set<string>; onRead: (ids: string[]) => void; onClose: () => void }
 
 export function NavigationPopover({ id, anchor, panel, read, onRead, onClose }: Props) {
-  const [filter, setFilter] = useState<Filter>('All')
+  const [filter, setFilter] = useState('All')
   const heading = useRef<HTMLHeadingElement>(null)
   const popup = useRef<HTMLDivElement>(null)
   useAnchoredPopover(true, anchor, popup, 'end', 'sm')
@@ -41,7 +36,8 @@ export function NavigationPopover({ id, anchor, panel, read, onRead, onClose }: 
   const rows = isMessages ? demoMessages : demoNotifications
   const unread = rows.filter(row => row.isUnread && !read.has(row.id))
   const visible = filter === 'Unread' ? unread : filter === 'Mentions' ? rows.filter(row => 'isMention' in row && row.isMention) : rows
-  const filters: Filter[] = isMessages ? ['All', 'Unread'] : ['All', 'Unread', 'Mentions']
+  const filters = [{ label: 'All' }, { label: 'Unread', value: String(unread.length) }]
+  if (!isMessages) filters.push({ label: 'Mentions' })
 
   return <div id={id} ref={popup} className="navigation-popover" popover="manual" data-anchored-popover="" data-panel={panel} role="dialog" aria-labelledby={`${id}-title`}
     onKeyDown={event => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); onClose() } }}>
@@ -66,23 +62,22 @@ export function NavigationPopover({ id, anchor, panel, read, onRead, onClose }: 
           {unread.length > 0 && <Badge tone="brand">{unread.length} {isMessages ? 'unread' : 'new'}</Badge>}
         </div>
         <div className="interaction-inline">
-          <Button appearance="ghost" isIconOnly aria-label="Mark all as read" onClick={() => { if (unread.length) onRead(unread.map(row => row.id)) }}><img src={checkIcon} alt="" /></Button>
+          <Button appearance="ghost" isIconOnly leadingIcon={checkIcon} aria-label="Mark all as read" disabled={!unread.length} onClick={() => {
+            heading.current?.focus({ preventScroll: true })
+            onRead(unread.map(row => row.id))
+          }} />
           <Button appearance="ghost" isIconOnly aria-label={isMessages ? 'New message' : 'Notification settings'}><img src={isMessages ? composeIcon : settingsIcon} alt="" /></Button>
         </div>
       </div>
       <div className="nav-popover-tabs">
-        <Tab label={`Filter ${panel}`}>
-          {filters.map(item => <TabButton key={item} isSelected={filter === item} onClick={() => setFilter(item)}>
-            {item}{item === 'Unread' && <span className="nav-filter-count">{unread.length}</span>}
-          </TabButton>)}
-        </Tab>
+        <Tab label={`Filter ${panel}`} options={filters} selected={filter} onChangeSelection={setFilter} />
       </div>
       <div className="nav-popover-list">
         {visible.length === 0 && <div className="nav-popover-empty">
-          <span className="nav-popover-empty-icon"><img src={isMessages ? emptyMessagesIcon : emptyNotificationsIcon} alt="" /></span>
-          <strong>{isMessages ? 'No unread messages' : 'You’re all caught up'}</strong>
-          <p className="interaction-muted">{isMessages ? 'Messages from your team and suppliers will appear here.' : 'Alerts about stock, shipments and exports will show up here.'}</p>
-          <Button>{isMessages ? 'New message' : 'Notification settings'}</Button>
+          <EmptyState size="compact" icon={isMessages ? 'messages' : 'notifications'}
+            title={isMessages ? (filter === 'Unread' ? 'No unread messages' : 'No messages yet') : (filter === 'Mentions' ? 'No mentions yet' : 'You’re all caught up')}
+            description={isMessages ? 'Messages from your team and suppliers will appear here.' : 'Alerts about stock, shipments and exports will show up here.'}
+            actions={<Button>{isMessages ? 'New message' : 'Notification settings'}</Button>} />
         </div>}
         {visible.map((row, index) => {
           const isUnread = row.isUnread && !read.has(row.id)

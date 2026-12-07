@@ -3,6 +3,8 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode 
 import { DropdownTrigger } from './DropdownTrigger'
 import { DropdownMenuBase } from './DropdownMenuBase'
 import { DropdownOption } from './DropdownOption'
+import { EmptyState } from './EmptyState'
+import type { EmptyStateIcon } from './emptyIllustrations'
 import { FocusRing } from './FocusRing'
 import { scrollPopoverItemIntoView, useAnchoredPopover } from './useAnchoredPopover'
 import searchIcon from '../assets/remaining2_imgSearchMd.svg'
@@ -19,6 +21,7 @@ type DropdownProps = {
   variant?: 'default' | 'catalog'
   searchPlaceholder?: string
   emptyMessage?: (query: string) => string
+  emptyIcon?: EmptyStateIcon
   sectionLabel?: string
   footer?: ReactNode
   popupSize?: 'default' | 'wide' | 'wider'
@@ -26,7 +29,7 @@ type DropdownProps = {
   onChange: (value: string) => void
 }
 
-export function Dropdown({ label, value, options, isDisabled = false, leadingIcon, placeholder = 'Select option', variant = 'default', searchPlaceholder, emptyMessage, sectionLabel, footer, popupSize = 'default', popupAlignment = 'start', onChange }: DropdownProps) {
+export function Dropdown({ label, value, options, isDisabled = false, leadingIcon, placeholder = 'Select option', variant = 'default', searchPlaceholder, emptyMessage, emptyIcon = 'search', sectionLabel, footer, popupSize = 'default', popupAlignment = 'start', onChange }: DropdownProps) {
   const id = useId()
   const root = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
@@ -67,7 +70,7 @@ export function Dropdown({ label, value, options, isDisabled = false, leadingIco
   const open = (isLast = false) => {
     const available = options.map((option, index) => ({ ...option, index })).filter(option => !option.isDisabled)
     const initial = isLast ? available.at(-1) : available.find(option => option.value === value) ?? available[0]
-    if (!initial && !searchPlaceholder) return
+    if (!initial && !searchPlaceholder && options.length) return
     setQuery('')
     setActive(searchPlaceholder ? null : initial?.index ?? null)
     setIsOpen(true)
@@ -114,8 +117,7 @@ export function Dropdown({ label, value, options, isDisabled = false, leadingIco
       {searchPlaceholder && <label className="dropdown-search"><img src={isCatalog ? catalogSearchIcon : searchIcon} className="icon" alt="" /><input ref={search} type="search"
         aria-label={searchPlaceholder.replace(/…$/, '')} placeholder={searchPlaceholder} value={query} onChange={event => { setQuery(event.target.value); setActive(null) }} /><FocusRing /></label>}
       <DropdownMenuBase id={`${id}-menu`} labelId={`${id}-trigger`}>
-        {sectionLabel && <span className="dropdown-group-label" aria-hidden="true">{sectionLabel}</span>}
-        {!matchingOptions.length && <p className="dropdown-no-results" role="status">{emptyMessage?.(query.trim()) ?? 'No results'}</p>}
+        {sectionLabel && matchingOptions.length > 0 && <span className="dropdown-group-label" aria-hidden="true">{sectionLabel}</span>}
         {matchingOptions.map((option, index) => <div className="dropdown-item" role="presentation" key={option.value}>
           {option.group && option.group !== matchingOptions[index - 1]?.group && <span className="dropdown-group-label" aria-hidden="true">{option.group}</span>}
           <DropdownOption id={`${id}-option-${option.index}`} label={option.suffix ? (
@@ -124,6 +126,8 @@ export function Dropdown({ label, value, options, isDisabled = false, leadingIco
             isSelected={option.value === value} isDisabled={option.isDisabled} hasSelectionIndicator={!isCatalog} onClick={() => select(option.value)} />
         </div>)}
       </DropdownMenuBase>
+      {!matchingOptions.length && <div className="dropdown-no-results"><EmptyState size="compact" icon={emptyIcon}
+        title={emptyMessage?.(query.trim()) ?? 'No results'} /></div>}
       {footer && <div className="dropdown-footer">{footer}</div>}
     </div>}
   </div>

@@ -1,5 +1,5 @@
 import { periodRange, type DateRange, type Period } from './dashboardPeriod'
-import { currentDeliveries, deliveryDate, WAREHOUSES, type StockDelivery } from './stockInventory'
+import { currentDeliveries, deliveryDate, WAREHOUSES, type Allocation, type MovementType, type StockDelivery } from './stockInventory'
 import { catalogProduct, warehouseProduct } from './inventoryCatalog'
 import m1 from '../assets/raw4_0.webp'
 import m2 from '../assets/raw4_1.webp'
@@ -22,8 +22,64 @@ const firstShelfRows = [
   { sku: 'GPU-0112', date: '2026-10-25', partner: 'From WH-02', type: 'Inbound', quantity: '+24' },
 ].map(row => ({ ...row, name: catalogProduct(row.sku)!.name, image: m1 }))
 
+const transferHistory = [
+  { reference: 'TRF-1001', sku: 'CPU-0106', date: '2026-10-28', quantity: 4, source: 'A2-L2-S2', destination: 'A2-L2-S3' },
+  { reference: 'TRF-1002', sku: 'RAM-0105', date: '2026-10-26', quantity: 6, source: 'B1-L2-S1', destination: 'B1-L2-S2' },
+  { reference: 'TRF-1003', sku: 'GPU-0106', date: '2026-10-24', quantity: 3, source: 'A1-L2-S2', destination: 'A1-L2-S3' },
+  { reference: 'TRF-1004', sku: 'GPU-0105', date: '2026-10-28', quantity: 4, source: 'A1-L2-S1', destination: 'A1-L2-S4' },
+  { reference: 'TRF-1005', sku: 'GPU-0111', date: '2026-10-27', quantity: 2, source: 'A1-L1-S3', destination: 'A1-L1-S2' },
+  { reference: 'TRF-1006', sku: 'GPU-0108', date: '2026-10-26', quantity: 3, source: 'A1-L2-S4', destination: 'A1-L1-S4' },
+  { reference: 'TRF-1007', sku: 'GPU-0109', date: '2026-10-25', quantity: 5, source: 'A1-L1-S1', destination: 'A1-L1-S2' },
+]
+
+const warehouseMovementExamples = [
+  { reference: 'PO-2026-1016', type: 'inbound', sku: 'GPU-0102', date: '2026-10-28', quantity: 8, bin: 'A1-L3-S2' },
+  { reference: 'PO-2026-1015', type: 'inbound', sku: 'GPU-0103', date: '2026-10-26', quantity: 6, bin: 'A1-L3-S3' },
+  { reference: 'DSP-2026-1018', type: 'outbound', sku: 'GPU-0104', date: '2026-10-28', quantity: 3, bin: 'A1-L3-S4' },
+  { reference: 'DSP-2026-1017', type: 'outbound', sku: 'GPU-0109', date: '2026-10-25', quantity: 4, bin: 'A1-L1-S1' },
+  { reference: 'DSP-2026-1016', type: 'outbound', sku: 'GPU-0110', date: '2026-10-24', quantity: 5, bin: 'A1-L1-S2' },
+] as const
+
 export const movementDateFormatter = new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' })
 const shortMovementDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })
+
+export const movementTypeLabels = { inbound: 'Inbound', outbound: 'Outbound', transfer: 'Transfer between bins' } as const
+
+export type MovementReceiptData = {
+  id?: string
+  name: string
+  sku: string
+  type: MovementType
+  quantity: number
+  date: string
+  recordedAt?: number
+  source?: string
+  destinations: Allocation[]
+  reference?: string
+  supplier?: string
+  batch?: string
+  note?: string
+}
+
+export function createMovementReceipt(delivery: StockDelivery, product: { name: string; sku: string }, destinations = delivery.allocations): MovementReceiptData {
+  const type = delivery.movement?.type ?? 'inbound'
+  const source = delivery.movement?.source
+  return {
+    id: delivery.id,
+    name: product.name,
+    sku: product.sku,
+    type,
+    quantity: source?.quantity ?? destinations.reduce((total, allocation) => total + allocation.quantity, 0),
+    date: deliveryDate(delivery),
+    recordedAt: delivery.savedAt,
+    source: source?.bin,
+    destinations,
+    reference: delivery.details.reference,
+    supplier: delivery.details.supplier,
+    batch: delivery.details.batch,
+    note: delivery.details.note,
+  }
+}
 
 export function movementRows(deliveries: StockDelivery[], warehouse: string, period: Period, { shelf, bin }: { shelf?: string; bin?: string } = {}) {
   const { start, end } = periodRange(period)
@@ -32,13 +88,14 @@ export function movementRows(deliveries: StockDelivery[], warehouse: string, per
     delivery.allocations.some(allocation => hasLocation(allocation.bin)) || (delivery.movement?.source && hasLocation(delivery.movement.source.bin)))
     .sort((a, b) => b.savedAt - a.savedAt).map(delivery => {
       const product = warehouseProduct(warehouse, delivery.sku)!
-      const type = delivery.movement?.type === 'transfer' ? 'Transfer' : delivery.movement?.type === 'outbound' ? 'Outbound' : 'Inbound'
-      const source = delivery.movement?.source?.bin
-      const units = type === 'Inbound' ? delivery.allocations.filter(allocation => hasLocation(allocation.bin)).reduce((sum, allocation) => sum + allocation.quantity, 0) : delivery.movement?.source?.quantity ?? 0
+      const { allocations, movement } = delivery
+      const destinations = !movement || movement.type === 'inbound' ? allocations.filter(allocation => hasLocation(allocation.bin)) : allocations
+      const receipt = createMovementReceipt(delivery, product, destinations)
+      const type = receipt.type === 'transfer' ? 'Transfer' : movementTypeLabels[receipt.type]
       return { id: delivery.id, name: product.name, sku: product.sku, image: product.image,
-        date: deliveryDate(delivery), type,
-        quantity: `${type === 'Inbound' ? '+' : type === 'Outbound' ? '-' : ''}${units}`,
-        partner: delivery.details.reference || delivery.details.supplier || [source, ...delivery.allocations.map(allocation => allocation.bin)].filter(Boolean).join(type === 'Transfer' ? ' → ' : ', '),
+        date: receipt.date, type, receipt,
+        quantity: `${type === 'Inbound' ? '+' : type === 'Outbound' ? '-' : ''}${receipt.quantity}`,
+        partner: receipt.reference || receipt.supplier || [receipt.source, ...allocations.map(allocation => allocation.bin)].filter(Boolean).join(type === 'Transfer' ? ' → ' : ', '),
       }
     })
   const seeds = shelf === 'A1' ? firstShelfRows : dashboardRows
@@ -48,9 +105,42 @@ export function movementRows(deliveries: StockDelivery[], warehouse: string, per
     return original && hasLocation(original.defaultBin) && row.date >= start && row.date <= end && warehouseProduct(warehouse, row.sku)
   }).map(row => {
     const product = warehouseProduct(warehouse, row.sku)!
-    return { ...row, name: row.name === catalogProduct(row.sku)?.name ? product.name : row.name, sku: product.sku, id: `${row.sku}-${row.date}-${row.quantity}` }
+    const name = row.name === catalogProduct(row.sku)?.name ? product.name : row.name
+    const receipt: MovementReceiptData = {
+      name, sku: product.sku, type: row.type === 'Inbound' ? 'inbound' : 'outbound',
+      quantity: Math.abs(Number(row.quantity)), date: row.date, reference: row.partner, destinations: [],
+    }
+    return { ...row, name, sku: product.sku, id: `${row.sku}-${row.date}-${row.quantity}`, receipt }
   })
-  const rows = [...recent, ...history]
+  const transfers = transferHistory.flatMap(transfer => {
+    const { sku, date, quantity, reference, source, destination } = transfer
+    if (warehouse !== WAREHOUSES[0] || date < start || date > end || (!hasLocation(source) && !hasLocation(destination))) return []
+    const product = warehouseProduct(warehouse, sku)
+    if (!product) return []
+
+    const receipt: MovementReceiptData = {
+      name: product.name, sku: product.sku, type: 'transfer', quantity, date, reference, source,
+      destinations: [{ bin: destination, quantity }],
+    }
+    return [{ id: reference, name: product.name, sku: product.sku, image: product.image, date,
+      type: 'Transfer' as const, quantity: String(quantity), partner: reference, receipt }]
+  })
+  const examples = warehouseMovementExamples.flatMap(example => {
+    const { sku, date, quantity, reference, bin: location, type } = example
+    if (warehouse !== WAREHOUSES[0] || date < start || date > end || !hasLocation(location)) return []
+    const product = warehouseProduct(warehouse, sku)
+    if (!product) return []
+
+    const isInbound = type === 'inbound'
+    const receipt: MovementReceiptData = {
+      name: product.name, sku: product.sku, type, quantity, date, reference,
+      source: isInbound ? undefined : location, destinations: isInbound ? [{ bin: location, quantity }] : [],
+    }
+    return [{ id: reference, name: product.name, sku: product.sku, image: product.image, date,
+      type: movementTypeLabels[type], quantity: `${isInbound ? '+' : '-'}${quantity}`, partner: reference, receipt }]
+  })
+  const demoHistory = [...history, ...transfers, ...examples].sort((a, b) => b.date.localeCompare(a.date))
+  const rows = [...recent, ...demoHistory]
   return typeof period === 'string' ? rows : rows.sort((a, b) => b.date.localeCompare(a.date))
 }
 

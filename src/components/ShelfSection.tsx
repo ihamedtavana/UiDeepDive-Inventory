@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef } from 'react'
 import { Badge } from './Badge'
 import { BinCard } from './BinCard'
+import { EmptyState } from './EmptyState'
 import { ShelfHeader } from './ShelfHeader'
 import { ShelfSummary } from './ShelfSummary'
 import { inventorySummary, type StockDelivery, type StockProduct } from './stockInventory'
@@ -28,7 +29,7 @@ export function ShelfSection({ shelf, warehouse, deliveries, onBack, onShelf, on
     <ShelfHeader isDetail={isDetail} id={headingId} shelf={shelf} warehouse={warehouse} deliveries={deliveries} onBack={onBack}
       onShelf={selectShelf} onSection={section => selectShelf(remembered.current[section])} />
     <ShelfSummary summary={summary} />
-    <div className="shelf-bin-grid" key={shelf}>
+    {summary.bins.length ? <div className="shelf-bin-grid" key={shelf}>
       {[3, 2, 1].map(level => <div className="shelf-level" key={level}>
         <span className="shelf-level-label">L{level}</span>
         <div className="shelf-level-bins">{summary.bins.filter(bin => bin.id.includes(`-L${level}-`)).map(bin => {
@@ -39,6 +40,6 @@ export function ShelfSection({ shelf, warehouse, deliveries, onBack, onShelf, on
             badge={<Badge tone={status.tone}>{status.label}</Badge>} onClick={() => onOpenBin ? onOpenBin(bin.id) : onAddStock({ ...bin.product, defaultBin: bin.id })} />
         })}</div>
       </div>)}
-    </div>
+    </div> : <div className="empty-state-region"><EmptyState illustration="bins" title={`No bins on Shelf ${shelf} yet`} /></div>}
   </section>
 }

@@ -86,9 +86,8 @@ body {
 .search-section { display: flex; flex-direction: column; gap: calc(var(--semantic-spacing-gap-xl) * 1px); }
 .search { display: flex; align-items: center; gap: calc(var(--semantic-spacing-gap-md) * 1px); height: 36px; padding: 0 calc(var(--semantic-spacing-padding-sm) * 1px) 0 calc(var(--semantic-spacing-padding-md) * 1px); background: var(--semantic-colors-background-surface-primary-default); border: 1px solid var(--semantic-colors-border-primary-default); border-radius: calc(var(--semantic-radius-md) * 1px); }
 .search.is-selected, :root:not([data-focus-mode="keyboard"]) .search.is-pointer-focus:has(input:focus) { border-color: var(--semantic-colors-border-accent-default); }
-.search, .product-search, .button, .tab-button, .movement-filter button { position: relative; }
+.search, .product-search, .button, .tab-button { position: relative; }
 .focus-ring { display: none; position: absolute; inset: calc(-1 * var(--semantic-spacing-gap-xs) * 1px - 1px); border-radius: inherit; outline: var(--focus-ring-width) solid var(--component-focus-ring-color); pointer-events: none; }
-.movement-filter button > .focus-ring { inset: calc(-1 * var(--semantic-spacing-gap-xs) * 1px); }
 @media (forced-colors: active) {
   .focus-ring { outline-color: Highlight; }
 }
@@ -259,9 +258,7 @@ body {
 .chart-tooltip-swatch.is-outbound { background: var(--semantic-colors-data-visualization-primary); }
 .chart-months { grid-column: 2; display: flex; font-size: 12px; line-height: 16px; text-align: center; }
 .chart-months span { flex: 1; min-width: 0; }
-.movement-filter, .product-filters { display: flex; align-items: center; gap: calc(var(--semantic-spacing-gap-xs) * 1px); padding: calc(var(--semantic-spacing-padding-xs) * 1px); background: var(--semantic-colors-background-surface-tertiary-default); border-radius: calc(var(--semantic-radius-md) * 1px); white-space: nowrap; }
-.movement-filter button { padding: calc(var(--semantic-spacing-padding-xs) * 1px) calc(var(--semantic-spacing-padding-sm) * 1px); background: transparent; border: 0; border-radius: calc(var(--semantic-radius-sm) * 1px); color: var(--semantic-colors-text-secondary-default); font: inherit; cursor: pointer; }
-.movement-filter button.is-selected { background: var(--semantic-colors-background-surface-primary-default); color: var(--semantic-colors-text-primary-default); }
+.product-filters { display: flex; align-items: center; gap: calc(var(--semantic-spacing-gap-xs) * 1px); padding: calc(var(--semantic-spacing-padding-xs) * 1px); background: var(--semantic-colors-background-surface-tertiary-default); border-radius: calc(var(--semantic-radius-md) * 1px); white-space: nowrap; }
 .movement-product { display: flex; align-items: center; justify-content: space-between; gap: calc(var(--semantic-spacing-gap-sm) * 1px); }
 .movements-table { min-width: 700px; }
 .movements-table th:nth-child(2) { width: 104px; }
@@ -316,7 +313,6 @@ body {
 .pagination > * { min-width: 32px; min-height: 32px; display: grid; place-items: center; }
 .pagination-chevron { display: block; width: calc(var(--global-spacing-4) * 1px); height: calc(var(--global-spacing-4) * 1px); background: currentColor; mask: url('../assets/imgChevronRight.svg') center / contain no-repeat; }
 .pagination-chevron--previous { transform: rotate(180deg); }
-.empty-message { color: var(--semantic-colors-text-tertiary-default); font-size: 12px; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 
 .dashboard-content {

@@ -36,6 +36,23 @@ import shipmentsMarkerpin01 from '../assets/empty-illustrations/shipments-marker
 import shipmentsRoute from '../assets/empty-illustrations/shipments-route.svg'
 import shipmentsTruck01 from '../assets/empty-illustrations/shipments-truck01.svg'
 import suppliersBuilding07 from '../assets/empty-illustrations/suppliers-building07.svg'
+import messagesIcon from '../assets/nav-popover-empty-messages.svg'
+import notificationsIcon from '../assets/nav-popover-empty-notifications.svg'
+import warehouseIcon from '../assets/warehouse-switch/imgBuilding02.svg'
+
+export const emptyStateIcons = {
+  bins: searchGrid01,
+  messages: messagesIcon,
+  notifications: notificationsIcon,
+  products: searchPackage,
+  search: searchSearchmd,
+  shelves: shelvesLayersthree01,
+  shipments: shipmentsTruck01,
+  suppliers: suppliersBuilding07,
+  warehouses: warehouseIcon,
+}
+
+export type EmptyStateIcon = keyof typeof emptyStateIcons
 
 type Satellite = [icon: string, x: number, y: number, opacity: number]
 type Illustration =

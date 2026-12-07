@@ -3,6 +3,7 @@ import addIcon from '../assets/top0_imgLeadingIcon.svg'
 import { useListPreview } from './useListPreview'
 import { Badge } from './Badge'
 import { Button } from './Button'
+import { EmptyState } from './EmptyState'
 import { ProductIdentity } from './ProductIdentity'
 import { SectionCardTitle } from './SectionCardTitle'
 import { productSummary, RESTOCK_PRODUCTS, stockCount, stockTone, type StockDelivery, type StockProduct } from './stockInventory'
@@ -33,9 +34,10 @@ export function NeedsRestock({ limit = Infinity, warehouse, deliveries, onAddSto
   })
   const { out, low } = productSummary(deliveries, warehouse)
 
-  const preview = useListPreview(isShowingAll || limit !== Infinity ? [...rows, ...additionalRows] : rows, limit, 'restock items')
+  const restockRows = out + low ? (isShowingAll || limit !== Infinity || !rows.length ? [...rows, ...additionalRows] : rows) : []
+  const preview = useListPreview(restockRows, limit, 'restock items')
   return <section className={limit === Infinity ? 'needs-restock' : 'needs-restock section-card'}>
-    <SectionCardTitle icon={packageSearch} action={<><Badge tone="error">{out} Out</Badge><Badge tone="warning">{low} Low</Badge>{limit === Infinity && <Button hierarchy="primary" appearance="ghost" className="accent-action" aria-expanded={isShowingAll} aria-controls={preview.listId} onClick={() => setIsShowingAll(value => !value)}>{isShowingAll ? 'Show less' : 'Show All'}</Button>}</>}>Needs Restock</SectionCardTitle>
+    <SectionCardTitle icon={packageSearch} action={<><Badge tone="error">{out} Out</Badge><Badge tone="warning">{low} Low</Badge>{limit === Infinity && restockRows.length > 0 && <Button hierarchy="primary" appearance="ghost" className="accent-action" aria-expanded={isShowingAll} aria-controls={preview.listId} onClick={() => setIsShowingAll(value => !value)}>{isShowingAll ? 'Show less' : 'Show All'}</Button>}</>}>Needs Restock</SectionCardTitle>
     <div className="table-wrap">
       <table className="data-table restock-table">
         <colgroup><col /><col /><col /><col /><col /></colgroup>
@@ -48,6 +50,7 @@ export function NeedsRestock({ limit = Infinity, warehouse, deliveries, onAddSto
           <td><Button className="table-action" leadingIcon={addIcon} aria-haspopup="dialog" onClick={() => onAddStock(product)}>Add stock</Button></td>
         </tr>)}</tbody>
       </table>
+      {!restockRows.length && <EmptyState illustration="all-good" title="Everything is stocked" description="No products need restocking right now." />}
       {preview.toggle}
     </div>
   </section>

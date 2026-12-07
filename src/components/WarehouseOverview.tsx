@@ -1,5 +1,6 @@
 import { useId, useState } from 'react'
 import { SectionCard } from './SectionCard'
+import { EmptyState } from './EmptyState'
 import { SectionCardTitle } from './SectionCardTitle'
 import { PercentageContainer } from './PercentageContainer'
 import { ShelfCard } from './ShelfCard'
@@ -38,7 +39,7 @@ export function WarehouseOverview({ warehouse, deliveries, onAddStock, onViewShe
             <div className="summary-stat" key={label}><strong>{value}</strong><span>{index > 0 && <i className={`status status--${index === 1 ? 'success' : index === 2 ? 'warning' : 'error'}`} />}{label}</span></div>)}
             <div className="summary-capacity"><div><strong>{total.percentage}%</strong><span>Capacity Used</span></div><PercentageContainer percentage={total.percentage} /></div>
           </div>
-          <div className="shelf-grid" id={preview.listId}>{preview.items.map(({ summary, stockHealth, ...shelf }) => {
+          {shelves.length ? <div className="shelf-grid" id={preview.listId}>{preview.items.map(({ summary, stockHealth, ...shelf }) => {
             const reserved = summary.bins.reduce((sum, bin) => sum + Math.min(bin.used, Math.floor(bin.product.initial / 6)), 0)
             return <ShelfCard key={shelf.code} onViewShelf={() => onViewShelf(shelf.code)} shelf={{
               ...shelf, name: shelf.category,
@@ -46,7 +47,7 @@ export function WarehouseOverview({ warehouse, deliveries, onAddStock, onViewShe
               available: String(summary.used - reserved), out: String(summary.out), reserved: String(reserved),
               status: summary.used === 0 ? 'out' : stockHealth < 50 ? 'low' : undefined,
             }} />
-          })}</div>
+          })}</div> : <EmptyState illustration="shelves" title="No shelves in this warehouse yet" />}
           {preview.toggle}
         </div>
         {layout === 'desktop' && needsRestock}

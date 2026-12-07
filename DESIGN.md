@@ -70,6 +70,16 @@ Use semantic radius tokens and component-specific radius tokens. Select the appr
 
 Reuse components from `src/components` where applicable. Prefer component tokens for their visual properties and semantic tokens for shared roles. Follow the Figma design for variants, content, dimensions, and states. Use semantic HTML, meaningful image alternatives, and keyboard-accessible controls.
 
+## Empty states
+
+Use `EmptyState` when a section, list, table, or picker has no content. Choose the size based on the space available in the enclosing section. Keep the title specific to the current filter or first-use state. Add a short description or an existing action when it helps the user continue. [Figma usage examples](https://www.figma.com/design/7mKvYS6GfWwRv0NcpUxYGz/T01---Ui-Deep-Dive---Tea-A--D?node-id=9357-64992)
+
+Use `size="compact"` in small spaces such as dropdowns, drawers, and popovers. Compact shows a single static 40 px Icon Tile. Select the `icon` for the current flow. Use `bins` for an individual bin's recent movements and `search` for cross-category search results. [Figma Compact](https://www.figma.com/design/7mKvYS6GfWwRv0NcpUxYGz/T01---Ui-Deep-Dive---Tea-A--D?node-id=9323-21295)
+
+Use `Body/SM-Regular` for empty-state titles inside drawers (12 px, 16 px line height, weight 400). Keep the heading semantics and apply the typography through the shared `EmptyState` styles.
+
+Use `size="default"` in full pages and spacious sections. Select the named `illustration` from `emptyIllustrations.ts` and use its shared animation, which honors `prefers-reduced-motion`. Movement lists use `movements`, and the movement chart uses `chart`. Report any new flow that needs an icon or illustration design. [Figma Default](https://www.figma.com/design/7mKvYS6GfWwRv0NcpUxYGz/T01---Ui-Deep-Dive---Tea-A--D?node-id=9323-21252) · [Figma illustration library](https://www.figma.com/design/7mKvYS6GfWwRv0NcpUxYGz/T01---Ui-Deep-Dive---Tea-A--D?node-id=10955-64915)
+
 ## Responsive Rules
 
 The primary design is desktop at 1440px. Complete and obtain approval for desktop before starting mobile. Mobile breakpoints and behavior are not yet specified here; derive them from the approved desktop design and flag decisions or missing interactions for review.

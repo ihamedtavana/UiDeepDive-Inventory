@@ -34,7 +34,7 @@ export function StockDestination({ warehouse, shelf, defaultBin, bins, selected,
       <div className={styles.dropdownField}>Warehouse<Dropdown label="Warehouse" leadingIcon={building} popupSize="wide" sectionLabel={`${warehouseOptions.length} warehouses`}
         value={warehouse} options={warehouseOptions} onChange={onWarehouse} /></div>
       <div className={styles.dropdownField}>Shelf<Dropdown label="Shelf" leadingIcon={shelfIcon} popupSize="wide" popupAlignment="end" searchPlaceholder="Search shelves…"
-        value={shelf} options={shelfOptions} onChange={onShelf} /></div>
+        value={shelf} options={shelfOptions} emptyIcon="shelves" onChange={onShelf} /></div>
       <BinPicker shelf={shelfLabel(shelf)} defaultBin={defaultBin} bins={bins} selected={selected} allocations={allocations} remaining={remaining} hasError={hasError} isSplit={isSplit} onSelect={onBin} />
     </div>
   </section>

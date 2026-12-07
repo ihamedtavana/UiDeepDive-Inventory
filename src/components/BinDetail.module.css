@@ -67,7 +67,7 @@ dialog.panel {
 .capacitySlots > span { height: calc(var(--global-spacing-2_5) * 1px); }
 .card [data-slot='on-hand'] { --slot-color: var(--semantic-colors-data-visualization-primary); }
 .card [data-slot='other'] { --slot-color: var(--semantic-colors-data-visualization-secondary); }
-.card [data-slot='incoming'] { --slot-color: var(--semantic-colors-data-visualization-highlight); }
+.card [data-slot='incoming'] { --slot-color: var(--semantic-colors-data-visualization-brand); }
 
 .metrics {
   display: grid;
@@ -154,12 +154,4 @@ dialog.panel {
   padding-block: var(--gap-sm) var(--gap-md);
 }
 
-.emptyMovements :global(.empty-state-copy h3) {
-  font: inherit;
-  color: var(--secondary);
-}
-
-.emptyMovements :global(.empty-illustration) { opacity: .75; }
-
 .panel .footerHint { color: var(--muted); }
-.addStock:enabled :global(.button-leading-icon) { background: var(--semantic-colors-icon-primary-default); }

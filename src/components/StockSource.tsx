@@ -27,7 +27,7 @@ export function StockSource({ details, latestReceivedOn, onChange }: { details: 
     <SectionCardTitle icon={file} variant="compact" action={<Badge>Optional</Badge>}>Source &amp; details</SectionCardTitle>
     <div className={styles.fields}>
       <div className={styles.dropdownField}>Supplier<Dropdown label="Supplier" leadingIcon={truck} popupSize="wider" searchPlaceholder="Search suppliers…"
-        value={details.supplier} options={suppliers} emptyMessage={query => `No supplier named “${query}”`} onChange={supplier => onChange({ supplier })}
+        value={details.supplier} options={suppliers} emptyIcon="suppliers" emptyMessage={query => query ? `No supplier named “${query}”` : 'No suppliers available'} onChange={supplier => onChange({ supplier })}
         footer={<Button appearance="ghost" disabled><span aria-hidden="true">+</span> Add new supplier</Button>} /></div>
       <InputField label="Reference / PO" leadingIcon={file} value={details.reference} placeholder="PO-2026-0418" onChange={event => onChange({ reference: event.target.value })} />
       <DatePicker label="Received on" latestDate={latestReceivedOn} value={details.receivedOn} helper="Stock can’t be received in the future."

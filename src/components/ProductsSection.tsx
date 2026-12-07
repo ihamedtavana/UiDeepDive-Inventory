@@ -2,6 +2,7 @@ import type { Period } from './dashboardPeriod'
 import { useState } from 'react'
 import { Badge } from './Badge'
 import { Button } from './Button'
+import { EmptyState } from './EmptyState'
 import { FocusRing } from './FocusRing'
 import { Pagination } from './Pagination'
 import { SectionCard } from './SectionCard'
@@ -11,7 +12,7 @@ import { ProductActions, type ProductAction } from './ProductActions'
 import { emptyProductFilters, ProductFilters, productFilterKeys, productFilterLabels, stockOptions, type ProductFilterValues, type StockStatus } from './ProductFilters'
 import { TabButton } from './TabButton'
 import { SHELF_CATALOG, warehouseProducts, type InventoryProduct } from './inventoryCatalog'
-import { stockCount, type StockDelivery, type StockProduct } from './stockInventory'
+import { incomingStock, stockCount, type StockDelivery, type StockProduct } from './stockInventory'
 import productIcon from '../assets/remaining2_imgPackage.svg'
 import searchIcon from '../assets/remaining2_imgSearchMd.svg'
 
@@ -34,10 +35,9 @@ export function ProductsSection({ warehouse, deliveries, onAddStock, onAddProduc
     const stock = stockCount(deliveries, product.stockId, warehouse)
     const productDeliveries = deliveries.filter(delivery => delivery.sku === product.stockId && delivery.warehouse === warehouse)
     const allocations = productDeliveries.flatMap(delivery => delivery.allocations)
-    const added = allocations.reduce((sum, allocation) => sum + allocation.quantity, 0)
     const suppliers = new Set([product.supplier ?? '', ...productDeliveries.map(delivery => delivery.details.supplier.trim())].filter(Boolean))
     const locations = new Set([product.defaultBin, ...allocations.map(allocation => allocation.bin)])
-    return { ...product, stock, bin: product.defaultBin, reserved: Math.min(stock, Math.floor(product.initial / 6)), incoming: product.initial < product.minimum ? Math.max(0, 24 - added) : 0, isActive: product.isActive ?? (stock > 0 && product.sku !== 'RAM-0112'), suppliers, locations }
+    return { ...product, stock, bin: product.defaultBin, reserved: Math.min(stock, Math.floor(product.initial / 6)), incoming: incomingStock(product, allocations), isActive: product.isActive ?? (stock > 0 && product.sku !== 'RAM-0112'), suppliers, locations }
   })
   const [query, setQuery] = useState(initialQuery)
   const [filter, setFilter] = useState<Filter>('All')
@@ -99,7 +99,10 @@ export function ProductsSection({ warehouse, deliveries, onAddStock, onAddProduc
         ? <ProductActions name={p.name} isActive={p.isActive} onAction={action => { const product = productsById.get(p.stockId); if (product) onProductAction(action, { ...product, isActive: p.isActive }) }} />
         : <Button isIconOnly className="more-button" aria-label={`Manage stock for ${p.name}`} aria-haspopup="dialog" onClick={() => onAddStock(p)}><span aria-hidden="true">···</span></Button>}</td></tr> })}
       </tbody></table>
-      {visible.length === 0 && <p className="empty-message">No matching products</p>}
+      {visible.length === 0 && <EmptyState illustration="products"
+        title={periodProducts.length ? 'No matching products' : 'No products yet'}
+        description={periodProducts.length ? 'Try a different search or change your filters.' : `Add your first product to start tracking stock in ${warehouse}.`}
+        actions={!periodProducts.length && onAddProduct && <Button hierarchy="primary" onClick={onAddProduct}>Add product</Button>} />}
       <footer className="table-footer"><span>Showing {filtered.length ? `${(currentPage - 1) * pageSize + 1}–${Math.min(currentPage * pageSize, filtered.length)}` : '0'} of {filtered.length} products</span><Pagination label="Product pages" page={currentPage} pageCount={pageCount} pages={pages} onPageChange={setPage} /></footer>
     </div>
   </SectionCard>

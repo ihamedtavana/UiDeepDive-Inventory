@@ -37,6 +37,7 @@
   box-shadow: 0 calc(var(--semantic-elevation-xs-offsety) * 1px) calc(var(--semantic-elevation-xs-radius) * 1px) var(--semantic-elevation-xs-color);
 }
 .dropdown-popup:has(.dropdown-search) > .dropdown-menu-base { box-shadow: none; }
+.dropdown-popup > .dropdown-menu-base:empty { padding: 0; box-shadow: none; }
 .dropdown-search {
   position: relative;
   flex: none;
