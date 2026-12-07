@@ -56,6 +56,7 @@
 
 .date-picker { position: relative; display: grid; gap: calc(var(--semantic-spacing-gap-sm) * 1px); }
 .date-picker-trigger[aria-expanded='true'] { --button-border: var(--semantic-colors-border-accent-default); }
+.date-picker-trigger.button:disabled { background: var(--semantic-colors-background-surface-secondary-default); }
 .date-picker-panel, .product-action-menu, .navigation-popover {
   z-index: 11;
   background: var(--semantic-colors-background-surface-primary-default);
@@ -172,7 +173,7 @@
 .nav-popover-group { margin: 0; padding: calc(var(--semantic-spacing-padding-sm) * 1px) calc(var(--semantic-spacing-padding-md) * 1px); }
 .nav-popover-entry:has(.nav-popover-row-action) .nav-popover-row { padding-block-end: calc(var(--semantic-spacing-padding-sm) * 1px); }
 .nav-popover-row-action { margin-block-end: calc(var(--semantic-spacing-padding-md) * 1px); margin-inline-start: calc((var(--global-spacing-8) + var(--semantic-spacing-gap-lg) + var(--semantic-spacing-padding-md)) * 1px); }
-.nav-popover-empty { padding: calc(var(--global-spacing-10) * 1px) calc(var(--semantic-spacing-padding-lg) * 1px); }
+.nav-popover-empty { padding-inline: calc(var(--semantic-spacing-padding-lg) * 1px); }
 .nav-popover-footer { border-top: 1px solid var(--semantic-colors-border-primary-default); padding: calc(var(--semantic-spacing-padding-xs) * 1px); }
 
 .overview-heading .overview-sync-button { padding: 0; min-height: 0; }

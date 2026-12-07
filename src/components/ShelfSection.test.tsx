@@ -48,6 +48,8 @@ it('opens a separate shelf page, saves stock into the clicked bin, updates total
   expect(document.activeElement).toBe(opener)
   fireEvent.click(shelf.getByRole('button', { name: 'All shelves' }))
   expect(screen.getAllByRole('button', { name: /View Shelf/ })).toHaveLength(8)
+  expect(screen.getByRole('meter', { name: 'Shelf A1 stock health' }).getAttribute('aria-valuenow')).toBe('65')
+  expect(screen.getByRole('meter', { name: 'Shelf A3 stock health' }).getAttribute('aria-valuenow')).toBe('6')
 })
 
 it('switches shelves from the sidebar on the detail page', () => {
@@ -74,6 +76,8 @@ it('restores saved bin contents and summaries when the application is reopened',
   fireEvent.click(dialog.getByRole('button', { name: 'Done' }))
   view.unmount()
   render(<App />)
+  expect(screen.getByRole('meter', { name: 'Shelf A1 stock health' }).getAttribute('aria-valuenow')).toBe('66')
+  expect(screen.getByRole('group', { name: 'Latest: 5 incoming, 0 outbound' })).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'View Shelf A1' }))
   const shelf = within(screen.getByRole('region', { name: 'Shelf A1 · Graphics Cards' }))
   expect(shelf.getByRole('status').textContent).toContain('191 of 288 units. 66%')

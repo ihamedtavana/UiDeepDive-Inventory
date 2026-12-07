@@ -8,7 +8,6 @@
 .movement-fields .interaction-field > .tab { width: fit-content; height: calc(var(--global-spacing-10) * 1px); }
 .movement-fields .tab-button { height: calc(var(--global-spacing-8) * 1px); padding-inline: var(--gap-md); }
 .movement-fields .dropdown-value[data-placeholder] { color: var(--muted); }
-.movement-fields .dropdown-trigger:disabled .button-leading-icon { color: var(--muted); }
 .movement-preview { display: grid; gap: var(--gap-lg); }
 .movement-preview > div:first-child { min-height: calc(var(--global-spacing-6) * 1px); }
 .movement-preview-bins { display: grid; gap: var(--gap-lg); }
@@ -44,7 +43,30 @@
 .movement-preview-track[data-source] i + i { background: var(--brand-brand-200); }
 .movement-confirmation { min-block-size: 290px; align-content: center; text-align: center; }
 .movement-confirmation > span, .export-success > span { color: var(--secondary); }
-.movement-summary-details { padding-block: 0; }
+.interaction-panel.movement-summary-panel { padding: 0; }
+.movement-summary-product,
+.movement-summary-details > div {
+  padding-inline: calc(var(--semantic-spacing-padding-md) * 1px);
+  border-color: var(--semantic-colors-border-secondary-default);
+}
+.movement-summary-product {
+  padding-block: calc(var(--semantic-spacing-padding-md) * 1px);
+  border-bottom: 1px solid var(--semantic-colors-border-secondary-default);
+}
+.movement-summary-product .product-image {
+  flex: none;
+  inline-size: calc(var(--global-spacing-12) * 1px);
+  block-size: calc(var(--global-spacing-12) * 1px);
+  border: 1px solid var(--semantic-colors-border-primary-default);
+  border-radius: calc(var(--semantic-radius-md) * 1px);
+}
+.movement-summary-product .product-identity > div:last-child {
+  gap: calc(var(--semantic-spacing-gap-md) * 1px);
+  overflow-wrap: anywhere;
+}
+.movement-summary-product strong { font-weight: var(--semantic-typography-caption-sm-strong-weight); }
+.movement-summary-details dt { color: var(--semantic-colors-text-secondary-default); }
+.movement-summary-details dd { font-weight: var(--semantic-typography-label-sm-default-weight); }
 .movement-undo { min-block-size: calc(var(--global-spacing-14) * 1px); padding-block: var(--gap-sm); }
 .movement-undo-clock { background: currentColor; mask: url('../assets/remaining1_imgClock.svg') center / contain no-repeat; }
 .movement-modal .button[data-saving]:disabled {

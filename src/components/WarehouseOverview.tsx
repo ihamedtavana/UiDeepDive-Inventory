@@ -17,12 +17,12 @@ export function WarehouseOverview({ warehouse, deliveries, onAddStock, onViewShe
   const total = inventorySummary(deliveries, warehouse)
   const shelves = SHELF_CATALOG.map(shelf => {
     const summary = inventorySummary(deliveries, warehouse, shelf.code)
-    const stockHealth = Math.round((summary.bins.length - summary.out - summary.low) / summary.bins.length * 100)
-    return { ...shelf, summary, stockHealth }
+    const hasHealthyStock = summary.inStock + summary.full >= summary.bins.length / 2
+    return { ...shelf, summary, hasHealthyStock }
   })
-  const healthy = shelves.filter(({ stockHealth }) => stockHealth >= 50).length
+  const healthy = shelves.filter(({ hasHealthyStock }) => hasHealthyStock).length
   const restock = shelves.length - healthy
-  const low = shelves.filter(({ summary, stockHealth }) => summary.used > 0 && stockHealth < 50).length
+  const low = shelves.filter(({ summary, hasHealthyStock }) => summary.used > 0 && !hasHealthyStock).length
 
   const layout = useDashboardLayout()
   const limit = layout === 'mobile' ? 2 : layout === 'tablet' ? 4 : Infinity
@@ -39,13 +39,13 @@ export function WarehouseOverview({ warehouse, deliveries, onAddStock, onViewShe
             <div className="summary-stat" key={label}><strong>{value}</strong><span>{index > 0 && <i className={`status status--${index === 1 ? 'success' : index === 2 ? 'warning' : 'error'}`} />}{label}</span></div>)}
             <div className="summary-capacity"><div><strong>{total.percentage}%</strong><span>Capacity Used</span></div><PercentageContainer percentage={total.percentage} /></div>
           </div>
-          {shelves.length ? <div className="shelf-grid" id={preview.listId}>{preview.items.map(({ summary, stockHealth, ...shelf }) => {
+          {shelves.length ? <div className="shelf-grid" id={preview.listId}>{preview.items.map(({ summary, hasHealthyStock, ...shelf }) => {
             const reserved = summary.bins.reduce((sum, bin) => sum + Math.min(bin.used, Math.floor(bin.product.initial / 6)), 0)
             return <ShelfCard key={shelf.code} onViewShelf={() => onViewShelf(shelf.code)} shelf={{
               ...shelf, name: shelf.category,
-              percentage: stockHealth,
+              percentage: summary.percentage,
               available: String(summary.used - reserved), out: String(summary.out), reserved: String(reserved),
-              status: summary.used === 0 ? 'out' : stockHealth < 50 ? 'low' : undefined,
+              status: summary.used === 0 ? 'out' : !hasHealthyStock ? 'low' : undefined,
             }} />
           })}</div> : <EmptyState illustration="shelves" title="No shelves in this warehouse yet" />}
           {preview.toggle}

@@ -224,10 +224,12 @@ body {
 .restock-table col:nth-child(5) { width: 127px; }
 .activity-layout { display: grid; grid-template-columns: 2fr 1fr; gap: calc(var(--semantic-spacing-layout-grid-gap) * 1px); align-items: start; }
 .activity-layout.is-expanded { align-items: stretch; }
+.activity-layout.is-expanded > :has(.empty-state) { align-self: start; }
 .activity-column { display: flex; flex-direction: column; min-width: 0; }
 .recent-movements { border-top: 1px solid var(--semantic-colors-border-primary-default); }
 .movement-chart { display: flex; flex: none; flex-direction: column; padding: calc(var(--semantic-spacing-padding-lg) * 1px) calc(var(--semantic-spacing-padding-md) * 1px); }
 .recent-movements .table-wrap { min-height: 432px; }
+.recent-movements .table-wrap:has(> .empty-state) { min-height: 0; padding-block-end: 0; }
 .movement-summary { display: flex; gap: calc(var(--semantic-spacing-gap-md) * 1px); }
 .movement-summary > div { display: flex; flex-direction: column; gap: calc(var(--semantic-spacing-gap-sm) * 1px); width: 104px; flex: none; }
 .movement-summary strong { font-size: calc(var(--semantic-typography-display-lg-fontsize) * 1px); line-height: calc(var(--semantic-typography-display-lg-lineheight) * 1px); font-weight: var(--semantic-typography-display-lg-weight); }

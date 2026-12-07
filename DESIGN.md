@@ -78,6 +78,8 @@ Use `size="compact"` in small spaces such as dropdowns, drawers, and popovers. C
 
 Use `Body/SM-Regular` for empty-state titles inside drawers (12 px, 16 px line height, weight 400). Keep the heading semantics and apply the typography through the shared `EmptyState` styles.
 
+Use equal top and bottom padding on `EmptyState` itself. Default uses the 48 px spacing token from the table reference and Compact uses `padding/md` (12 px). Let an empty list size to its content. The highlighted illustration row stays in front as the animation advances. [Figma empty movements table](https://www.figma.com/design/7mKvYS6GfWwRv0NcpUxYGz/T01---Ui-Deep-Dive---Tea-A--D?node-id=9357-65379)
+
 Use `size="default"` in full pages and spacious sections. Select the named `illustration` from `emptyIllustrations.ts` and use its shared animation, which honors `prefers-reduced-motion`. Movement lists use `movements`, and the movement chart uses `chart`. Report any new flow that needs an icon or illustration design. [Figma Default](https://www.figma.com/design/7mKvYS6GfWwRv0NcpUxYGz/T01---Ui-Deep-Dive---Tea-A--D?node-id=9323-21252) · [Figma illustration library](https://www.figma.com/design/7mKvYS6GfWwRv0NcpUxYGz/T01---Ui-Deep-Dive---Tea-A--D?node-id=10955-64915)
 
 ## Responsive Rules

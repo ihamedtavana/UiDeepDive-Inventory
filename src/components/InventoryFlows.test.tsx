@@ -4,6 +4,7 @@ import { App } from './App'
 import { ExportInventory } from './ExportInventory'
 import { NewMovement } from './NewMovement'
 import { TopNavigation } from './TopNavigation'
+import { warehouseProduct } from './inventoryCatalog'
 import * as inventoryExport from './inventoryExport'
 import type { StockDelivery } from './stockInventory'
 
@@ -40,6 +41,7 @@ it('opens the movement receipt for an outbound order reference and restores row 
   const detail = within(screen.getByRole('dialog', { name: 'Movement details' }))
   expect(screen.queryByRole('dialog', { name: 'Order #10482' })).toBeNull()
   expect(detail.getByText('20 units dispatched')).toBeTruthy()
+  expect(detail.getByText('Power Supplies · PSU-0101').closest('.product-identity')?.querySelector('img')?.getAttribute('src')).toBe(warehouseProduct(warehouse, 'PSU-0101')?.image)
   fireEvent.click(detail.getByRole('button', { name: 'Done' }))
 
   await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Movement details' })).toBeNull())
@@ -90,6 +92,7 @@ it('shows the stored receipt data and the correct animation for each movement ty
     const dialog = screen.getByRole('dialog', { name: 'Movement details' })
     const receipt = within(dialog)
     expect(receipt.getByText(summary)).toBeTruthy()
+    expect(receipt.getByText('Graphics Cards · GPU-0106').closest('.product-identity')?.querySelector('img')?.getAttribute('src')).toBe(warehouseProduct(warehouse, 'GPU-0106')?.image)
     expect(receipt.getByText(reference)).toBeTruthy()
     for (const detail of details) expect(receipt.getByText(detail, { exact: true })).toBeTruthy()
     expect(dialog.querySelector('.movement-box')?.getAttribute('data-type')).toBe(type)
@@ -108,6 +111,15 @@ it('separates product selection from search without scrolling the movement dialo
   try {
     render(<NewMovement warehouse={warehouse} deliveries={[]} onInventoryChange={() => {}} onClose={() => {}} />)
     const dialog = within(screen.getByRole('dialog', { name: 'New movement' }))
+    for (const [type, bins] of [['Outbound', ['From']], ['Transfer between bins', ['From', 'To']], ['Inbound', ['To']]] as const) {
+      fireEvent.click(dialog.getByRole('button', { name: type }))
+      for (const direction of bins) {
+        const bin = dialog.getByRole<HTMLButtonElement>('button', { name: `${direction} bin: Select bin` })
+        expect(bin.disabled).toBe(true)
+        fireEvent.keyDown(bin, { key: 'ArrowDown' })
+        expect(dialog.queryByRole('listbox')).toBeNull()
+      }
+    }
     const trigger = dialog.getByRole('button', { name: 'Product: Select product' })
     fireEvent.click(trigger)
 
@@ -122,6 +134,7 @@ it('separates product selection from search without scrolling the movement dialo
 
     const selection = dialog.getByRole('button', { name: /Product:.*GPU-0103/ })
     expect(document.activeElement).toBe(selection)
+    expect(dialog.getByRole<HTMLButtonElement>('button', { name: 'To bin: Select bin' }).disabled).toBe(false)
     expect(dialog.queryByRole('listbox')).toBeNull()
     expect(scrollIntoView).not.toHaveBeenCalled()
   } finally {
@@ -142,14 +155,32 @@ it('validates outbound stock and reference, then records and undoes the movement
   fireEvent.change(amount, { target: { value: '30' } })
   expect(form.getByRole('alert').textContent).toContain('Fix 2 fields')
   expect(form.getByRole<HTMLButtonElement>('button', { name: 'Record movement' }).disabled).toBe(true)
-  fireEvent.change(amount, { target: { value: '2' } })
   fireEvent.change(form.getByRole('textbox', { name: 'Reference' }), { target: { value: 'ORD-DEMO' } })
-  fireEvent.click(form.getByRole('button', { name: 'Record movement' }))
+  fireEvent.focus(amount)
+  fireEvent.change(amount, { target: { value: '2' } })
+  expect(form.queryByRole('region', { name: 'After this movement' })).toBeNull()
+  fireEvent.blur(amount)
+  const preview = within(form.getByRole('region', { name: 'After this movement' }))
+  expect(preview.getByText('2 units')).toBeTruthy()
+  fireEvent.focus(amount)
+  fireEvent.change(amount, { target: { value: '3' } })
+  expect(preview.getByText('3 units')).toBeTruthy()
+  fireEvent.change(amount, { target: { value: '2' } })
+
+  const calendar = form.getByRole<HTMLButtonElement>('button', { name: /^Date:/ })
+  expect(calendar.disabled).toBe(false)
+  fireEvent.click(calendar)
+  expect(form.getByRole('dialog', { name: 'Date' })).toBeTruthy()
+  fireEvent.submit(form.getByRole('button', { name: 'Record movement' }).closest('form')!)
+  expect(calendar.disabled).toBe(true)
+  expect(calendar.getAttribute('aria-expanded')).toBe('false')
+  expect(form.queryByRole('dialog', { name: 'Date' })).toBeNull()
   expect(form.getByRole<HTMLButtonElement>('button', { name: 'Recording…' }).disabled).toBe(true)
   await act(async () => { await vi.advanceTimersByTimeAsync(500) })
 
   const receipt = within(screen.getByRole('dialog', { name: 'Movement recorded' }))
   expect(receipt.getByRole('status').textContent).toContain('2 units dispatched')
+  expect(receipt.getByText('Graphics Cards · GPU-0103').closest('.product-identity')?.querySelector('img')?.getAttribute('src')).toBe(warehouseProduct(warehouse, 'GPU-0103')?.image)
   expect(updateInventory).toHaveBeenLastCalledWith([expect.objectContaining({ movement: { type: 'outbound', source: { bin: 'A1-L3-S3', quantity: 2 } } })])
   fireEvent.click(receipt.getByRole('button', { name: 'Undo' }))
   expect(updateInventory).toHaveBeenLastCalledWith([])

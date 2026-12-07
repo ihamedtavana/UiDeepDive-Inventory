@@ -1,5 +1,5 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import { afterEach, expect, it, vi } from 'vitest'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { ProductsSection } from './ProductsSection'
 import type { StockDelivery } from './stockInventory'
 
@@ -9,22 +9,31 @@ const delivery: StockDelivery = {
   details: { supplier: 'Atlas Components', reference: '', receivedOn: '', batch: '', note: '' }, savedAt: 0,
 }
 
+beforeEach(() => {
+  if (!HTMLDialogElement.prototype.showModal) {
+    Object.defineProperty(HTMLDialogElement.prototype, 'showModal', { configurable: true, value(this: HTMLDialogElement) { this.open = true } })
+    Object.defineProperty(HTMLDialogElement.prototype, 'close', { configurable: true, value(this: HTMLDialogElement) { this.open = false } })
+  }
+})
 afterEach(cleanup)
 
 function renderProducts(shelf?: string) {
   render(<ProductsSection warehouse="New York Central" period="30 days" deliveries={[delivery]} shelf={shelf} onAddStock={vi.fn()} />)
 }
 
-it('previews filter results, applies them to the table, and removes the applied filters', () => {
+it('previews filter results in a modal, applies them to the table, and removes the applied filters', async () => {
   renderProducts()
-  fireEvent.click(screen.getByRole('button', { name: 'Filter' }))
+  const trigger = screen.getByRole('button', { name: 'Filter' })
+  trigger.focus()
+  fireEvent.click(trigger)
   const panel = screen.getByRole('dialog', { name: 'Filters' })
+  expect(panel.getAttribute('aria-modal')).toBe('true')
   fireEvent.click(within(panel).getByRole('button', { name: 'Graphics Cards · 12' }))
   fireEvent.click(within(panel).getByRole('button', { name: 'Supplier: All suppliers' }))
   fireEvent.click(within(panel).getByRole('option', { name: 'Atlas Components' }))
   expect(screen.getByText('Radeon RX 7900 XTX')).toBeTruthy()
   fireEvent.click(within(panel).getByRole('button', { name: 'Show 1 product' }))
-  expect(screen.queryByRole('dialog')).toBeNull()
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   expect(screen.getByText('GeForce RTX 4070 Super')).toBeTruthy()
   expect(screen.queryByText('Radeon RX 7900 XTX')).toBeNull()
   expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Filter · 2' }))
@@ -34,16 +43,18 @@ it('previews filter results, applies them to the table, and removes the applied 
   expect(screen.getByRole('button', { name: 'Filter' })).toBeTruthy()
 })
 
-it('discards a draft on Escape and blocks a reversed stock range', () => {
+it('discards a draft on Escape and blocks a reversed stock range', async () => {
   renderProducts()
   const trigger = screen.getByRole('button', { name: 'Filter' })
+  trigger.focus()
   fireEvent.click(trigger)
   const panel = screen.getByRole('dialog')
   fireEvent.change(within(panel).getByRole('spinbutton', { name: 'Min' }), { target: { value: '11' } })
   const maximum = within(panel).getByRole('spinbutton', { name: 'Max' })
   fireEvent.change(maximum, { target: { value: '3' } })
   expect(within(panel).getByRole<HTMLButtonElement>('button', { name: 'Show 0 products' }).disabled).toBe(true)
-  fireEvent.keyDown(maximum, { key: 'Escape' })
+  fireEvent(panel, new Event('cancel', { cancelable: true }))
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   expect(document.activeElement).toBe(trigger)
   fireEvent.click(trigger)
   expect(screen.getByRole<HTMLInputElement>('spinbutton', { name: 'Min' }).value).toBe('')

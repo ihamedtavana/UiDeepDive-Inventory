@@ -1,6 +1,6 @@
 import { periodRange, type DateRange, type Period } from './dashboardPeriod'
 import { currentDeliveries, deliveryDate, WAREHOUSES, type Allocation, type MovementType, type StockDelivery } from './stockInventory'
-import { catalogProduct, warehouseProduct } from './inventoryCatalog'
+import { catalogProduct, warehouseProduct, type InventoryProduct } from './inventoryCatalog'
 import m1 from '../assets/raw4_0.webp'
 import m2 from '../assets/raw4_1.webp'
 import m3 from '../assets/raw4_4.webp'
@@ -45,10 +45,10 @@ const shortMovementDate = new Intl.DateTimeFormat('en-US', { month: 'short', day
 
 export const movementTypeLabels = { inbound: 'Inbound', outbound: 'Outbound', transfer: 'Transfer between bins' } as const
 
-export type MovementReceiptData = {
+type MovementReceiptProduct = Pick<InventoryProduct, 'name' | 'sku' | 'category' | 'image'>
+
+export type MovementReceiptData = MovementReceiptProduct & {
   id?: string
-  name: string
-  sku: string
   type: MovementType
   quantity: number
   date: string
@@ -61,13 +61,15 @@ export type MovementReceiptData = {
   note?: string
 }
 
-export function createMovementReceipt(delivery: StockDelivery, product: { name: string; sku: string }, destinations = delivery.allocations): MovementReceiptData {
+export function createMovementReceipt(delivery: StockDelivery, product: MovementReceiptProduct, destinations = delivery.allocations): MovementReceiptData & { id: string; recordedAt: number } {
   const type = delivery.movement?.type ?? 'inbound'
   const source = delivery.movement?.source
   return {
     id: delivery.id,
     name: product.name,
     sku: product.sku,
+    category: product.category,
+    image: product.image,
     type,
     quantity: source?.quantity ?? destinations.reduce((total, allocation) => total + allocation.quantity, 0),
     date: deliveryDate(delivery),
@@ -107,7 +109,7 @@ export function movementRows(deliveries: StockDelivery[], warehouse: string, per
     const product = warehouseProduct(warehouse, row.sku)!
     const name = row.name === catalogProduct(row.sku)?.name ? product.name : row.name
     const receipt: MovementReceiptData = {
-      name, sku: product.sku, type: row.type === 'Inbound' ? 'inbound' : 'outbound',
+      name, sku: product.sku, category: product.category, image: product.image, type: row.type === 'Inbound' ? 'inbound' : 'outbound',
       quantity: Math.abs(Number(row.quantity)), date: row.date, reference: row.partner, destinations: [],
     }
     return { ...row, name, sku: product.sku, id: `${row.sku}-${row.date}-${row.quantity}`, receipt }
@@ -119,7 +121,7 @@ export function movementRows(deliveries: StockDelivery[], warehouse: string, per
     if (!product) return []
 
     const receipt: MovementReceiptData = {
-      name: product.name, sku: product.sku, type: 'transfer', quantity, date, reference, source,
+      name: product.name, sku: product.sku, category: product.category, image: product.image, type: 'transfer', quantity, date, reference, source,
       destinations: [{ bin: destination, quantity }],
     }
     return [{ id: reference, name: product.name, sku: product.sku, image: product.image, date,
@@ -133,7 +135,7 @@ export function movementRows(deliveries: StockDelivery[], warehouse: string, per
 
     const isInbound = type === 'inbound'
     const receipt: MovementReceiptData = {
-      name: product.name, sku: product.sku, type, quantity, date, reference,
+      name: product.name, sku: product.sku, category: product.category, image: product.image, type, quantity, date, reference,
       source: isInbound ? undefined : location, destinations: isInbound ? [{ bin: location, quantity }] : [],
     }
     return [{ id: reference, name: product.name, sku: product.sku, image: product.image, date,

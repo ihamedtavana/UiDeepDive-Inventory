@@ -80,7 +80,8 @@ export function ProductsSection({ warehouse, deliveries, onAddStock, onAddProduc
   return <SectionCard className="products-section">
     <SectionCardTitle icon={productIcon} action={<div className="products-controls">
       <label className="product-search"><img className="icon" src={searchIcon} alt="" /><input aria-label="Search products" placeholder="Search SKU, bin…" value={query} onChange={e => { setQuery(e.target.value); setPage(1) }} /><FocusRing /></label>
-      <ProductFilters filters={advancedFilters} categories={categories} locations={locations} suppliers={suppliers} countMatches={values => matches(values).length} onApply={apply} />
+      <ProductFilters warehouse={warehouse} productCount={periodProducts.length} filters={advancedFilters} categories={categories} locations={locations}
+        suppliers={suppliers} countMatches={values => matches(values).length} onApply={apply} />
       <div className="product-filters" role="group" aria-label="Filter products by stock">{filters.map(option => <TabButton key={option} isSelected={filter === option} onClick={() => { setFilter(option); setPage(1) }}>{`${option} · ${option === 'All' ? periodProducts.length : periodProducts.filter(p => stockStatus(p) === option).length}`}</TabButton>)}</div>
       <Button hierarchy="primary" className="table-action" onClick={onAddProduct}>Add product</Button>
     </div>}>{shelf ? `Products · Shelf ${shelf}` : 'Products'}</SectionCardTitle>

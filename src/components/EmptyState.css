@@ -5,12 +5,14 @@
   width: 400px;
   max-width: 100%;
   margin-inline: auto;
+  padding-block: calc(var(--global-spacing-12) * 1px);
   text-align: center;
 }
 
-.empty-state[data-size="compact"] { width: 280px; gap: calc(var(--semantic-spacing-gap-lg) * 1px); }
-.table-wrap > .empty-state, .movement-chart > .empty-state, .empty-state-region {
-  padding-block: calc(var(--semantic-spacing-padding-xl) * 1px);
+.empty-state[data-size="compact"] {
+  width: 280px;
+  gap: calc(var(--semantic-spacing-gap-lg) * 1px);
+  padding-block: calc(var(--semantic-spacing-padding-md) * 1px);
 }
 .empty-state-copy { display: grid; gap: calc(var(--semantic-spacing-gap-sm) * 1px); overflow-wrap: anywhere; }
 .empty-state-copy h3 {
@@ -207,10 +209,16 @@
 }
 @keyframes empty-orbit { to { transform: rotate(60deg); } }
 @keyframes empty-counter-orbit { to { transform: rotate(-60deg); } }
-@keyframes empty-row-leave { 0% { opacity: 1; } 45%, 100% { opacity: 0; transform: translateY(-12px); } }
-@keyframes empty-row-to-top { 45%, 100% { width: 176px; transform: translate(16px, -42px); border-color: var(--empty-art-border); } }
-@keyframes empty-row-to-middle { 45%, 100% { width: 208px; transform: translate(-16px, -50px); border-color: var(--semantic-colors-background-brand-primary-default); } }
-@keyframes empty-row-enter { 45%, 100% { opacity: 1; transform: translateY(-50px); } }
+@keyframes empty-row-leave { 45%, 100% { opacity: 0; transform: translateY(-12px); } }
+@keyframes empty-row-to-top {
+  0% { z-index: 1; }
+  45%, 100% { width: 176px; transform: translate(16px, -42px); border-color: var(--empty-art-border); opacity: .5; box-shadow: none; z-index: 0; }
+}
+@keyframes empty-row-to-middle {
+  0% { z-index: 0; }
+  45%, 100% { width: 208px; transform: translate(-16px, -50px); border-color: var(--semantic-colors-background-brand-primary-default); opacity: 1; box-shadow: var(--empty-art-shadow); z-index: 1; }
+}
+@keyframes empty-row-enter { 45%, 100% { opacity: .5; transform: translateY(-50px); } }
 @keyframes empty-bin-top { 60% { opacity: .35; } 99.94%, 100% { opacity: .84935; } }
 @keyframes empty-bin-right { 0% { opacity: 1; animation-timing-function: linear; } 40% { opacity: 1; } 99.93%, 100% { opacity: .35; } }
 @keyframes empty-bin-bottom { 0% { opacity: 1; animation-timing-function: linear; } 80% { opacity: 1; } 99.93%, 100% { opacity: .84935; } }

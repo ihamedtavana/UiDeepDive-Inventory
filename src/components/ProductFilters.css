@@ -1,76 +1,68 @@
-.product-filter { position: relative; }
-.product-filter-panel {
-  width: 380px;
-  overflow: auto;
-  padding: 0;
-  color: var(--semantic-colors-text-primary-default);
-  background: var(--semantic-colors-background-surface-primary-default);
-  border: 1px solid var(--semantic-colors-border-primary-default);
-  border-radius: calc(var(--semantic-radius-md) * 1px);
-  box-shadow: 0 calc(var(--global-shadow-xs-offsety) * 1px) calc(var(--global-shadow-xs-radius) * 1px) var(--global-shadow-xs-color);
-}
-
-.product-filter-fields {
-  display: grid;
-  gap: calc(var(--semantic-spacing-gap-xl) * 1px);
-  padding: calc(var(--semantic-spacing-padding-lg) * 1px);
-}
-
-.product-filter-fields header, .product-filter-panel footer {
-  display: flex;
-  gap: calc(var(--semantic-spacing-gap-md) * 1px);
-  align-items: center;
-  justify-content: space-between;
-}
-
-.product-filter-fields h3 {
-  margin: 0;
-  font-size: calc(var(--semantic-typography-title-sm-default-fontsize) * 1px);
-}
-
-.product-filter-panel footer {
-  padding: calc(var(--semantic-spacing-padding-md) * 1px);
-  border-top: 1px solid var(--semantic-colors-border-primary-default);
-}
-
 .product-filter-fields fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 .product-filter-fields legend { margin-bottom: calc(var(--semantic-spacing-gap-md) * 1px); font-weight: var(--semantic-typography-label-sm-default-weight); }
 .product-filter-options { display: flex; flex-wrap: wrap; gap: calc(var(--semantic-spacing-gap-md) * 1px); }
 .product-filter-options .button.product-category-filter {
-  height: calc(var(--global-spacing-6) * 1px);
-  min-height: 0;
-  padding: 0 calc(var(--semantic-spacing-padding-sm) * 1px);
+  min-height: calc(var(--global-spacing-6) * 1px);
+  height: auto;
+  padding: calc(var(--semantic-spacing-padding-xs) * 1px) calc(var(--semantic-spacing-padding-sm) * 1px);
+  gap: calc(var(--semantic-spacing-gap-sm) * 1px);
+  border: 1px solid var(--button-border);
+  box-shadow: none;
   font-size: inherit;
+  line-height: inherit;
   font-weight: var(--semantic-typography-label-sm-regular-weight);
   border-radius: calc(var(--semantic-radius-sm) * 1px);
 }
 
 .product-filter-options .product-category-filter[aria-pressed="true"] {
   color: var(--component-badge-filled-brand-text-icon-default);
-  border-color: var(--semantic-colors-background-brand-primary-default);
+  --button-border: var(--semantic-colors-border-accent-default);
   background: var(--semantic-colors-background-brand-tertiary-default);
 }
 
+.product-filter-stock { gap: calc(var(--semantic-spacing-gap-xl) * 1px); }
 .product-filter-check { display: inline-flex; align-items: center; gap: calc(var(--semantic-spacing-gap-md) * 1px); cursor: pointer; }
 .product-filter-check input {
   margin: 0;
   width: calc(var(--global-spacing-4) * 1px);
   height: calc(var(--global-spacing-4) * 1px);
-  accent-color: var(--semantic-colors-background-brand-primary-default);
+  appearance: none;
+  cursor: inherit;
+  border: 1px solid var(--semantic-colors-text-tertiary-default);
+  border-radius: calc(var(--semantic-radius-xs) * 1px);
+}
+.product-filter-check input:checked,
+.product-category-check {
+  border-color: var(--semantic-colors-border-accent-default);
+  background: var(--semantic-colors-background-brand-primary-default) url('../assets/movement-submit.svg') center / calc(var(--global-spacing-3) * 1px) no-repeat;
+}
+.product-filter-check input:focus-visible {
+  outline: var(--focus-ring-width) solid var(--component-focus-ring-color);
+  outline-offset: calc(var(--semantic-spacing-gap-xs) * 1px);
+}
+@media (forced-colors: active) {
+  .product-filter-check input { appearance: auto; }
+}
+.product-category-check {
+  width: calc(var(--global-spacing-3) * 1px);
+  height: calc(var(--global-spacing-3) * 1px);
+  border-radius: calc(var(--semantic-radius-xs) * 1px);
 }
 
-.product-filter-range, .product-filter-location { display: grid; gap: calc(var(--semantic-spacing-gap-md) * 1px); }
-.product-filter-range { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.product-filter-range label, .product-filter-location > div { display: grid; gap: calc(var(--semantic-spacing-gap-md) * 1px); }
-.product-filter-range .product-search, .product-filter-panel .dropdown-trigger { height: calc(var(--global-spacing-10) * 1px); font-weight: var(--semantic-typography-label-md-regular-weight); }
+.product-filter-range, .product-filter-location {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(var(--semantic-spacing-gap-lg) * 1px);
+}
+.product-filter-location .interaction-field { gap: calc(var(--semantic-spacing-gap-md) * 1px); color: var(--semantic-colors-text-secondary-default); font-weight: var(--semantic-typography-label-sm-default-weight); }
+.product-filter-panel .dropdown-trigger { height: calc(var(--global-spacing-10) * 1px); font-weight: var(--semantic-typography-label-md-regular-weight); }
 .product-filter-panel .dropdown-trigger { width: 100%; justify-content: space-between; }
+.product-filter-panel .dropdown-value[data-placeholder] { color: var(--semantic-colors-text-tertiary-default); }
 .product-filter-panel .dropdown-popup { width: var(--popover-anchor-width); }
 .product-filter-panel .dropdown-menu-base { max-height: calc(var(--global-spacing-64) * 1px); overflow-y: auto; }
 .product-filter-panel .dropdown-item { flex: none; }
-.product-filter-range .product-search input { width: 100%; }
-.product-filter-range [aria-invalid="true"] { color: var(--global-colors-red-700); }
-.product-filter-fields fieldset > p { margin: calc(var(--semantic-spacing-gap-sm) * 1px) 0 0; color: var(--global-colors-red-700); }
-.product-filter-panel .product-filter-status { width: fit-content; }
+.product-filter-status > .tab { width: fit-content; }
+.product-filter-panel footer { flex-wrap: wrap; }
 .product-applied-filters { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--semantic-spacing-gap-md) * 1px); }
 .product-applied-filters button { font-size: inherit; }
 .product-applied-filters small { margin-inline-start: auto; color: var(--semantic-colors-text-tertiary-default); }

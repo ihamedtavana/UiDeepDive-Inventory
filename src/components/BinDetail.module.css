@@ -151,7 +151,6 @@ dialog.panel {
 .emptyMovements {
   display: grid;
   justify-items: center;
-  padding-block: var(--gap-sm) var(--gap-md);
 }
 
 .panel .footerHint { color: var(--muted); }

@@ -13,6 +13,6 @@ export function DropdownTrigger({ children, leadingIcon, state = 'Default', clas
   return <Button {...buttonProps} leadingIcon={typeof leadingIcon === 'string' ? leadingIcon : undefined} className={`dropdown-trigger ${className}`}
     data-button-preview={state === 'Focused' ? 'focused' : undefined}>
     {typeof leadingIcon !== 'string' && leadingIcon}{children}
-    <img className={`icon dropdown-chevron${state === 'Open' ? ' is-open' : ''}`} src={chevron} alt="" />
+    <span className={`icon dropdown-chevron${state === 'Open' ? ' is-open' : ''}`} style={{ maskImage: `url('${chevron.replaceAll("'", '%27')}')` }} aria-hidden="true" />
   </Button>
 }

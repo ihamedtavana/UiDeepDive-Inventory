@@ -14,7 +14,7 @@ const weekdays = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su']
 const monthLabel = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' })
 const longDate = new Intl.DateTimeFormat('en-US', { dateStyle: 'full' })
 
-type DatePickerProps = { label: string; latestDate: string; helper?: string; alignment?: 'start' | 'end' } & (
+type DatePickerProps = { label: string; latestDate: string; helper?: string; alignment?: 'start' | 'end'; isDisabled?: boolean } & (
   | { isRange?: false; value: string; onChange: (value: string) => void }
   | ({ isRange: true; value: DateRange; onChange: (value: DateRange) => void } & (
     | { isSelected: boolean; fieldValue?: never }
@@ -23,11 +23,12 @@ type DatePickerProps = { label: string; latestDate: string; helper?: string; ali
 )
 
 export function DatePicker(props: DatePickerProps) {
-  const { label, latestDate, helper, alignment = 'start', isRange } = props
+  const { label, latestDate, helper, alignment = 'start', isRange, isDisabled = false } = props
   const rangeField = props.isRange ? props.fieldValue : undefined
   const value = isRange ? props.value : { start: props.value, end: props.value }
   const id = useId()
-  const { isOpen, setIsOpen, close, root, trigger } = usePopover()
+  const { isOpen: isCalendarOpen, setIsOpen, close, root, trigger } = usePopover()
+  const isOpen = isCalendarOpen && !isDisabled
   const popup = useRef<HTMLDivElement>(null)
   const [draft, setDraft] = useState(value)
   const [focused, setFocused] = useState(value.end || latestDate)
@@ -38,6 +39,9 @@ export function DatePicker(props: DatePickerProps) {
   const dates = Array.from({ length: 42 }, (_, index) => new Date(month.getFullYear(), month.getMonth(), index - offset + 1))
 
   useAnchoredPopover(isOpen, trigger, popup, alignment, isRange && rangeField === undefined ? 'lg' : 'sm')
+  useLayoutEffect(() => {
+    if (isDisabled) setIsOpen(false)
+  }, [isDisabled, setIsOpen])
   useLayoutEffect(() => {
     const panel = popup.current
     if (!isOpen || !panel) return
@@ -98,7 +102,7 @@ export function DatePicker(props: DatePickerProps) {
     close()
   }
 
-  const triggerProps = { ref: trigger, 'aria-expanded': isOpen, 'aria-haspopup': 'dialog' as const, 'aria-controls': isOpen ? id : undefined, onClick: toggle }
+  const triggerProps = { ref: trigger, disabled: isDisabled, 'aria-expanded': isOpen, 'aria-haspopup': 'dialog' as const, 'aria-controls': isOpen ? id : undefined, onClick: toggle }
 
   return <div className={`date-picker${isRange ? ' date-picker--range' : ''}`} ref={root}
     onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setIsOpen(false) }}

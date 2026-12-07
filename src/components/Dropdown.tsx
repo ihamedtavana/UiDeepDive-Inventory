@@ -68,6 +68,7 @@ export function Dropdown({ label, value, options, isDisabled = false, leadingIco
   }, [isOpen])
 
   const open = (isLast = false) => {
+    if (isDisabled) return
     const available = options.map((option, index) => ({ ...option, index })).filter(option => !option.isDisabled)
     const initial = isLast ? available.at(-1) : available.find(option => option.value === value) ?? available[0]
     if (!initial && !searchPlaceholder && options.length) return
@@ -111,7 +112,7 @@ export function Dropdown({ label, value, options, isDisabled = false, leadingIco
     <DropdownTrigger id={`${id}-trigger`} ref={trigger} disabled={isDisabled} leadingIcon={leadingIcon} aria-label={`${label}: ${selectionLabel}`}
       aria-haspopup="listbox" aria-expanded={isOpen} aria-controls={isOpen ? `${id}-menu` : undefined} state={isOpen ? 'Open' : 'Default'}
       onClick={() => isOpen ? close() : open()}>
-      <span className="dropdown-value" data-placeholder={!selected && !value ? true : undefined}>{selectionLabel}</span>
+      <span className="dropdown-value" data-placeholder={!value || undefined}>{selectionLabel}</span>
     </DropdownTrigger>
     {isOpen && <div ref={popup} popover="manual" data-anchored-popover="" className="dropdown-popup is-open" data-size={popupSize} data-variant={variant}>
       {searchPlaceholder && <label className="dropdown-search"><img src={isCatalog ? catalogSearchIcon : searchIcon} className="icon" alt="" /><input ref={search} type="search"
