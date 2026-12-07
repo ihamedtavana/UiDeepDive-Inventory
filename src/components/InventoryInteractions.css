@@ -7,7 +7,6 @@
 .interaction-grid--three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .interaction-inline, .interaction-split, .interaction-heading { display: flex; align-items: center; gap: calc(var(--semantic-spacing-gap-md) * 1px); }
 .interaction-split { justify-content: space-between; }
-.interaction-heading + .interaction-overlay-description { margin: calc(var(--semantic-spacing-gap-xs) * 1px) 0 0; color: var(--semantic-colors-text-tertiary-default); }
 .interaction-muted { color: var(--semantic-colors-text-tertiary-default); }
 .interaction-error { color: var(--semantic-colors-feedback-error-primary-text); }
 .interaction-title { font-size: calc(var(--semantic-typography-title-md-fontsize) * 1px); }

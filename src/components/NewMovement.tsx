@@ -162,8 +162,7 @@ export function NewMovement({ warehouse, deliveries, initialSku, initialBin, ini
   const fieldCountText = `${errorCount} ${errorCount === 1 ? 'field needs' : 'fields need'} attention`
 
   return <AddStockDrawer titleId={id} variant="modal" className="inventory-flow-modal movement-modal" isBusy={isSaving} onClose={onClose}>{close => <>
-    <OverlayHeader id={id} title={receipt ? 'Movement recorded' : 'New movement'}
-      description={receipt ? `Stock updated in ${warehouse}.` : 'Record stock coming in, going out or moving between bins.'} closeIcon={closeIcon} isBusy={isSaving} onClose={close} />
+    <OverlayHeader id={id} title={receipt ? 'Movement recorded' : 'New movement'} closeIcon={closeIcon} isBusy={isSaving} onClose={close} />
     {receipt ? <MovementReceipt receipt={receipt}
       recordedBy="Daniel Moore" secondaryAction={<Button leadingIcon={anotherIcon} size="medium" onClick={recordAnother}>Record another</Button>} onDone={close}>
       <div className="interaction-panel interaction-tile interaction-split movement-undo"><span className="interaction-inline"><span className="icon movement-undo-clock" aria-hidden="true" />{hasUndoExpired ? 'The 10-minute undo window has ended.' : 'Made a mistake? You can undo this for the next 10 minutes.'}</span><Button leadingIcon={undoIcon} disabled={hasUndoExpired} onClick={undo}>Undo</Button></div>

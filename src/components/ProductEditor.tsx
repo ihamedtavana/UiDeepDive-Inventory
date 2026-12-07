@@ -107,7 +107,7 @@ export function ProductEditor({ mode, product, warehouse, shelf, deliveries, onS
   return <AddStockDrawer titleId={id} variant="modal" width={isConfirmation ? 'compact' : 'wide'} isBusy={isSaving} onClose={onClose}>{close => <>
     <OverlayHeader id={id} title={isSaved ? 'Product added' : isDelete ? 'Delete product?' : isToggle ? `${isActive ? 'Deactivate' : 'Reactivate'} product?` : isAdding ? 'Add product' : 'Edit product'}
       badge={!isConfirmation && !isAdding ? <Badge tone={isActive ? 'success' : 'neutral'}>{isActive ? 'Active' : 'Inactive'}</Badge> : undefined}
-      description={product ? `${product.name} · ${product.sku}` : `${warehouse} · appears in Products${shelf ? ` and Shelf ${shelf}` : ''}.`} onClose={close} />
+      onClose={close} />
     {isSaved ? <>
       <div className={`${styles.body} interaction-body`}><div className="interaction-success" role="status"><SuccessCheckIllustration /><strong>{draft.name} added</strong><span>{draft.sku} · {draft.defaultBin}</span></div></div>
       <footer className={styles.footer}><Button size="medium" onClick={close}>Done</Button><Button size="medium" hierarchy="primary" onClick={() => { onAddStock(draft); close() }}>Add stock</Button></footer>

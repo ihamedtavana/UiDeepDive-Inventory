@@ -26,7 +26,7 @@ export function OrderDetail({ order, warehouse, onTrack, onClose }: { order: Par
   const shipment = shipmentCatalog.find(item => item.id === data.shipmentId)
 
   return <AddStockDrawer titleId={id} isBusy={false} onClose={onClose}>{close => <>
-    <OverlayHeader id={id} title={`Order #${order}`} description={`Outbound · ${data.customer} · created ${data.createdAt}`} onClose={close} />
+    <OverlayHeader id={id} title={`Order #${order}`} onClose={close} />
     <div className={`${styles.body} interaction-body order-sheet`}>
       <OrderStatus step={step} stamps={stamps} quantity={total} shipment={[data.shipmentId, shipment?.vehicle].filter(Boolean).join(' · ')} />
       <section className="interaction-panel"><div className="interaction-panel-header">Items <Badge>{data.items.length} lines · {total} units</Badge></div>

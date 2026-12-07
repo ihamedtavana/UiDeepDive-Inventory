@@ -46,7 +46,6 @@ export function NavigationPopover({ id, anchor, panel, read, onRead, onClose }: 
         <Avatar src={avatar} alt="" />
         <div className="nav-account-details">
           <div className="interaction-split"><h2 id={`${id}-title`} ref={heading} tabIndex={-1}>{headings.profile}</h2><Badge>Admin</Badge></div>
-          <span className="interaction-muted">daniel@coretech.io</span>
         </div>
       </div>
       <div className="nav-popover-divider" />

@@ -35,7 +35,7 @@ type Props = {
 export function BinDetail({ warehouse, binId, deliveries, onInventoryChange, onAddStock, onMove, onLog, onClose }: Props) {
   const titleId = useId()
   const [hasSaveError, setHasSaveError] = useState(false)
-  const [shelf, level, slot] = binId.split('-')
+  const [shelf] = binId.split('-')
   const bin = inventoryBins(deliveries, warehouse, shelf).find(item => item.id === binId)
   if (!bin) return null
 
@@ -69,7 +69,7 @@ export function BinDetail({ warehouse, binId, deliveries, onInventoryChange, onA
   }
 
   return <AddStockDrawer className={styles.panel} titleId={titleId} isBusy={false} onClose={onClose}>{close => <>
-    <OverlayHeader id={titleId} title={`Bin ${binId}`} description={`Shelf ${shelf} · Level ${level.slice(1)} · Slot ${slot.slice(1)}`} closeIcon={closeIcon} onClose={close} />
+    <OverlayHeader id={titleId} title={`Bin ${binId}`} closeIcon={closeIcon} onClose={close} />
     <div className={`${drawer.body} ${styles.body}`}>
       {product && <div className={`${drawer.product} ${styles.product}`}>
         <ProductIdentity name={product.name} category={product.category} image={product.image} />

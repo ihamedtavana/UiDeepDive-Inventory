@@ -54,8 +54,6 @@ function activeCount(filters: ProductFilterValues) {
 }
 
 type Props = {
-  warehouse: string
-  productCount: number
   filters: ProductFilterValues
   categories: { name: string; count: number }[]
   locations: string[]
@@ -64,7 +62,7 @@ type Props = {
   onApply: (filters: ProductFilterValues) => void
 }
 
-export function ProductFilters({ warehouse, productCount, filters, categories, locations, suppliers, countMatches, onApply }: Props) {
+export function ProductFilters({ filters, categories, locations, suppliers, countMatches, onApply }: Props) {
   const id = useId()
   const [isOpen, setIsOpen] = useState(false)
   const [draft, setDraft] = useState(filters)
@@ -86,7 +84,7 @@ export function ProductFilters({ warehouse, productCount, filters, categories, l
       Filter{filterCount ? ` · ${filterCount}` : ''}
     </Button>
     {isOpen && createPortal(<AddStockDrawer titleId={id} variant="modal" className="product-filter-panel inventory-flow-modal" isBusy={false} onClose={() => setIsOpen(false)}>{close => <>
-      <OverlayHeader id={id} title="Filters" description={`${warehouse} · ${productCount} ${productCount === 1 ? 'product' : 'products'}`}
+      <OverlayHeader id={id} title="Filters"
         badge={draftCount > 0 && <Badge tone="brand">{draftCount} active</Badge>} closeIcon={closeIcon} onClose={close} />
       <div className={`${styles.body} product-filter-fields`}>
         <fieldset><legend>Category</legend><div className="product-filter-options">

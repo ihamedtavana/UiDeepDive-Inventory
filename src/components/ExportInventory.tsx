@@ -48,7 +48,7 @@ const assemblyDuration = 2800
 const countFormat = new Intl.NumberFormat('en-US')
 const timeFormat = new Intl.DateTimeFormat('en-US', { hour: '2-digit', minute: '2-digit', hour12: false })
 type ExportState = 'configure' | 'generating' | 'ready' | 'downloaded' | 'failed'
-type ExportJob = { warehouse: string; period: Period; name: string; started: number; productCount?: number; steps: string[]; elapsed?: number }
+type ExportJob = { name: string; started: number; productCount?: number; steps: string[]; elapsed?: number }
 
 export function ExportInventory({ isOpen, warehouse, period, deliveries, onBackgroundReady, onClose }: { isOpen: boolean; warehouse: string; period: Period; deliveries: StockDelivery[]; onBackgroundReady: () => void; onClose: () => void }) {
   const id = useId()
@@ -74,9 +74,6 @@ export function ExportInventory({ isOpen, warehouse, period, deliveries, onBackg
   const exportPeriod = customRange ?? period
   const data = isOpen && isConfigure ? exportData(warehouse, exportPeriod, deliveries) : []
   const sectionCount = `${sections.length} of ${exportSections.length} selected`
-  const displayPeriod = !isConfigure && job ? job.period : exportPeriod
-  const displayWarehouse = !isConfigure && job ? job.warehouse : warehouse
-  const range = periodRangeLabel(displayPeriod, true)
   const currentStep = job ? Math.min(job.steps.length - 1, Math.floor(progress / 100 * job.steps.length)) : 0
   const activePaperRow = Math.min(paperSections.length - 1, Math.floor(progress / 100 * paperSections.length))
   const stepLabel = job?.steps[currentStep] ?? 'Preparing export'
@@ -99,7 +96,7 @@ export function ExportInventory({ isOpen, warehouse, period, deliveries, onBackg
     const selected = data.filter(section => sections.includes(section.name))
     const started = Date.now()
     const nextJob = {
-      warehouse, period: exportPeriod, started, name: inventoryExportName(format, warehouse, exportPeriod),
+      started, name: inventoryExportName(format, warehouse, exportPeriod),
       productCount: selected.find(section => section.name === 'Products')?.rows.length,
       steps: [...sectionGroups.filter(group => group.sections.some(section => sections.includes(section))).map(group => group.label), 'Packaging file'],
     }
@@ -158,7 +155,7 @@ export function ExportInventory({ isOpen, warehouse, period, deliveries, onBackg
 
   if (!isOpen) return null
   return <AddStockDrawer titleId={id} variant="modal" className="inventory-flow-modal export-modal" isBusy={false} onClose={onClose} resizeKey={state}>{close => <>
-    <OverlayHeader id={id} title="Export inventory" description={`${displayWarehouse} · ${range}`} closeIcon={closeIcon} onClose={close} />
+    <OverlayHeader id={id} title="Export inventory" closeIcon={closeIcon} onClose={close} />
     <div className={`${styles.body} interaction-body export-body`} data-state={state} key={state === 'failed' ? 'configure' : state}>
       {isComplete && file ? <>
         <div className="interaction-success export-success" role="status">
@@ -207,7 +204,7 @@ export function ExportInventory({ isOpen, warehouse, period, deliveries, onBackg
         </div></fieldset>
         {isFailed && <StockCallout title="Export failed">{failure}</StockCallout>}
         <div className="interaction-field export-date-field">
-          <DatePicker isRange label="Date range" fieldValue={`${range} (${typeof exportPeriod === 'string' ? exportPeriod.toLowerCase() : 'custom'})`}
+          <DatePicker isRange label="Date range" fieldValue={`${periodRangeLabel(exportPeriod, true)} (${typeof exportPeriod === 'string' ? exportPeriod.toLowerCase() : 'custom'})`}
             helper="Select a start and end date." value={periodRange(exportPeriod)} latestDate={localDateValue(new Date())} onChange={setCustomRange} />
           <span className="interaction-muted">Changes here apply to this export.</span>
         </div>
