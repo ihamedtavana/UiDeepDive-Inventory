@@ -35,6 +35,8 @@
 .empty-state-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--semantic-spacing-gap-md) * 1px); }
 
 .empty-illustration {
+  --empty-art-cycle: 4s;
+  --empty-art-delay: -2s;
   --empty-art-border: var(--semantic-colors-border-primary-default);
   --empty-art-surface: var(--semantic-colors-background-surface-primary-default);
   --empty-art-fill: var(--semantic-colors-background-surface-tertiary-default);
@@ -94,13 +96,12 @@
 .empty-art-row--highlighted { left: 16px; top: 48px; width: 208px; opacity: 1; border-color: var(--semantic-colors-background-brand-primary-default); box-shadow: var(--empty-art-shadow); z-index: 1; }
 .empty-art-row--bottom { top: 98px; }
 .empty-art-row--incoming { top: 148px; opacity: 0; }
-.empty-art-row-copy { display: grid; flex: auto; min-width: 0; gap: calc(var(--semantic-spacing-gap-sm) * 1px); overflow: hidden; }
+/* Rows swap places when the loop resets, so every row uses the same text bar dimensions. */
+.empty-art-row-copy { display: grid; flex: none; gap: calc(var(--semantic-spacing-gap-sm) * 1px); }
 .empty-art-row i { display: block; background: var(--empty-art-fill); border-radius: calc(var(--semantic-radius-full) * 1px); }
 .empty-art-row-copy i:first-child { width: 74px; height: calc(var(--global-spacing-2) * 1px); }
 .empty-art-row-copy i:last-child { width: 46px; height: calc(var(--global-spacing-1_5) * 1px); }
-.empty-art-row--highlighted i:first-child { width: 87px; }
-.empty-art-row--highlighted i:last-child { width: 54px; }
-.empty-art-row .empty-art-row-pill { flex: none; width: 28px; height: calc(var(--global-spacing-3) * 1px); }
+.empty-art-row .empty-art-row-pill { flex: none; margin-inline-start: auto; width: 28px; height: calc(var(--global-spacing-3) * 1px); }
 
 .empty-art-bins, .empty-art-chart {
   position: absolute;
@@ -132,93 +133,110 @@
 .empty-art-chart i { display: block; width: 14px; background: var(--empty-art-fill); border-radius: calc(var(--semantic-radius-xs) * 1px); transform-origin: center bottom; }
 .empty-art-chart i:nth-child(6) { background: var(--semantic-colors-background-brand-primary-default); }
 
+/* The first half holds the resting frame. The negative delay plays the motion immediately on mount. */
 @media (prefers-reduced-motion: no-preference) {
-  .empty-illustration[data-motion="animated"] .empty-art-orbit { animation: empty-orbit 2s linear infinite; }
-  .empty-illustration[data-motion="animated"] .empty-art-satellite { animation: empty-counter-orbit 2s linear infinite; }
-  .empty-illustration[data-motion="animated"] .empty-art-row--top { animation: empty-row-leave 2s ease-in-out infinite; }
-  .empty-illustration[data-motion="animated"] .empty-art-row--highlighted { animation: empty-row-to-top 2s ease-in-out infinite; }
-  .empty-illustration[data-motion="animated"] .empty-art-row--bottom { animation: empty-row-to-middle 2s ease-in-out infinite; }
-  .empty-illustration[data-motion="animated"] .empty-art-row--incoming { animation: empty-row-enter 2s ease-in-out infinite; }
-  .empty-illustration[data-motion="animated"] .empty-art-bins i:nth-child(2) { animation: empty-bin-top 2s ease-in-out infinite; }
-  .empty-illustration[data-motion="animated"] .empty-art-bins i:nth-child(8) { animation: empty-bin-right 2s ease-in-out infinite; }
-  .empty-illustration[data-motion="animated"] .empty-art-bins i:nth-child(9) { animation: empty-bin-bottom 2s ease-in-out infinite; }
+  .empty-illustration[data-motion="animated"] .empty-art-orbit { animation: empty-orbit var(--empty-art-cycle) linear var(--empty-art-delay) infinite; }
+  .empty-illustration[data-motion="animated"] .empty-art-satellite { animation: empty-counter-orbit var(--empty-art-cycle) linear var(--empty-art-delay) infinite; }
+  .empty-illustration[data-motion="animated"] .empty-art-row--top { animation: empty-row-leave var(--empty-art-cycle) ease-in-out var(--empty-art-delay) infinite; }
+  .empty-illustration[data-motion="animated"] .empty-art-row--highlighted { animation: empty-row-to-top var(--empty-art-cycle) ease-in-out var(--empty-art-delay) infinite; }
+  .empty-illustration[data-motion="animated"] .empty-art-row--bottom { animation: empty-row-to-middle var(--empty-art-cycle) ease-in-out var(--empty-art-delay) infinite; }
+  .empty-illustration[data-motion="animated"] .empty-art-row--incoming { animation: empty-row-enter var(--empty-art-cycle) ease-in-out var(--empty-art-delay) infinite; }
+  .empty-illustration[data-motion="animated"] .empty-art-bins i:nth-child(2) { animation: empty-bin-top var(--empty-art-cycle) ease-in-out var(--empty-art-delay) infinite; }
+  .empty-illustration[data-motion="animated"] .empty-art-bins i:nth-child(8) { animation: empty-bin-right var(--empty-art-cycle) ease-in-out var(--empty-art-delay) infinite; }
+  .empty-illustration[data-motion="animated"] .empty-art-bins i:nth-child(9) { animation: empty-bin-bottom var(--empty-art-cycle) ease-in-out var(--empty-art-delay) infinite; }
 
-  .empty-illustration[data-motion="animated"] .empty-art-chart i:nth-child(1) { animation: empty-chart-1 2s ease-in-out infinite; }
+  .empty-illustration[data-motion="animated"] .empty-art-chart i:nth-child(1) { animation: empty-chart-1 var(--empty-art-cycle) ease-in-out var(--empty-art-delay) infinite; }
   @keyframes empty-chart-1 {
-    0% { transform: scaleY(1); }
-    30% { transform: scaleY(0.714286); }
-    60% { transform: scaleY(1); }
+    0%, 50% { transform: scaleY(1); }
+    65% { transform: scaleY(0.714286); }
+    80% { transform: scaleY(1); }
     100% { transform: scaleY(1); }
   }
-  .empty-illustration[data-motion="animated"] .empty-art-chart i:nth-child(2) { animation: empty-chart-2 2s ease-in-out infinite; }
+  .empty-illustration[data-motion="animated"] .empty-art-chart i:nth-child(2) { animation: empty-chart-2 var(--empty-art-cycle) ease-in-out var(--empty-art-delay) infinite; }
   @keyframes empty-chart-2 {
-    0% { transform: scaleY(1); animation-timing-function: linear; }
-    6% { transform: scaleY(1); }
-    36% { transform: scaleY(0.704545); }
-    66% { transform: scaleY(1); }
+    0%, 50% { transform: scaleY(1); animation-timing-function: linear; }
+    53% { transform: scaleY(1); }
+    68% { transform: scaleY(0.704545); }
+    83% { transform: scaleY(1); }
     100% { transform: scaleY(1); }
   }
-  .empty-illustration[data-motion="animated"] .empty-art-chart i:nth-child(3) { animation: empty-chart-3 2s ease-in-out infinite; }
+  .empty-illustration[data-motion="animated"] .empty-art-chart i:nth-child(3) { animation: empty-chart-3 var(--empty-art-cycle) ease-in-out var(--empty-art-delay) infinite; }
   @keyframes empty-chart-3 {
-    0% { transform: scaleY(1); animation-timing-function: linear; }
-    12% { transform: scaleY(1); }
-    42% { transform: scaleY(0.705882); }
-    72% { transform: scaleY(1); }
+    0%, 50% { transform: scaleY(1); animation-timing-function: linear; }
+    56% { transform: scaleY(1); }
+    71% { transform: scaleY(0.705882); }
+    86% { transform: scaleY(1); }
     100% { transform: scaleY(1); }
   }
-  .empty-illustration[data-motion="animated"] .empty-art-chart i:nth-child(4) { animation: empty-chart-4 2s ease-in-out infinite; }
+  .empty-illustration[data-motion="animated"] .empty-art-chart i:nth-child(4) { animation: empty-chart-4 var(--empty-art-cycle) ease-in-out var(--empty-art-delay) infinite; }
   @keyframes empty-chart-4 {
-    0% { transform: scaleY(1); animation-timing-function: linear; }
-    18% { transform: scaleY(1); }
-    48% { transform: scaleY(0.693548); }
-    78% { transform: scaleY(1); }
+    0%, 50% { transform: scaleY(1); animation-timing-function: linear; }
+    59% { transform: scaleY(1); }
+    74% { transform: scaleY(0.693548); }
+    89% { transform: scaleY(1); }
     100% { transform: scaleY(1); }
   }
-  .empty-illustration[data-motion="animated"] .empty-art-chart i:nth-child(5) { animation: empty-chart-5 2s ease-in-out infinite; }
+  .empty-illustration[data-motion="animated"] .empty-art-chart i:nth-child(5) { animation: empty-chart-5 var(--empty-art-cycle) ease-in-out var(--empty-art-delay) infinite; }
   @keyframes empty-chart-5 {
-    0% { transform: scaleY(1); animation-timing-function: linear; }
-    24% { transform: scaleY(1); }
-    54% { transform: scaleY(0.708333); }
-    84% { transform: scaleY(1); }
+    0%, 50% { transform: scaleY(1); animation-timing-function: linear; }
+    62% { transform: scaleY(1); }
+    77% { transform: scaleY(0.708333); }
+    92% { transform: scaleY(1); }
     100% { transform: scaleY(1); }
   }
-  .empty-illustration[data-motion="animated"] .empty-art-chart i:nth-child(6) { animation: empty-chart-6 2s ease-in-out infinite; }
+  .empty-illustration[data-motion="animated"] .empty-art-chart i:nth-child(6) { animation: empty-chart-6 var(--empty-art-cycle) ease-in-out var(--empty-art-delay) infinite; }
   @keyframes empty-chart-6 {
-    0% { transform: scaleY(1); animation-timing-function: linear; }
-    30% { transform: scaleY(1); }
-    60% { transform: scaleY(0.697368); }
-    90% { transform: scaleY(1); }
+    0%, 50% { transform: scaleY(1); animation-timing-function: linear; }
+    65% { transform: scaleY(1); }
+    80% { transform: scaleY(0.697368); }
+    95% { transform: scaleY(1); }
     100% { transform: scaleY(1); }
   }
-  .empty-illustration[data-motion="animated"] .empty-art-chart i:nth-child(7) { animation: empty-chart-7 2s ease-in-out infinite; }
+  .empty-illustration[data-motion="animated"] .empty-art-chart i:nth-child(7) { animation: empty-chart-7 var(--empty-art-cycle) ease-in-out var(--empty-art-delay) infinite; }
   @keyframes empty-chart-7 {
-    0% { transform: scaleY(1); animation-timing-function: linear; }
-    36% { transform: scaleY(1); }
-    66% { transform: scaleY(0.7); }
-    96% { transform: scaleY(1); }
+    0%, 50% { transform: scaleY(1); animation-timing-function: linear; }
+    68% { transform: scaleY(1); }
+    83% { transform: scaleY(0.7); }
+    98% { transform: scaleY(1); }
     100% { transform: scaleY(1); }
   }
-  .empty-illustration[data-motion="animated"] .empty-art-chart i:nth-child(8) { animation: empty-chart-8 2s ease-in-out infinite; }
+  .empty-illustration[data-motion="animated"] .empty-art-chart i:nth-child(8) { animation: empty-chart-8 var(--empty-art-cycle) ease-in-out var(--empty-art-delay) infinite; }
   @keyframes empty-chart-8 {
-    0% { transform: scaleY(1); animation-timing-function: linear; }
-    42% { transform: scaleY(1); }
-    72% { transform: scaleY(0.703704); }
-    99.88% { transform: scaleY(0.997444); }
+    0%, 50% { transform: scaleY(1); animation-timing-function: linear; }
+    71% { transform: scaleY(1); }
+    86% { transform: scaleY(0.703704); }
+    99.94% { transform: scaleY(0.997444); }
     100% { transform: scaleY(0.997444); }
   }
 }
-@keyframes empty-orbit { to { transform: rotate(60deg); } }
-@keyframes empty-counter-orbit { to { transform: rotate(-60deg); } }
-@keyframes empty-row-leave { 45%, 100% { opacity: 0; transform: translateY(-12px); } }
+@keyframes empty-orbit {
+  0%, 50% { transform: none; }
+  100% { transform: rotate(60deg); }
+}
+@keyframes empty-counter-orbit {
+  0%, 50% { transform: none; }
+  100% { transform: rotate(-60deg); }
+}
+@keyframes empty-row-leave {
+  0%, 50% { opacity: .5; transform: none; }
+  72.5%, 100% { opacity: 0; transform: translateY(-12px); }
+}
 @keyframes empty-row-to-top {
-  0% { z-index: 1; }
-  45%, 100% { width: 176px; transform: translate(16px, -42px); border-color: var(--empty-art-border); opacity: .5; box-shadow: none; z-index: 0; }
+  0%, 50% { width: 208px; transform: none; border-color: var(--semantic-colors-background-brand-primary-default); opacity: 1; box-shadow: var(--empty-art-shadow); z-index: 1; }
+  72.5%, 100% { width: 176px; transform: translate(16px, -42px); border-color: var(--empty-art-border); opacity: .5; box-shadow: none; z-index: 0; }
 }
 @keyframes empty-row-to-middle {
-  0% { z-index: 0; }
-  45%, 100% { width: 208px; transform: translate(-16px, -50px); border-color: var(--semantic-colors-background-brand-primary-default); opacity: 1; box-shadow: var(--empty-art-shadow); z-index: 1; }
+  0%, 50% { width: 176px; transform: none; border-color: var(--empty-art-border); opacity: .5; box-shadow: none; z-index: 0; }
+  72.5%, 100% { width: 208px; transform: translate(-16px, -50px); border-color: var(--semantic-colors-background-brand-primary-default); opacity: 1; box-shadow: var(--empty-art-shadow); z-index: 1; }
 }
-@keyframes empty-row-enter { 45%, 100% { opacity: .5; transform: translateY(-50px); } }
-@keyframes empty-bin-top { 60% { opacity: .35; } 99.94%, 100% { opacity: .84935; } }
-@keyframes empty-bin-right { 0% { opacity: 1; animation-timing-function: linear; } 40% { opacity: 1; } 99.93%, 100% { opacity: .35; } }
-@keyframes empty-bin-bottom { 0% { opacity: 1; animation-timing-function: linear; } 80% { opacity: 1; } 99.93%, 100% { opacity: .84935; } }
+@keyframes empty-row-enter {
+  0%, 50% { opacity: 0; transform: none; }
+  72.5%, 100% { opacity: .5; transform: translateY(-50px); }
+}
+@keyframes empty-bin-top {
+  0%, 50% { opacity: 1; }
+  80% { opacity: .35; }
+  99.97%, 100% { opacity: .84935; }
+}
+@keyframes empty-bin-right { 0%, 50% { opacity: 1; animation-timing-function: linear; } 70% { opacity: 1; } 99.965%, 100% { opacity: .35; } }
+@keyframes empty-bin-bottom { 0%, 50% { opacity: 1; animation-timing-function: linear; } 90% { opacity: 1; } 99.965%, 100% { opacity: .84935; } }

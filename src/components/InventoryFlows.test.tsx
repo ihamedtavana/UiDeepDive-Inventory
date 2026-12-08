@@ -30,7 +30,7 @@ it('opens the movement receipt for an outbound order reference and restores row 
   render(<App path="/warehouses/nyc/dashboard" />)
 
   const section = screen.getByRole('heading', { name: 'Recent stock movements' }).closest('section')!
-  expect(within(section).getAllByRole('radio').map(radio => radio.textContent)).toEqual(['Inbound', 'Outbound', 'Transfer'])
+  expect(within(section).getAllByRole('radio').map(radio => radio.textContent)).toEqual(['All', 'Inbound', 'Outbound', 'Transfer'])
   fireEvent.click(within(section).getByRole('radio', { name: 'Outbound' }))
   const rowAction = within(section).getByRole('button', { name: 'View outbound movement for RM850e · Order #10482' })
   expect(rowAction.getAttribute('aria-haspopup')).toBe('dialog')

@@ -38,7 +38,7 @@ const shipments: DashboardShipment[] = [
   {id:'SHP-2043',vehicle:'Mercedes-Benz Atego 818',status:'In Transit',image:truck,destination:'WH-01',end:'06 Nov',units:'700',percent:51,km:'980'},
   {id:'SHP-2044',vehicle:'Mercedes-Benz Actros 1845',status:'Delivered',image:lorry,destination:'WH-01',end:'06 Nov',units:'1200',percent:100,km:'940'},
 ]
-const movementFilters = [{ label: 'Inbound' }, { label: 'Outbound' }, { label: 'Transfer' }]
+const movementFilters = [{ label: 'All' }, { label: 'Inbound' }, { label: 'Outbound' }, { label: 'Transfer' }]
 
 export function InventoryActivity({ period, warehouse, deliveries, onOpenShipments, onOpenMovement, onViewLog, shelf }: { shelf?: string; onOpenShipments?: () => void; onOpenMovement: (receipt: MovementReceiptData) => void; onViewLog?: () => void; period: Period; warehouse: string; deliveries: StockDelivery[] }) {
   const rows = movementRows(deliveries, warehouse, period, { shelf })
@@ -60,7 +60,7 @@ export function InventoryActivity({ period, warehouse, deliveries, onOpenShipmen
   const movementId = useId()
   const shipmentsId = useId()
   const [dismissedTooltip,setDismissedTooltip] = useState<string | null>(null)
-  const filtered = rows.filter(movement => movement.type === filter).slice(0, 5)
+  const filtered = (filter === 'All' ? rows : rows.filter(movement => movement.type === filter)).slice(0, 5)
   const movementPreview = useListPreview(filtered, !shelf && layout === 'mobile' ? 2 : Infinity, 'movements')
   const shipmentPreview = useListPreview(shipments, layout === 'desktop' ? Infinity : 2, 'shipments')
   const recentMovements = <section className="recent-movements"><SectionCardTitle icon={trendIcon} action={<><Tab label="Movement type" options={movementFilters} selected={filter} onChangeSelection={setFilter} /><Button hierarchy="primary" appearance="ghost" className="accent-action" onClick={onViewLog}>View log</Button></>}>{shelf ? `Recent movements · Shelf ${shelf}` : 'Recent stock movements'}</SectionCardTitle>
@@ -91,7 +91,7 @@ export function InventoryActivity({ period, warehouse, deliveries, onOpenShipmen
           </table>
           {movementPreview.toggle}
           {!filtered.length && <EmptyState illustration="movements" title={shelf ? 'No movements for this shelf.' : 'No movements in this period.'}
-            description={`No ${filter.toLowerCase()} activity matches the current selection.`} />}
+            description={filter === 'All' ? 'No activity matches the current selection.' : `No ${filter.toLowerCase()} activity matches the current selection.`} />}
         </div>
       </section>
   if (shelf) return <SectionCard className="shelf-recent-movements">{recentMovements}</SectionCard>

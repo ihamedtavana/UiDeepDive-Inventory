@@ -146,6 +146,9 @@ it('shows recent movements within the selected range and preserves direction fil
   expect(rows().every(row => row.textContent?.includes('Outbound'))).toBe(true)
   fireEvent.click(screen.getByRole('button', { name: 'Today' }))
   expect(rows()).toHaveLength(1)
+  fireEvent.click(within(section).getByRole('radio', { name: 'All' }))
+  expect(within(section).getByRole('radio', { name: 'All', checked: true })).toBeTruthy()
+  expect(rows().map(row => within(row).getAllByRole('cell')[1].textContent)).toEqual(['Inbound', 'Inbound', 'Outbound'])
 })
 
 
