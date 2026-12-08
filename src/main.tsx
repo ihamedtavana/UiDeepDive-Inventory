@@ -16,6 +16,6 @@ if (!root) throw new Error('Root element not found')
 
 createRoot(root).render(
   <StrictMode>
-    <AppRouter />
+    <AppRouter pageLoadDelay={500} />
   </StrictMode>,
 )

@@ -1,18 +1,40 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { App, cancelWarehouseTransition } from './App'
 import { SHELF_CATALOG } from './inventoryCatalog'
-import { warehouseById } from './warehouseCatalog'
+import { dashboardPath, switchPath, warehouseById } from './warehouseCatalog'
 import { AuthExperience, authPaths } from './AuthExperience'
-export function AppRouter() {
+const routeKey = (path: string) => {
+  if (path === '/' || path === '/dashboard') return dashboardPath('nyc')
+  if (path === '/switch-warehouse') return switchPath('nyc')
+  if (path === '/shipments-on-road') return '/warehouses/nyc/shipments'
+  return path
+}
+
+export function AppRouter({ pageLoadDelay = 0 }: { pageLoadDelay?: number } = {}) {
   const positions = useRef(new Map<string, number>())
   const lastPositions = useRef(new Map<string, number>())
   const [location, setLocation] = useState(() => ({ path: window.location.pathname.replace(/\/$/, '') || '/', key: window.history.state?.coretechEntry ?? crypto.randomUUID(), isPop: false }))
   const current = useRef(location)
   const path = location.path
-  const scrollKey = (value: string) => value === '/' || value === '/dashboard' ? '/warehouses/nyc/dashboard' : value
+  const [loadedPages, setLoadedPages] = useState<ReadonlySet<string>>(() => new Set())
+  const pageKey = routeKey(path)
+  const [, , warehouseId, workspace, shelfCode] = pageKey.split('/')
+  const isInventoryPage = Boolean(warehouseById(warehouseId)) && (
+    (workspace === 'shelves' && SHELF_CATALOG.some(shelf => shelf.code === shelfCode) && pageKey === `/warehouses/${warehouseId}/shelves/${shelfCode}`) ||
+    (/^\/warehouses\/[^/]+\/(dashboard|switch|shipments)$/.test(pageKey))
+  )
+  const isAuthPage = authPaths.includes(path)
+  const isPageLoading = pageLoadDelay > 0 && (isInventoryPage || (isAuthPage && path !== '/register/lookup')) && !loadedPages.has(pageKey)
+  useEffect(() => {
+    if (!isPageLoading) return
+    const timer = window.setTimeout(() => {
+      setLoadedPages(pages => new Set(pages).add(pageKey))
+    }, pageLoadDelay)
+    return () => window.clearTimeout(timer)
+  }, [isPageLoading, pageKey, pageLoadDelay])
   const rememberScroll = useCallback(() => {
     positions.current.set(current.current.key, window.scrollY)
-    lastPositions.current.set(scrollKey(current.current.path), window.scrollY)
+    lastPositions.current.set(routeKey(current.current.path), window.scrollY)
   }, [])
   const navigate = useCallback((next: string, isReplace = false) => {
     if (window.location.pathname === next) return
@@ -24,7 +46,7 @@ export function AppRouter() {
   useLayoutEffect(() => {
     current.current = location
     window.history.replaceState({ ...window.history.state, coretechEntry: location.key }, '')
-    const y = location.isPop ? positions.current.get(location.key) ?? 0 : location.path.endsWith('/dashboard') ? lastPositions.current.get(scrollKey(location.path)) ?? 0 : 0
+    const y = location.isPop ? positions.current.get(location.key) ?? 0 : location.path.endsWith('/dashboard') ? lastPositions.current.get(routeKey(location.path)) ?? 0 : 0
     window.scrollTo(0, y)
   }, [location])
   useEffect(() => {
@@ -50,7 +72,7 @@ export function AppRouter() {
     }
   }, [rememberScroll])
   useEffect(() => { if (path === '/signin') navigate('/login', true); if (path === '/signup') navigate('/register', true) }, [path, navigate])
-  if ((/^\/warehouses\/[^/]+\/shelves\/[^/]+$/.test(path) && warehouseById(path.split('/')[2]) && SHELF_CATALOG.some(shelf => shelf.code === path.split('/')[4])) || path === '/' || path === '/dashboard' || path === '/switch-warehouse' || path === '/shipments-on-road' || (/^\/warehouses\/[^/]+\/(dashboard|switch|shipments)$/.test(path) && warehouseById(path.split('/')[2]))) return <App path={path === '/switch-warehouse' ? '/warehouses/nyc/switch' : path} onNavigate={navigate} />
-  if (authPaths.includes(path)) return <AuthExperience path={path} onNavigate={navigate} />
+  if (isInventoryPage) return <App path={path === '/switch-warehouse' ? pageKey : path} onNavigate={navigate} isPageLoading={isPageLoading} />
+  if (isAuthPage) return <AuthExperience path={path} onNavigate={navigate} isPageLoading={isPageLoading} />
   return <main className="auth-page"><div><h1>Page not found</h1><a href="/login">Go to Sign In</a></div></main>
 }

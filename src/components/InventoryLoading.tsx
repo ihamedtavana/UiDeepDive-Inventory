@@ -8,7 +8,11 @@ import trendIcon from '../assets/remaining1_imgTrendUp01.svg'
 import truckIcon from '../assets/remaining1_imgTruck2.svg'
 import './InventoryLoading.css'
 
-type Props = { variant: 'dashboard'; warehouse: string } | { variant: 'shelf'; shelf: string }
+type Props =
+  | { variant: 'dashboard'; warehouse: string }
+  | { variant: 'shelf'; shelf: string }
+  | { variant: 'warehouse-picker' }
+  | { variant: 'shipments' }
 
 const productColumns = [90, 70, 40, 40, 70, 50]
 const movementColumns = [70, 32, 60]
@@ -61,7 +65,7 @@ function warehouseOverview() {
         {[0, 1, 2, 3].map(metric => <div className="loading-stack" key={metric}>{blocks([24], 24)}{blocks([80], 8)}</div>)}
         <div className="loading-stack">{blocks([90], 24)}{blocks([200], 16)}</div>
       </div>
-      {cards(6, 'shelf')}
+      {cards(8, 'shelf')}
     </div>
   </SectionCard>
 }
@@ -91,6 +95,38 @@ function inventoryActivity() {
 }
 
 export function InventoryLoading(props: Props) {
+  if (props.variant === 'warehouse-picker' || props.variant === 'shipments') {
+    const isWarehousePicker = props.variant === 'warehouse-picker'
+    const title = isWarehousePicker ? 'Switch warehouse' : 'Shipments on road'
+    return <section className="loading-workspace" aria-busy="true" aria-label={`Loading ${title.toLowerCase()}`}>
+      <div className={isWarehousePicker ? 'warehouse-switch-workspace' : 'shipments-workspace'} data-view="list" aria-hidden="true">
+        <div className={isWarehousePicker ? 'warehouse-list-panel' : 'shipment-list-panel'}>
+          <div className={isWarehousePicker ? 'warehouse-switch-heading' : 'shipment-panel-heading'}>
+            <i className="loading-block loading-workspace-back" />
+            <div className="loading-stack"><h1>{title}</h1>{blocks([152], 8)}</div>
+          </div>
+          <div className={isWarehousePicker ? 'warehouse-search' : 'shipment-search'}>
+            <i className="loading-block loading-workspace-search" />
+            <div className="divider" />
+          </div>
+          <div className={isWarehousePicker ? 'warehouse-list-caption' : 'shipment-list-caption'}>{blocks([96], 12)}{blocks([24], 24)}</div>
+          <div className={isWarehousePicker ? 'warehouse-list' : 'shipment-list'}>
+            {Array.from({ length: 4 }, (_, index) => <SectionCard className="loading-workspace-card" key={index}>
+              <i className="loading-block loading-workspace-image" />
+              <div className="loading-stack">{blocks([112], 12)}{blocks([88], 8)}{blocks([40, 52], 16)}</div>
+            </SectionCard>)}
+          </div>
+        </div>
+        <div className={`loading-workspace-map ${isWarehousePicker ? 'warehouse-map' : 'shipment-route-map'}`}>
+          <i className="loading-block loading-workspace-map-key" />
+        </div>
+        {isWarehousePicker && <div className="switch-action-bar loading-workspace-card">
+          {blocks([32, 96], 32)}
+          <i className="loading-block loading-workspace-search" />
+        </div>}
+      </div>
+    </section>
+  }
   return <section aria-busy="true" aria-label={props.variant === 'dashboard' ? 'Loading inventory dashboard' : `Loading shelf ${props.shelf}`}>
     <div className="inventory-loading" aria-hidden="true">
       {props.variant === 'dashboard' ? <>
