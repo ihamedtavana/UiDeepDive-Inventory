@@ -1,4 +1,5 @@
 import './AuthDocumentation.css'
+import { AuthDocumentationPreview } from './AuthDocumentationPreview'
 import { Badge, type BadgeTone } from './Badge'
 import { DesignSystemNavigation } from './DesignSystemNavigation'
 import { DesignSystemPageHeader } from './DesignSystemPageHeader'
@@ -48,7 +49,9 @@ export function AuthDocumentation() {
         <SectionCard className="docs-section" aria-labelledby="auth-overview-title">
           <SectionCardTitle headingId="auth-overview-title" icon={packageIcon} action={<Badge>Login / Register</Badge>}>Overview</SectionCardTitle>
           <div className="docs-section-body">
+            <AuthDocumentationPreview variant="overview" />
             <dl className="docs-metrics">{data.metrics.map(([value, label]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+            <p>{data.overviewNote}</p>
           </div>
         </SectionCard>
 
@@ -71,6 +74,7 @@ export function AuthDocumentation() {
         <SectionCard className="docs-section" aria-labelledby="auth-states-title">
           <SectionCardTitle headingId="auth-states-title" icon={propertiesIcon} action={<Badge>Step Icon · OTP</Badge>}>States</SectionCardTitle>
           <div className="docs-section-body">
+            <AuthDocumentationPreview variant="states" />
             <DesignSystemTable className="auth-docs-states" label="Auth states"
               headings={data.statesHeadings} rows={data.states.map(([state, boxes, helper]) => [state, wrapTokenPath(boxes), helper])} />
           </div>

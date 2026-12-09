@@ -1,4 +1,5 @@
 export const description = "Auth components are the building blocks of the Sign in, Email OTP, Reset password and Sign up screens: Step Icon (animated tile above each heading), OTP Input, Password Rules, Profile Photo, Verified Details and ID Badge. The fields themselves use Input Field and messages use Callout."
+export const overviewNote = "All examples are untouched instances of the six “Auth / …” components from the Login / Register section."
 export const contextIntro = "Where each variant is used in the screens on the 😍 Final page. Counts are instances placed in screens; “nested” means the instance sits inside another component instance."
 export const auditIntro = "Findings collected while documenting these components. Nothing has been changed in the components or tokens — these are suggestions for the team to review."
 
