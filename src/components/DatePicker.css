@@ -19,9 +19,11 @@
   gap: calc(var(--semantic-spacing-gap-md) * 1px);
 }
 .date-picker-heading, .date-picker-navigation { display: flex; align-items: center; gap: calc(var(--semantic-spacing-gap-sm) * 1px); }
+.date-picker-heading { gap: 0; }
 .date-picker-heading .button {
   min-height: calc(var(--global-spacing-7) * 1px);
   padding-inline: calc(var(--global-spacing-1_5) * 1px);
+  border-radius: calc(var(--semantic-radius-sm) * 1px);
   font-weight: var(--semantic-typography-title-sm-default-weight);
 }
 .date-picker-heading .button[aria-pressed='true'] {
@@ -47,6 +49,7 @@
   line-height: calc(var(--semantic-typography-caption-sm-regular-lineheight) * 1px);
 }
 .date-picker-grid .button { min-height: calc(var(--global-spacing-9) * 1px); padding: 0; }
+:is(.date-picker-grid, .date-picker-periods) .button:disabled { color: var(--semantic-colors-text-quaternary-primary, var(--neutral-neutral-400)); }
 .date-picker-grid .button[data-outside-month]:enabled:not(.button--primary) { color: var(--semantic-colors-text-tertiary-default); }
 .date-picker-grid .button[data-in-range]:enabled { background: var(--semantic-colors-background-brand-tertiary-default); }
 :is(.date-picker-grid, .date-picker-periods) .button--ghost[aria-current='date']:enabled {

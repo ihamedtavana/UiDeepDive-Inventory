@@ -171,9 +171,10 @@ export function NewMovement({ warehouse, deliveries, initialSku, initialBin, ini
     const isSource = kind === 'From'
     const value = isSource ? source : destination
     const options = isSource ? sourceOptions : destinationOptions
-    return <Dropdown hasLabel label={`${kind} bin`} leadingIcon={location} value={value}
-      placeholder="Select bin" options={options} popupSize="wide" searchPlaceholder="Search bins…" isDisabled={!product}
-      emptyIcon="bins" emptyMessage={query => query ? 'No bins match your search.' : isSource ? 'This product has no stock to move.' : 'No destinations have space available.'}
+    return <Dropdown hasLabel label={`${kind} bin`} leadingIcon={location} value={value} optionType="Two-line"
+      placeholder="Select bin" options={options} searchPlaceholder="Search bins…" isDisabled={!product}
+      emptyIcon="bins" emptyMessage={query => query ? `No bins match “${query}”` : isSource ? 'This product has no stock to move.' : 'No destinations have space available.'}
+      emptyDescription={options.length ? 'Try another bin code.' : undefined}
       onChange={next => { if (isSource) { setSource(next); if (next === destination) setDestination('') } else setDestination(next) }} />
   }
 

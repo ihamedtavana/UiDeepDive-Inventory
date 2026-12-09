@@ -4,14 +4,17 @@ import { AddStockDrawer } from './AddStockDrawer'
 import { Badge } from './Badge'
 import { Button } from './Button'
 import { Dropdown } from './Dropdown'
+import { DropdownFooter } from './DropdownFooter'
 import { InputField } from './InputField'
 import { OverlayHeader } from './OverlayHeader'
 import { StockCallout } from './StockCallout'
 import { SuccessCheckIllustration } from './SuccessCheckIllustration'
+import { supplierOptions } from './supplierOptions'
 import { SHELF_CATALOG, saveWarehouseProduct, warehouseProducts, type InventoryProduct } from './inventoryCatalog'
 import { inventoryBins, readStockDeliveries, stockCount, type StockDelivery } from './stockInventory'
 import locationIcon from '../assets/filter-shelf.svg'
 import hashIcon from '../assets/stock-hash-02.svg'
+import truckIcon from '../assets/stock-truck-01.svg'
 import styles from './AddStockPanel.module.css'
 import './InventoryInteractions.css'
 
@@ -72,7 +75,7 @@ export function ProductEditor({ mode, product, warehouse, shelf, deliveries, onS
   const assignedShelf = SHELF_CATALOG.find(item => item.category === draft.category) ?? SHELF_CATALOG[0]
   const binOptions = inventoryBins(deliveries, warehouse).map(bin => ({ value: bin.id, label: bin.id, description: `${bin.used} / 24 used`, group: `Zone ${bin.id[0]}` }))
   const bin = inventoryBins(deliveries, warehouse).find(item => item.id === draft.defaultBin)
-  const supplierNames = [...new Set(['Atlas Components', 'Pars Components', 'PCGaming Digital', 'Nordic Hardware Supply', 'Delta Tech Distribution', ...products.flatMap(item => item.supplier ? [item.supplier] : [])])]
+  const suppliers = supplierOptions(products.flatMap(item => item.supplier ? [item.supplier] : []))
   const duplicateSku = products.some(item => item.stockId !== draft.stockId && item.sku.toUpperCase() === draft.sku.trim().toUpperCase())
   const skuError = duplicateSku ? 'This SKU is already in use.' : !/^[A-Za-z0-9][A-Za-z0-9-]*$/.test(draft.sku.trim()) ? 'Enter a SKU using letters, numbers or hyphens.' : ''
   const stockError = !Number.isSafeInteger(Number(opening)) || Number(opening) < 0 ? 'Enter a whole number from zero.' : Number(opening) > (bin?.room ?? 0) ? 'Opening stock exceeds remaining bin capacity.' : ''
@@ -144,10 +147,14 @@ export function ProductEditor({ mode, product, warehouse, shelf, deliveries, onS
           </div>
         </div>
         <div className="interaction-grid interaction-grid--three">
-          <Dropdown hasLabel label="Supplier" searchPlaceholder="Search suppliers…" emptyIcon="suppliers" value={draft.supplier ?? ''} options={[{ value: '', label: 'Select supplier' }, ...supplierNames.map(value => ({ value, label: value }))]} onChange={supplier => update({ supplier })} />
+          <Dropdown hasLabel label="Supplier" leadingIcon={truckIcon} optionType="Avatar" searchPlaceholder="Search suppliers…" placeholder="Select supplier"
+            emptyIcon="supplierSearch" emptyMessage={query => query ? `No supplier named “${query}”` : 'No suppliers available'} emptyDescription="Try another name."
+            value={draft.supplier ?? ''} options={draft.supplier ? [{ value: '', label: 'Select supplier' }, ...suppliers] : suppliers}
+            footer={<DropdownFooter label="Add new supplier" isDisabled />} onChange={supplier => update({ supplier })} />
           <InputField label="Unit cost" type="number" min="0" step=".01" placeholder="749.00" value={draft.unitCost ?? ''} onChange={event => update({ unitCost: event.target.value })} />
           <InputField label="Barcode (EAN)" inputMode="numeric" placeholder="Scan or type" value={draft.barcode ?? ''} onChange={event => update({ barcode: event.target.value })} />
-          <Dropdown hasLabel label="Default bin" popupSize="wide" leadingIcon={locationIcon} value={draft.defaultBin} options={[{ value: '', label: 'Select bin' }, ...binOptions]} searchPlaceholder="Search bins…" emptyIcon="bins"
+          <Dropdown hasLabel label="Default bin" optionType="Two-line" leadingIcon={locationIcon} value={draft.defaultBin} options={[{ value: '', label: 'Select bin' }, ...binOptions]} searchPlaceholder="Search bins…" emptyIcon="bins"
+            emptyMessage={query => query ? `No bins match “${query}”` : 'No bins available'} emptyDescription="Try another bin code."
             error={isValidated && !bin ? 'Select a default bin.' : undefined} onChange={defaultBin => update({ defaultBin })} />
           <InputField label="Minimum stock" type="number" min="0" step="1" value={draft.minimum} onChange={event => update({ minimum: Number(event.target.value) })} />
           {isAdding ? <InputField label="Opening stock" type="number" min="0" step="1" value={opening} error={isValidated ? stockError || undefined : undefined} helper="Add stock later from Needs Restock" onChange={event => setOpening(event.target.value)} />

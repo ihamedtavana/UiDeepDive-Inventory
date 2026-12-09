@@ -20,6 +20,8 @@
 .dropdown-docs-menu { width: 200px; max-width: 100%; }
 .dropdown-docs-preview--overview figure:first-child { min-width: 149px; }
 .dropdown-docs-preview--overview .dropdown-trigger { min-width: 109px; }
+.dropdown-docs-searchable { width: calc(var(--global-spacing-80) * 1px); }
+.dropdown-docs-searchable > .dropdown { width: 100%; }
 .dropdown-docs-preview [inert] .dropdown-trigger { min-width: 155px; }
 .dropdown-docs-select { width: calc(var(--global-spacing-64) * 1px); }
 .dropdown-docs-select > .dropdown { width: 100%; }
@@ -44,7 +46,7 @@
 .dropdown-docs-preview [inert] .dropdown-option[data-state="Pressed"] { background: var(--semantic-colors-background-surface-primary-pressed); }
 .dropdown-docs-preview [inert] .dropdown-option:disabled { color: var(--semantic-colors-text-tertiary-default); opacity: 1; }
 .dropdown-docs-preview [inert] .dropdown-option:disabled img { opacity: .4; }
-.dropdown-docs-preview .dropdown-menu-base { box-shadow: inset 0 0 0 1px var(--docs-border); }
+.dropdown-docs-menu > .dropdown-menu-base { box-shadow: inset 0 0 0 1px var(--docs-border); }
 .dropdown-documentation .docs-guidelines { column-gap: var(--docs-padding-large); }
 
 .dropdown-docs-anatomy col:nth-child(-n+2),
@@ -58,7 +60,6 @@
 .dropdown-docs-tokens col:first-child { width: 232px; }
 .dropdown-docs-tokens col:nth-child(2) { width: 48.28%; }
 .dropdown-docs-context col:first-child { width: 28.31%; }
-.dropdown-docs-context col:last-child { width: 95px; }
 .dropdown-docs-accessibility col:last-child { width: 157px; }
 .docs-table.dropdown-docs-audit col:nth-child(-n+2) { width: 182px; }
 .docs-table.dropdown-docs-audit col:last-child { width: 105px; }
@@ -66,16 +67,12 @@
 .docs-table.dropdown-docs-audit tbody td:last-child { padding-inline-end: 0; }
 .dropdown-docs-audit .badge, .dropdown-docs-accessibility .badge { vertical-align: middle; }
 
-@media (min-width: 1280px) {
-  .dropdown-docs-context tbody tr:first-child .docs-muted { display: block; max-width: 54px; }
-}
-
 @media (width < 1280px) {
   .dropdown-docs-anatomy { --docs-table-cols: minmax(0, 132px) minmax(0, 138px) minmax(0, 1fr); }
   .dropdown-docs-properties { --docs-table-cols: minmax(0, 132px) minmax(0, 155px) minmax(0, 1fr); }
   .dropdown-docs-states { --docs-table-cols: minmax(0, 144px) minmax(0, 1fr) minmax(0, 112px); }
   .dropdown-docs-tokens { --docs-table-cols: minmax(0, 155px) minmax(0, 1fr); }
-  .dropdown-docs-context { --docs-table-cols: minmax(0, 155px) minmax(0, 1fr) max-content; }
+  .dropdown-docs-context { --docs-table-cols: minmax(0, 155px) minmax(0, 1fr); }
   .dropdown-docs-accessibility { --docs-table-cols: minmax(0, 150px) minmax(0, 1fr) max-content; }
   .dropdown-docs-properties tbody td:is(:nth-child(3), :last-child),
   .dropdown-docs-tokens tbody td:last-child { color: var(--docs-muted); }

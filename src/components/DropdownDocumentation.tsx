@@ -56,7 +56,7 @@ export function DropdownDocumentation() {
         </SectionCard>
 
         <SectionCard className="docs-section" id="anatomy" tabIndex={-1} aria-labelledby="dropdown-anatomy-title">
-          <SectionCardTitle headingId="dropdown-anatomy-title" icon={searchIcon} action={<Badge>3 components</Badge>}>Anatomy</SectionCardTitle>
+          <SectionCardTitle headingId="dropdown-anatomy-title" icon={searchIcon}>Anatomy</SectionCardTitle>
           <div className="docs-section-body">
             <DesignSystemTable className="dropdown-docs-anatomy" label="Dropdown anatomy"
               headings={data.anatomyHeadings} rows={data.anatomy.map(([component, part, details]) => [component, part, wrapTokenPath(details)])} />
@@ -81,7 +81,7 @@ export function DropdownDocumentation() {
         </SectionCard>
 
         <SectionCard className="docs-section" aria-labelledby="dropdown-tokens-title">
-          <SectionCardTitle headingId="dropdown-tokens-title" icon={packageIcon} action={<Badge>2 notes</Badge>}>Tokens</SectionCardTitle>
+          <SectionCardTitle headingId="dropdown-tokens-title" icon={packageIcon}>Tokens</SectionCardTitle>
           <div className="docs-section-body">
             <DesignSystemTable className="dropdown-docs-tokens" label="Dropdown tokens"
               headings={data.tokensHeadings} rows={data.tokens.map(([part, token, note]) => [part, wrapTokenPath(token), note])} />
@@ -89,11 +89,11 @@ export function DropdownDocumentation() {
         </SectionCard>
 
         <SectionCard className="docs-section" aria-labelledby="dropdown-context-title">
-          <SectionCardTitle headingId="dropdown-context-title" icon={contextIcon} action={<Badge>1 nested</Badge>}>In Context</SectionCardTitle>
+          <SectionCardTitle headingId="dropdown-context-title" icon={contextIcon}>In Context</SectionCardTitle>
           <div className="docs-section-body">
             <p>{data.contextIntro}</p>
             <DesignSystemTable className="dropdown-docs-context" label="Dropdown usage in screens"
-              headings={data.contextHeadings} rows={data.context.map(([variant, example, count]) => [variant, example, <span className="docs-muted">{count}</span>])} />
+              headings={data.contextHeadings} rows={data.context} />
           </div>
         </SectionCard>
 

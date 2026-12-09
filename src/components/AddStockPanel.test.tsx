@@ -114,7 +114,12 @@ it('searches shelves and suppliers, applies a calendar date, and preserves both 
   const searchSuppliers = dialog.getByRole('searchbox', { name: 'Search suppliers' })
   fireEvent.change(searchSuppliers, { target: { value: 'Helios' } })
   expect(dialog.getByText('No supplier named “Helios”')).toBeTruthy()
-  fireEvent.change(searchSuppliers, { target: { value: 'rotterdam' } })
+  expect(dialog.getByRole<HTMLButtonElement>('button', { name: 'Add new supplier' }).disabled).toBe(true)
+  fireEvent.change(searchSuppliers, { target: { value: 'components' } })
+  fireEvent.keyDown(searchSuppliers, { key: 'ArrowDown' })
+  fireEvent.keyDown(searchSuppliers, { key: 'ArrowDown' })
+  expect(document.activeElement).toBe(searchSuppliers)
+  expect(searchSuppliers.getAttribute('aria-activedescendant')).toBe(dialog.getByRole('option', { name: /Atlas Components/ }).id)
   fireEvent.keyDown(searchSuppliers, { key: 'Enter' })
   expect(dialog.getByRole('button', { name: 'Supplier: Atlas Components' })).toBeTruthy()
 

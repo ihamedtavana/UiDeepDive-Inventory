@@ -38,7 +38,6 @@ import shipmentsTruck01 from '../assets/empty-illustrations/shipments-truck01.sv
 import suppliersBuilding07 from '../assets/empty-illustrations/suppliers-building07.svg'
 import messagesIcon from '../assets/nav-popover-empty-messages.svg'
 import notificationsIcon from '../assets/nav-popover-empty-notifications.svg'
-import warehouseIcon from '../assets/warehouse-switch/imgBuilding02.svg'
 
 export const emptyStateIcons = {
   bins: searchGrid01,
@@ -49,7 +48,8 @@ export const emptyStateIcons = {
   shelves: shelvesLayersthree01,
   shipments: shipmentsTruck01,
   suppliers: suppliersBuilding07,
-  warehouses: warehouseIcon,
+  supplierSearch: searchTruck01,
+  warehouses: suppliersBuilding07,
 }
 
 export type EmptyStateIcon = keyof typeof emptyStateIcons

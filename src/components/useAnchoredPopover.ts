@@ -61,10 +61,15 @@ export function useAnchoredPopover(
       if (frame) return
       frame = requestAnimationFrame(() => { frame = 0; position() })
     }
+    const onAnchorAnimationEnd = (event: Event) => {
+      if (event.target instanceof Element && event.target.contains(anchor)) schedulePosition()
+    }
 
     position()
     window.addEventListener('resize', schedulePosition)
     window.addEventListener('scroll', schedulePosition, true)
+    document.addEventListener('animationend', onAnchorAnimationEnd, true)
+    document.addEventListener('transitionend', onAnchorAnimationEnd, true)
     const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(() => schedulePosition()) : undefined
     observer?.observe(anchor)
     observer?.observe(popup)
@@ -75,6 +80,8 @@ export function useAnchoredPopover(
       cancelAnimationFrame(frame)
       window.removeEventListener('resize', schedulePosition)
       window.removeEventListener('scroll', schedulePosition, true)
+      document.removeEventListener('animationend', onAnchorAnimationEnd, true)
+      document.removeEventListener('transitionend', onAnchorAnimationEnd, true)
       if (topLayer.hidePopover && topLayer.matches(':popover-open')) topLayer.hidePopover()
     }
   }, [alignment, gapSize, isBesideDialog, isOpen, layer, panel, trigger])
