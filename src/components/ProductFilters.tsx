@@ -5,6 +5,7 @@ import { Badge } from './Badge'
 import { Button } from './Button'
 import { Dropdown } from './Dropdown'
 import { InputField } from './InputField'
+import { useDemoScenario } from './demoScenarios'
 import { OverlayHeader } from './OverlayHeader'
 import { Tab } from './Tab'
 import filterIcon from '../assets/products-filter.svg'
@@ -65,6 +66,7 @@ type Props = {
 export function ProductFilters({ filters, categories, locations, suppliers, countMatches, onApply }: Props) {
   const id = useId()
   const [isOpen, setIsOpen] = useState(false)
+  const [demo, resetDemo] = useDemoScenario('Product filters', 'Invalid minimum|Invalid maximum|No matching products', { scope: id, isVisible: isOpen })
   const [draft, setDraft] = useState(filters)
   const filterCount = activeCount(filters)
   const draftCount = activeCount(draft)
@@ -98,18 +100,18 @@ export function ProductFilters({ filters, categories, locations, suppliers, coun
           </label>)}
         </div></fieldset>
         <fieldset><legend>Location &amp; supplier</legend><div className="product-filter-location">
-          <div className="interaction-field">Shelf / bin<Dropdown label="Shelf or bin" leadingIcon={shelfIcon} value={draft.location}
+          <Dropdown hasLabel label="Shelf / bin" searchPlaceholder="Search shelves or bins…" emptyIcon="shelves" leadingIcon={shelfIcon} value={draft.location}
             options={[{ value: '', label: 'All shelves' }, ...locations.map(value => ({ value, label: value }))]}
-            onChange={location => update({ location })} /></div>
-          <div className="interaction-field">Supplier<Dropdown label="Supplier" leadingIcon={supplierIcon} value={draft.supplier}
+            onChange={location => update({ location })} />
+          <Dropdown hasLabel label="Supplier" leadingIcon={supplierIcon} value={draft.supplier}
             options={[{ value: '', label: 'All suppliers' }, ...suppliers.map(value => ({ value, label: value }))]}
-            onChange={supplier => update({ supplier })} /></div>
+            onChange={supplier => update({ supplier })} />
         </div></fieldset>
         <fieldset><legend>Stock range (units)</legend><div className="product-filter-range">
           <InputField label="Min" type="number" min={0} step={1} value={draft.minimum} onChange={event => update({ minimum: event.target.value })}
-            error={isMinimumInvalid ? 'Enter a whole number of zero or more.' : undefined} />
+            error={isMinimumInvalid || demo === 'Invalid minimum' ? 'Enter a whole number of zero or more.' : undefined} />
           <InputField label="Max" type="number" min={0} step={1} value={draft.maximum} onChange={event => update({ maximum: event.target.value })}
-            error={isMaximumInvalid ? 'Enter a whole number at least as large as the minimum.' : undefined} />
+            error={isMaximumInvalid || demo === 'Invalid maximum' ? 'Enter a whole number at least as large as the minimum.' : undefined} />
         </div></fieldset>
         <fieldset><legend>Product status</legend><div className="product-filter-status">
           <Tab label="Product status" options={productStates.map(label => ({ label }))} selected={draft.status}
@@ -119,7 +121,7 @@ export function ProductFilters({ filters, categories, locations, suppliers, coun
       <footer className={styles.footer}><Button size="medium" appearance="ghost" onClick={() => setDraft(emptyProductFilters)}>Clear all</Button>
         <span className={styles.footerHint}>Filters apply when you click Show</span>
         <Button size="medium" onClick={close}>Cancel</Button>
-        <Button size="medium" hierarchy="primary" disabled={isRangeInvalid} onClick={() => { onApply(draft); close() }}>Show {count} {count === 1 ? 'product' : 'products'}</Button></footer>
+        <Button size="medium" hierarchy="primary" disabled={isRangeInvalid || demo === 'Invalid minimum' || demo === 'Invalid maximum'} onClick={() => { if (demo) { resetDemo(); return } onApply(draft); close() }}>Show {demo === 'No matching products' ? 0 : count} {demo !== 'No matching products' && count === 1 ? 'product' : 'products'}</Button></footer>
     </>}</AddStockDrawer>, document.body)}
   </>
 }

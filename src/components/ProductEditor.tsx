@@ -1,4 +1,5 @@
 import { useId, useRef, useState } from 'react'
+import { useDemoScenario } from './demoScenarios'
 import { AddStockDrawer } from './AddStockDrawer'
 import { Badge } from './Badge'
 import { Button } from './Button'
@@ -49,20 +50,27 @@ export function ProductEditor({ mode, product, warehouse, shelf, deliveries, onS
   const [activeMode, setActiveMode] = useState(mode)
   const [opening, setOpening] = useState('0')
   const [confirmation, setConfirmation] = useState('')
-  const [isSaving, setIsSaving] = useState(false)
-  const [isUploading, setIsUploading] = useState(false)
-  const [isSaved, setIsSaved] = useState(false)
+  const [isSubmitting, setIsSaving] = useState(false)
+  const [isReadingImage, setIsUploading] = useState(false)
+  const [hasSaved, setIsSaved] = useState(false)
   const [isValidated, setIsValidated] = useState(false)
-  const [error, setError] = useState('')
-  const [imageError, setImageError] = useState('')
+  const [saveError, setError] = useState('')
+  const [uploadError, setImageError] = useState('')
   const isAdding = activeMode === 'add'
   const isDelete = activeMode === 'delete'
   const isToggle = activeMode === 'toggle'
   const isConfirmation = isDelete || isToggle
+  const [demo, resetDemo] = useDemoScenario(isDelete ? 'Delete product' : isToggle ? 'Change product status' : isAdding ? 'Add product' : 'Edit product',
+    isConfirmation ? 'Saving change|Save failed' : `Invalid product details|Uploading image|Invalid image|Saving change|Save failed${isAdding ? '|Product added' : ''}`, { scope: id })
+  const isSaving = isSubmitting || demo === 'Saving change'
+  const isUploading = isReadingImage || demo === 'Uploading image'
+  const isSaved = hasSaved || demo === 'Product added'
+  const error = demo === 'Save failed' ? 'The product could not be saved. Try again.' : saveError
+  const imageError = demo === 'Invalid image' ? 'Choose a PNG or JPG up to 5 MB.' : uploadError
   const isActive = (product?.isActive ?? (product?.sku !== 'RAM-0112')) !== false
   const stock = product ? stockCount(deliveries, product.stockId, warehouse) : 0
   const assignedShelf = SHELF_CATALOG.find(item => item.category === draft.category) ?? SHELF_CATALOG[0]
-  const binOptions = inventoryBins(deliveries, warehouse).map(bin => ({ value: bin.id, label: bin.id, description: `${bin.used} / 24 used`, group: bin.id.split('-')[0] }))
+  const binOptions = inventoryBins(deliveries, warehouse).map(bin => ({ value: bin.id, label: bin.id, description: `${bin.used} / 24 used`, group: `Zone ${bin.id[0]}` }))
   const bin = inventoryBins(deliveries, warehouse).find(item => item.id === draft.defaultBin)
   const supplierNames = [...new Set(['Atlas Components', 'Pars Components', 'PCGaming Digital', 'Nordic Hardware Supply', 'Delta Tech Distribution', ...products.flatMap(item => item.supplier ? [item.supplier] : [])])]
   const duplicateSku = products.some(item => item.stockId !== draft.stockId && item.sku.toUpperCase() === draft.sku.trim().toUpperCase())
@@ -80,6 +88,7 @@ export function ProductEditor({ mode, product, warehouse, shelf, deliveries, onS
   }
 
   function submit(close: () => void) {
+    if (demo) { resetDemo(); return }
     if (isSaving || isUploading || isSaved) return
     if (isDelete && confirmation !== product?.sku) return
     setIsValidated(true)
@@ -109,8 +118,8 @@ export function ProductEditor({ mode, product, warehouse, shelf, deliveries, onS
       badge={!isConfirmation && !isAdding ? <Badge tone={isActive ? 'success' : 'neutral'}>{isActive ? 'Active' : 'Inactive'}</Badge> : undefined}
       onClose={close} />
     {isSaved ? <>
-      <div className={`${styles.body} interaction-body`}><div className="interaction-success" role="status"><SuccessCheckIllustration /><strong>{draft.name} added</strong><span>{draft.sku} · {draft.defaultBin}</span></div></div>
-      <footer className={styles.footer}><Button size="medium" onClick={close}>Done</Button><Button size="medium" hierarchy="primary" onClick={() => { onAddStock(draft); close() }}>Add stock</Button></footer>
+      <div className={`${styles.body} interaction-body`}><div className="interaction-success" role="status"><SuccessCheckIllustration /><strong>{demo === 'Product added' && !draft.name ? 'Sample product' : draft.name} added</strong><span>{draft.sku} · {draft.defaultBin}</span></div></div>
+      <footer className={styles.footer}><Button size="medium" onClick={close}>Done</Button><Button size="medium" hierarchy="primary" onClick={() => { if (demo) { resetDemo(); return } onAddStock(draft); close() }}>Add stock</Button></footer>
     </> : <form className="interaction-form" onSubmit={event => { event.preventDefault(); submit(close) }}>
       <div className={`${styles.body} interaction-body`}>
       {isConfirmation ? <>
@@ -127,19 +136,19 @@ export function ProductEditor({ mode, product, warehouse, shelf, deliveries, onS
             {imageError && <span role="alert">{imageError}</span>}
           </div>
           <div className="interaction-body">
-            <InputField label="Product name *" placeholder="e.g. GeForce RTX 5070 Ti" value={draft.name} error={isValidated && !draft.name.trim() ? 'Enter a product name.' : undefined} onChange={event => update({ name: event.target.value })} />
+            <InputField label="Product name *" placeholder="e.g. GeForce RTX 5070 Ti" value={draft.name} error={demo === 'Invalid product details' || (isValidated && !draft.name.trim()) ? 'Enter a product name.' : undefined} onChange={event => update({ name: event.target.value })} />
             <div className="interaction-grid interaction-grid--two">
-              <div className="interaction-field">Category *<Dropdown label="Category" value={draft.category} options={categoryOptions} onChange={category => update({ category, ...(isAdding && draft.sku === suggestSku(draft.category, products) ? { sku: suggestSku(category, products) } : {}) })} /></div>
+              <Dropdown hasLabel isRequired label="Category" value={draft.category} options={categoryOptions} onChange={category => update({ category, ...(isAdding && draft.sku === suggestSku(draft.category, products) ? { sku: suggestSku(category, products) } : {}) })} />
               <InputField label="SKU *" leadingIcon={hashIcon} value={draft.sku} helper={isAdding ? 'Auto-generated · you can edit' : undefined} error={isValidated ? skuError || undefined : undefined} onChange={event => update({ sku: event.target.value })} />
             </div>
           </div>
         </div>
         <div className="interaction-grid interaction-grid--three">
-          <div className="interaction-field">Supplier<Dropdown label="Supplier" value={draft.supplier ?? ''} options={[{ value: '', label: 'Select supplier' }, ...supplierNames.map(value => ({ value, label: value }))]} onChange={supplier => update({ supplier })} /></div>
+          <Dropdown hasLabel label="Supplier" searchPlaceholder="Search suppliers…" emptyIcon="suppliers" value={draft.supplier ?? ''} options={[{ value: '', label: 'Select supplier' }, ...supplierNames.map(value => ({ value, label: value }))]} onChange={supplier => update({ supplier })} />
           <InputField label="Unit cost" type="number" min="0" step=".01" placeholder="749.00" value={draft.unitCost ?? ''} onChange={event => update({ unitCost: event.target.value })} />
           <InputField label="Barcode (EAN)" inputMode="numeric" placeholder="Scan or type" value={draft.barcode ?? ''} onChange={event => update({ barcode: event.target.value })} />
-          <div className="interaction-field">Default bin<Dropdown label="Default bin" leadingIcon={locationIcon} value={draft.defaultBin} options={[{ value: '', label: 'Select bin' }, ...binOptions]} searchPlaceholder="Search bins…" emptyIcon="bins" onChange={defaultBin => update({ defaultBin })} />
-            {isValidated && !bin && <span className="interaction-error">Select a default bin.</span>}</div>
+          <Dropdown hasLabel label="Default bin" popupSize="wide" leadingIcon={locationIcon} value={draft.defaultBin} options={[{ value: '', label: 'Select bin' }, ...binOptions]} searchPlaceholder="Search bins…" emptyIcon="bins"
+            error={isValidated && !bin ? 'Select a default bin.' : undefined} onChange={defaultBin => update({ defaultBin })} />
           <InputField label="Minimum stock" type="number" min="0" step="1" value={draft.minimum} onChange={event => update({ minimum: Number(event.target.value) })} />
           {isAdding ? <InputField label="Opening stock" type="number" min="0" step="1" value={opening} error={isValidated ? stockError || undefined : undefined} helper="Add stock later from Needs Restock" onChange={event => setOpening(event.target.value)} />
             : <InputField label="On hand (read-only)" value={`${stock} units`} helper="Change stock with a movement" readOnly disabled />}

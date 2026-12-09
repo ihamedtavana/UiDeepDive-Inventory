@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Button } from './Button'
 import { StockCallout } from './StockCallout'
@@ -15,6 +15,7 @@ import { AuthVerifiedDetails } from './AuthVerifiedDetails'
 import { AuthProfilePhoto } from './AuthProfilePhoto'
 import { AuthIdBadge } from './AuthIdBadge'
 import { useDashboardLayout } from './useDashboardLayout'
+import { useDemoScenario } from './demoScenarios'
 import { AuthDemoGuide } from './AuthDemoGuide'
 import { AuthBrandPanel } from './AuthBrandPanel'
 import { AUTH_DEMO, AUTH_DEMO_SIGNUP_EMAILS, passwordChecks } from './authDemo'
@@ -35,10 +36,10 @@ export function AuthExperience({ path, onNavigate, isPageLoading = false }: { pa
   const [name, setName] = useState('')
   const [photo, setPhoto] = useState<string | undefined>(avatar)
   const [role, setRole] = useState<string | undefined>(AUTH_DEMO.role)
-  const [error, setError] = useState('')
+  const [currentError, setError] = useState('')
   const [hasExistingAccount, setHasExistingAccount] = useState(false)
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
-  const [isBusy, setIsBusy] = useState(false)
+  const [currentFieldErrors, setFieldErrors] = useState<Record<string, string>>({})
+  const [isRequestPending, setIsBusy] = useState(false)
   const isCompact = useDashboardLayout() !== 'desktop'
   const [hasDesktopBrand, setDesktopBrand] = useState(true)
   const [hasCompactBrand, setCompactBrand] = useState(false)
@@ -71,8 +72,26 @@ export function AuthExperience({ path, onNavigate, isPageLoading = false }: { pa
   const isReset = path === '/reset-password'
   const isUpdated = path === '/reset-password/success'
   const isLogin = path === '/login'
-  const isExpired = isOtp && now >= expiresAt
-  const isBlocked = otpAttempts >= 5 || isExpired
+  const authCardId = useId()
+  const [demo, resetDemo] = useDemoScenario('Authentication', isOtp ? 'Verifying code|Incorrect code|Code expired|Code attempt limit|New code sent' :
+    isLookup || isLookupError ? 'Finding profile|Profile unavailable' : isWelcome || isUpdated ? '' :
+    isProfile || isReset ? 'Invalid details|Processing request|Request failed' :
+    isRegister ? 'Invalid details|Processing request|Request failed|Existing account|Finding profile|Profile unavailable|Welcome' :
+    isRecovery ? 'Invalid details|Processing request|Request failed|Password updated' :
+    'Invalid details|Processing request|Request failed|Incorrect credentials|Sign-in attempt limit|Welcome', { targetId: authCardId })
+  const isBusy = isRequestPending || demo === 'Processing request' || demo === 'Verifying code'
+  const isExpired = isOtp && (now >= expiresAt || demo === 'Code expired')
+  const isBlocked = otpAttempts >= 5 || isExpired || demo === 'Code attempt limit'
+  const isLimited = attempts >= 5 || demo === 'Sign-in attempt limit'
+  const error = demo === 'Request failed' ? 'We couldn’t complete your request. Please try again.' :
+    demo === 'Incorrect credentials' ? 'Your email or password is incorrect.' : demo === 'Sign-in attempt limit' ? 'Too many attempts. Reset your password to continue.' :
+    demo === 'Incorrect code' ? 'That code isn’t right.' : currentError
+  const fieldErrors = demo === 'Invalid details' ? { email: 'Enter a valid work email address.', name: 'Enter your full name.', password: isLogin ? 'Enter your password.' : 'Meet all three password requirements.', confirm: 'Passwords don’t match.' } : currentFieldErrors
+  const showLookup = demo === 'Finding profile' || (isLookup && demo !== 'Profile unavailable')
+  const showLookupError = demo === 'Profile unavailable' || (isLookupError && demo !== 'Finding profile')
+  const showWelcome = isWelcome || demo === 'Welcome'
+  const showUpdated = isUpdated || demo === 'Password updated'
+  const showExistingAccount = hasExistingAccount || demo === 'Existing account'
   const identity: AuthIdentity = { name: name || AUTH_DEMO.name, email, role, photo }
   const base = isRegister ? '/register' : isRecovery ? '/forgot-password' : '/login'
 
@@ -111,7 +130,7 @@ export function AuthExperience({ path, onNavigate, isPageLoading = false }: { pa
     return () => window.clearTimeout(timer)
   }, [isWelcome, hasAuthenticated, welcomeSeconds, isPageVisible, onNavigate])
   useEffect(() => () => { if (photo?.startsWith('blob:')) URL.revokeObjectURL(photo) }, [photo])
-  const request = (callback: () => void, delay = 800) => { if (isBusy) return; setIsBusy(true); setError(''); const current = version.current; pending.current = setTimeout(() => { if (version.current !== current) return; setIsBusy(false); callback() }, delay) }
+  const request = (callback: () => void, delay = 800) => { if (demo) { resetDemo(); return } if (isBusy) return; setIsBusy(true); setError(''); const current = version.current; pending.current = setTimeout(() => { if (version.current !== current) return; setIsBusy(false); callback() }, delay) }
   const go = (target: string) => { clearTimeout(pending.current); version.current++; setIsBusy(false); onNavigate(target) }
   const start = (target: string) => { setHasChallenge(false); setHasVerifiedEmail(false); setHasAuthenticated(false); setCode(''); setPassword(''); setConfirm(''); setOtpAttempts(0); go(target) }
   const challenge = () => { setCode(''); setOtpAttempts(0); setHasChallenge(true); setHasVerifiedEmail(false); setResendAt(Date.now() + 30000); setExpiresAt(Date.now() + 300000); setNow(Date.now()); go(`${base}/verify`) }
@@ -128,7 +147,7 @@ export function AuthExperience({ path, onNavigate, isPageLoading = false }: { pa
     }, 800)
   }
   const submit = (event: FormEvent) => {
-    event.preventDefault(); if (isBusy) return
+    event.preventDefault(); if (demo) { resetDemo(); return } if (isBusy) return
     if (isOtp) { verify(code); return }
     if (isProfile || isReset) {
       const errors: Record<string, string> = {}
@@ -156,23 +175,23 @@ export function AuthExperience({ path, onNavigate, isPageLoading = false }: { pa
       challenge()
     })
   }
-  const title = isLookup ? 'Finding your profile' : isLookupError ? 'Profile unavailable' : isWelcome ? `${isRegister ? 'Welcome aboard' : 'Welcome back'}, ${(name || AUTH_DEMO.name).split(' ')[0]}` : isUpdated ? 'Password updated' : isProfile ? (isBusy ? 'Creating your account' : 'Complete your profile') : isReset ? 'Set a new password' : isOtp ? (isBusy ? 'Verifying your code' : isRecovery ? 'Check your email' : 'Verify your email') : isRegister ? 'Create your account' : isRecovery ? 'Reset your password' : 'Welcome back'
+  const title = showLookup ? 'Finding your profile' : showLookupError ? 'Profile unavailable' : showWelcome ? `${isRegister ? 'Welcome aboard' : 'Welcome back'}, ${(name || AUTH_DEMO.name).split(' ')[0]}` : showUpdated ? 'Password updated' : isProfile ? (isBusy ? 'Creating your account' : 'Complete your profile') : isReset ? 'Set a new password' : isOtp ? (isBusy ? 'Verifying your code' : isRecovery ? 'Check your email' : 'Verify your email') : isRegister ? 'Create your account' : isRecovery ? 'Reset your password' : 'Welcome back'
   const maskedEmail = email ? `${email[0]}•••@${email.split('@')[1]}` : ''
-  const description = isLookup ? 'We’re looking for your details in the company directory.' : isLookupError ? `We couldn’t find an account with the email address ${email}.` : isWelcome ? (isRegister ? 'Your CoreTech account is ready.' : 'You’re signed in to CoreTech.') : isUpdated ? 'You can now sign in with your new password.' : isProfile ? 'We found your details. Check them and set a password.' : isReset ? 'Choose a strong password to keep your account secure.' : isOtp ? (isRecovery ? `If an account exists for ${maskedEmail}, we sent it a 6-digit code.` : `Enter the 6-digit code we sent to ${maskedEmail}.`) : isRegister ? 'Start with your work email. We’ll confirm it with a code.' : isRecovery ? 'Enter your work email and we’ll send you a code.' : 'Sign in with your work email and password.'
-  const iconState = isLookup ? 'Profile Search' : isLookupError ? 'Error' : isWelcome || isUpdated ? 'Confirmed' : hasExistingAccount ? 'Profile' : error ? 'Error' : isBusy ? isProfile ? 'Creating' : isOtp ? 'Verifying' : 'Processing' : isProfile ? 'Profile' : isReset || isRecovery ? 'Lock' : isOtp ? 'Email' : isRegister ? 'User Add' : 'Key'
-  return <div className="auth-page">{!isCompact && <AuthDemoGuide />}<main className={`auth-surface ${hasBrandPanel && !isWelcome ? 'has-brand-panel' : ''} ${isWelcome ? 'is-welcome' : ''}`}><section className="auth-panel"><header className="auth-brand-header"><div className="brand"><img src={logo} alt="" /><strong>CoreTech</strong></div>{isCompact && <AuthDemoGuide />}{!isCompact && !isWelcome && <Button appearance="ghost" isIconOnly aria-label={hasBrandPanel ? 'Hide brand panel' : 'Show brand panel'} aria-expanded={hasBrandPanel} aria-controls="auth-brand-panel" onClick={() => setDesktopBrand(!hasDesktopBrand)}><img className="icon" src={panel} alt="" /></Button>}</header><div className="auth-body"><div key={path} className={`auth-card ${isWelcome ? 'auth-welcome' : ''}`}>
-    {!isWelcome && <div className="auth-tabs"><Tab label="Account access"><TabButton isSelected={!isRegister} onClick={() => start('/login')}>Sign In</TabButton><TabButton isSelected={isRegister} onClick={() => start('/register')}>Sign Up</TabButton></Tab></div>}
+  const description = showLookup ? 'We’re looking for your details in the company directory.' : showLookupError ? `We couldn’t find an account with the email address ${email || AUTH_DEMO.newEmail}.` : showWelcome ? (isRegister ? 'Your CoreTech account is ready.' : 'You’re signed in to CoreTech.') : showUpdated ? 'You can now sign in with your new password.' : isProfile ? 'We found your details. Check them and set a password.' : isReset ? 'Choose a strong password to keep your account secure.' : isOtp ? (isRecovery ? `If an account exists for ${maskedEmail}, we sent it a 6-digit code.` : `Enter the 6-digit code we sent to ${maskedEmail}.`) : isRegister ? 'Start with your work email. We’ll confirm it with a code.' : isRecovery ? 'Enter your work email and we’ll send you a code.' : 'Sign in with your work email and password.'
+  const iconState = showLookup ? 'Profile Search' : showLookupError ? 'Error' : showWelcome || showUpdated ? 'Confirmed' : showExistingAccount ? 'Profile' : error ? 'Error' : isBusy ? isProfile ? 'Creating' : isOtp ? 'Verifying' : 'Processing' : isProfile ? 'Profile' : isReset || isRecovery ? 'Lock' : isOtp ? 'Email' : isRegister ? 'User Add' : 'Key'
+  return <div className="auth-page">{!isCompact && <AuthDemoGuide />}<main className={`auth-surface ${hasBrandPanel && !showWelcome ? 'has-brand-panel' : ''} ${showWelcome ? 'is-welcome' : ''}`}><section className="auth-panel"><header className="auth-brand-header"><div className="brand"><img src={logo} alt="" /><strong>CoreTech</strong></div>{isCompact && <AuthDemoGuide />}{!isCompact && !showWelcome && <Button appearance="ghost" isIconOnly aria-label={hasBrandPanel ? 'Hide brand panel' : 'Show brand panel'} aria-expanded={hasBrandPanel} aria-controls="auth-brand-panel" onClick={() => setDesktopBrand(!hasDesktopBrand)}><img className="icon" src={panel} alt="" /></Button>}</header><div className="auth-body"><div id={authCardId} key={path} className={`auth-card ${showWelcome ? 'auth-welcome' : ''}`}>
+    {!showWelcome && <div className="auth-tabs"><Tab label="Account access"><TabButton isSelected={!isRegister} onClick={() => start('/login')}>Sign In</TabButton><TabButton isSelected={isRegister} onClick={() => start('/register')}>Sign Up</TabButton></Tab></div>}
     <div className="auth-step-header"><AuthStepIcon state={iconState} /><div><h1 ref={heading} tabIndex={-1}>{title}</h1><p>{description}</p></div></div>
-    {isPageLoading ? <div className="auth-profile-skeleton" role="status" aria-label="Loading account page"><span /><span /><span /><span /></div> : isWelcome ? <div className="auth-welcome-content"><AuthIdBadge identity={identity} /><Button hierarchy="primary" size="medium" onClick={() => go('/dashboard')}>Continue to dashboard</Button><div className="auth-redirect"><p role="timer" aria-live="off">{`Opening your dashboard in ${welcomeSeconds}s`}</p></div></div> : <form ref={form} className="auth-form" noValidate onSubmit={submit} aria-busy={isBusy}>
-      {isLookup ? <div className="auth-profile-skeleton" role="status" aria-label="Looking up your company profile"><span /><span /><span /><span /></div> : isLookupError ? <><StockCallout tone="error" title="We couldn’t load your profile" action={isBusy ? 'Please wait…' : 'Try again'} onAction={() => request(() => { if (AUTH_DEMO_SIGNUP_EMAILS.includes(email)) challenge() })}>Check your work email and try again. If the problem persists, contact your administrator.</StockCallout><div className="auth-links"><Button appearance="ghost" disabled={isBusy} onClick={() => start('/register')}><img className="icon" src={arrowLeft} alt="" />Change email</Button></div></> : isUpdated ? <><div className="auth-callout is-success"><strong>Your password was changed</strong><p>For your security, other devices will need to sign in again.</p></div><Button hierarchy="primary" size="medium" onClick={() => start('/login')}>Back to Sign In</Button></> : isOtp ? <><AuthOtpInput value={code} onChange={setCode} onComplete={verify} error={error || (isExpired ? 'This code has expired.' : otpAttempts >= 5 ? 'Too many incorrect codes. Send a new code.' : undefined)} isDisabled={isBusy} isBlocked={isBlocked} /><Button type="submit" hierarchy="primary" size="medium" disabled={isBusy || isBlocked || code.length !== 6}>{isBusy ? 'Verifying…' : isRegister ? 'Verify email' : 'Verify code'}</Button><div className="auth-links"><Button appearance="ghost" onClick={() => start(base)}><img className="icon" src={arrowLeft} alt="" />Change email</Button><Button appearance="ghost" disabled={isBusy || now < resendAt} onClick={() => request(() => { setCode(''); setOtpAttempts(0); setExpiresAt(Date.now() + 300000); setResendAt(Date.now() + 30000); setNow(Date.now()); setNotice('A new code was sent.'); setError('') })}>{now < resendAt ? `Resend in 0:${Math.ceil((resendAt - now) / 1000).toString().padStart(2, '0')}` : 'Resend code'}</Button></div></> : <>
-      {isProfile ? <><AuthProfilePhoto photo={photo} onChange={setPhoto} /><InputField label="Full name" leadingIcon={userIcon} autoComplete="name" value={name} error={fieldErrors.name} onChange={e => setName(e.target.value)} disabled={isBusy} /><AuthVerifiedDetails email={email} role={role} hasRole={!!role} onChange={() => start('/register')} /></> : !isReset && <InputField label="Work email" type="email" autoComplete="username" leadingIcon={emailIcon} placeholder="name@company.com" value={email} onChange={e => { setEmail(e.target.value); setHasExistingAccount(false) }} error={fieldErrors.email} helper={isRegister && !hasExistingAccount ? 'We’ll send a 6-digit code to confirm it’s yours.' : undefined} disabled={isBusy} />}
+    {isPageLoading ? <div className="auth-profile-skeleton" role="status" aria-label="Loading account page"><span /><span /><span /><span /></div> : showWelcome ? <div className="auth-welcome-content"><AuthIdBadge identity={identity} /><Button hierarchy="primary" size="medium" onClick={() => { if (demo) resetDemo(); else go('/dashboard') }}>Continue to dashboard</Button><div className="auth-redirect"><p role="timer" aria-live="off">{`Opening your dashboard in ${welcomeSeconds}s`}</p></div></div> : <form ref={form} className="auth-form" noValidate onSubmit={submit} aria-busy={isBusy}>
+      {showLookup ? <div className="auth-profile-skeleton" role="status" aria-label="Looking up your company profile"><span /><span /><span /><span /></div> : showLookupError ? <><StockCallout tone="error" title="We couldn’t load your profile" action={isBusy ? 'Please wait…' : 'Try again'} onAction={() => request(() => { if (AUTH_DEMO_SIGNUP_EMAILS.includes(email)) challenge() })}>Check your work email and try again. If the problem persists, contact your administrator.</StockCallout><div className="auth-links"><Button appearance="ghost" disabled={isBusy} onClick={() => start('/register')}><img className="icon" src={arrowLeft} alt="" />Change email</Button></div></> : showUpdated ? <><div className="auth-callout is-success"><strong>Your password was changed</strong><p>For your security, other devices will need to sign in again.</p></div><Button hierarchy="primary" size="medium" onClick={() => start('/login')}>Back to Sign In</Button></> : isOtp ? <><AuthOtpInput value={code} onChange={setCode} onComplete={verify} error={error || (isExpired ? 'This code has expired.' : (otpAttempts >= 5 || demo === 'Code attempt limit') ? 'Too many incorrect codes. Send a new code.' : undefined)} isDisabled={isBusy} isBlocked={isBlocked} /><Button type="submit" hierarchy="primary" size="medium" disabled={isBusy || isBlocked || code.length !== 6}>{isBusy ? 'Verifying…' : isRegister ? 'Verify email' : 'Verify code'}</Button><div className="auth-links"><Button appearance="ghost" onClick={() => start(base)}><img className="icon" src={arrowLeft} alt="" />Change email</Button><Button appearance="ghost" disabled={isBusy || now < resendAt} onClick={() => request(() => { setCode(''); setOtpAttempts(0); setExpiresAt(Date.now() + 300000); setResendAt(Date.now() + 30000); setNow(Date.now()); setNotice('A new code was sent.'); setError('') })}>{now < resendAt ? `Resend in 0:${Math.ceil((resendAt - now) / 1000).toString().padStart(2, '0')}` : 'Resend code'}</Button></div></> : <>
+      {isProfile ? <><AuthProfilePhoto photo={photo} onChange={setPhoto} /><InputField label="Full name" leadingIcon={userIcon} autoComplete="name" value={name} error={fieldErrors.name} onChange={e => setName(e.target.value)} disabled={isBusy} /><AuthVerifiedDetails email={email} role={role} hasRole={!!role} onChange={() => start('/register')} /></> : !isReset && <InputField label="Work email" type="email" autoComplete="username" leadingIcon={emailIcon} placeholder="name@company.com" value={email} onChange={e => { setEmail(e.target.value); setHasExistingAccount(false) }} error={fieldErrors.email} helper={isRegister && !showExistingAccount ? 'We’ll send a 6-digit code to confirm it’s yours.' : undefined} disabled={isBusy} />}
       {(isLogin || isProfile || isReset) && <><div className="auth-password-group"><AuthPasswordField label={isReset ? 'New password' : 'Password'} value={password} onChange={setPassword} error={fieldErrors.password} isDisabled={isBusy} isNew={!isLogin} />{isLogin && <Button appearance="ghost" onClick={() => start('/forgot-password')}>Forgot password?</Button>}</div>{!isLogin && <><AuthPasswordRules value={password} /><AuthPasswordField label={isReset ? 'Confirm new password' : 'Confirm password'} value={confirm} onChange={setConfirm} error={fieldErrors.confirm} isDisabled={isBusy} isNew /></>}</>}
-      {hasExistingAccount && <><StockCallout tone="info" title="This email already has an account" action="Sign in instead" onAction={() => start('/login')}>Sign in instead, or reset your password if you’ve forgotten it.</StockCallout><div className="auth-links"><Button appearance="ghost" onClick={() => start('/forgot-password')}><img className="icon" src={keyIcon} alt="" />Reset password</Button></div></>}
-      {error && <div className="auth-callout is-error" role="alert"><strong>{isLogin ? attempts >= 5 ? 'Attempt limit reached' : 'Unable to sign in' : 'We couldn’t complete your request'}</strong><p>{error}</p></div>}
-      <Button type="submit" hierarchy="primary" size="medium" disabled={isBusy || (isLogin && attempts >= 5)}>{isBusy ? isProfile ? 'Creating account…' : isLogin ? 'Signing in…' : 'Please wait…' : isProfile ? 'Create account' : isReset ? 'Update password' : isRegister ? 'Continue' : isRecovery ? 'Send code' : 'Sign in'}</Button>
+      {showExistingAccount && <><StockCallout tone="info" title="This email already has an account" action="Sign in instead" onAction={() => start('/login')}>Sign in instead, or reset your password if you’ve forgotten it.</StockCallout><div className="auth-links"><Button appearance="ghost" onClick={() => start('/forgot-password')}><img className="icon" src={keyIcon} alt="" />Reset password</Button></div></>}
+      {error && <div className="auth-callout is-error" role="alert"><strong>{isLogin ? isLimited ? 'Attempt limit reached' : 'Unable to sign in' : 'We couldn’t complete your request'}</strong><p>{error}</p></div>}
+      <Button type="submit" hierarchy="primary" size="medium" disabled={isBusy || (isLogin && isLimited)}>{isBusy ? isProfile ? 'Creating account…' : isLogin ? 'Signing in…' : 'Please wait…' : isProfile ? 'Create account' : isReset ? 'Update password' : isRegister ? 'Continue' : isRecovery ? 'Send code' : 'Sign in'}</Button>
       {isRecovery && <Button className="auth-back" appearance="ghost" onClick={() => start(isReset ? '/forgot-password' : '/login')}>← {isReset ? 'Start over' : 'Back to Sign In'}</Button>}
       </>}
-      {notice && <StockCallout tone="success" title="New code sent">{notice}</StockCallout>}
+      {(notice || demo === 'New code sent') && <StockCallout tone="success" title="New code sent">{notice || 'A new code was sent.'}</StockCallout>}
     </form>}
-    </div></div>{isCompact && !isWelcome && <Button appearance="ghost" className="auth-brand-disclosure" aria-expanded={hasCompactBrand} aria-controls="auth-brand-panel" onClick={() => setCompactBrand(value => !value)}>{hasCompactBrand ? 'Hide brand panel' : 'Show brand panel'}<img className="icon" src={panel} alt="" /></Button>}</section>{hasBrandPanel && !isWelcome && <AuthBrandPanel />}</main></div>
+    </div></div>{isCompact && !showWelcome && <Button appearance="ghost" className="auth-brand-disclosure" aria-expanded={hasCompactBrand} aria-controls="auth-brand-panel" onClick={() => setCompactBrand(value => !value)}>{hasCompactBrand ? 'Hide brand panel' : 'Show brand panel'}<img className="icon" src={panel} alt="" /></Button>}</section>{hasBrandPanel && !showWelcome && <AuthBrandPanel />}</main></div>
 }

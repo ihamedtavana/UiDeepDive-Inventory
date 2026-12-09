@@ -22,6 +22,11 @@
 - If a required token or component is missing entirely, stop the affected work and ask the user before creating or substituting it. Continue independent work where possible. Token changes remain subject to the `src/tokens/` boundary below.
 - Implement Hover, Focus, Disabled, Loading, and Error states when present in the design.
 
+## Demo States
+- Update Demo States in the same change whenever you add a page, section, modal, drawer, or popover, or add or change a state on an existing surface.
+- Register all applicable states with `useDemoScenario`, including Empty, Loading, Error, and Success where available. Scope each scenario to its page or open panel, and render it through the real UI using preview data where needed.
+- Verify in the running app that each scenario appears in the correct scope, can be selected and reset independently, and highlights the intended UI with the section guide enabled.
+
 ## Responsive design
 - The primary design is desktop at 1440px. Complete the desktop version and obtain user approval before starting mobile.
 - After desktop approval, adapt and test the mobile version based on the desktop design.

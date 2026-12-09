@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import { useDemoScenario } from './demoScenarios'
 import { AddStockDrawer } from './AddStockDrawer'
 import { Badge } from './Badge'
 import { Button } from './Button'
@@ -59,21 +60,33 @@ export function NewMovement({ warehouse, deliveries, initialSku, initialBin, ini
   const [hasEditedReference, setHasEditedReference] = useState(false)
   const [date, setDate] = useState(today)
   const [note, setNote] = useState('')
-  const [isSaving, setIsSaving] = useState(false)
-  const [receipt, setReceipt] = useState<ReturnType<typeof createMovementReceipt>>()
-  const [hasUndoExpired, setHasUndoExpired] = useState(false)
-  const [error, setError] = useState('')
+  const [isSubmitting, setIsSaving] = useState(false)
+  const [currentReceipt, setReceipt] = useState<ReturnType<typeof createMovementReceipt>>()
+  const [isUndoExpired, setHasUndoExpired] = useState(false)
+  const [currentError, setError] = useState('')
+  const [demo, resetDemo] = useDemoScenario('New movement', `@Movement details|Invalid quantity${type === 'outbound' ? '|Missing reference' : '|Bin capacity exceeded'}|@Recording|Recording movement|Save failed|@Receipt|Movement recorded|Undo failed|Undo expired`, { scope: id })
+  const isSaving = isSubmitting || demo === 'Recording movement'
+  const hasUndoExpired = isUndoExpired || demo === 'Undo expired'
+  const error = demo === 'Save failed' ? 'The movement could not be saved. Try again.' : demo === 'Undo failed' ? 'The movement could not be undone. Try again.' : currentError
   useEffect(() => () => window.clearTimeout(timer.current), [])
   useEffect(() => {
-    if (!receipt) return
+    if (!currentReceipt) return
     document.getElementById(id)?.focus({ preventScroll: true })
-    const expiry = window.setTimeout(() => setHasUndoExpired(true), Math.max(0, UNDO_WINDOW - (Date.now() - receipt.recordedAt)))
+    const expiry = window.setTimeout(() => setHasUndoExpired(true), Math.max(0, UNDO_WINDOW - (Date.now() - currentReceipt.recordedAt)))
     return () => window.clearTimeout(expiry)
-  }, [id, receipt])
+  }, [id, currentReceipt])
 
   const products = warehouseProducts(warehouse).filter(product => product.isActive !== false)
   const product = products.find(item => item.stockId === sku)
+  const previewProduct = product ?? products[0]
+  const isReceiptDemo = demo === 'Movement recorded' || demo === 'Undo failed' || demo === 'Undo expired'
+  const receipt = isReceiptDemo && previewProduct ? createMovementReceipt({
+    id: 'demo-movement', sku: previewProduct.stockId, warehouse, shelf: previewProduct.defaultBin.split('-')[0],
+    allocations: [{ bin: previewProduct.defaultBin, quantity: 1 }], movement: { type: 'inbound' },
+    details: { supplier: '', reference: 'DEMO', receivedOn: today, batch: '', note: '' }, savedAt: Date.now(),
+  }, previewProduct) : demo ? undefined : currentReceipt
   const productOptions = products
+    .slice()
     .sort((a, b) => (productCategoryOrder.get(a.category) ?? productCategoryOrder.size) - (productCategoryOrder.get(b.category) ?? productCategoryOrder.size) || a.category.localeCompare(b.category))
     .map(product => ({
       value: product.stockId, label: product.name, suffix: product.sku, group: product.category,
@@ -87,16 +100,21 @@ export function NewMovement({ warehouse, deliveries, initialSku, initialBin, ini
   const hasSource = type !== 'inbound'
   const hasDestination = type !== 'outbound'
   const hasValidQuantity = Number.isSafeInteger(amount) && amount > 0
-  const quantityError = quantity && !hasValidQuantity ? 'Enter a whole quantity greater than zero.' : hasSource && fromBin && amount > available ? `Only ${units(available)} available in ${source}.` : undefined
-  const binError = hasSource && hasDestination && source && source === destination ? 'Choose a different destination bin.' : hasDestination && toBin && amount > toBin.room ? `Only ${units(toBin.room)} fit in ${destination}.` : ''
+  const quantityError = demo === 'Invalid quantity' || (quantity && !hasValidQuantity) ? 'Enter a whole quantity greater than zero.' : hasSource && fromBin && amount > available ? `Only ${units(available)} available in ${source}.` : undefined
+  const binError = demo === 'Bin capacity exceeded' ? 'Stock won’t fit in the selected bin.' : hasSource && hasDestination && source && source === destination ? 'Choose a different destination bin.' : hasDestination && toBin && amount > toBin.room ? `Only ${units(toBin.room)} fit in ${destination}.` : ''
   const needsReference = type === 'outbound' && !reference.trim()
-  const referenceError = needsReference && (hasEditedReference || Boolean(product && fromBin && quantity)) ? 'Add an order or shipment reference' : undefined
+  const referenceError = demo === 'Missing reference' ? 'Add an order or shipment reference' : needsReference && (hasEditedReference || Boolean(product && fromBin && quantity)) ? 'Add an order or shipment reference' : undefined
   const errorCount = [quantityError, binError, referenceError].filter(Boolean).length
   const canSave = Boolean(product && hasValidQuantity && !needsReference && !quantityError && !binError && (!hasSource || fromBin) && (!hasDestination || toBin))
-  const sourceOptions = bins.filter(bin => (bin.balances.get(sku) ?? 0) > 0).map(bin => ({ value: bin.id, label: bin.id, description: `${units(bin.balances.get(sku) ?? 0)} available` }))
-  const destinationOptions = bins.filter(bin => bin.id !== source && bin.room > 0).map(bin => ({ value: bin.id, label: bin.id, description: `${bin.used} / ${BIN_CAPACITY} used` }))
+  const sourceOptions = bins.filter(bin => (bin.balances.get(sku) ?? 0) > 0).map(bin => ({
+    value: bin.id, label: bin.id, group: `Zone ${bin.id[0]}`, description: `${units(bin.balances.get(sku) ?? 0)} available`,
+  }))
+  const destinationOptions = bins.filter(bin => bin.id !== source && bin.room > 0).map(bin => ({
+    value: bin.id, label: bin.id, group: `Zone ${bin.id[0]}`, description: `${bin.used} / ${BIN_CAPACITY} used`,
+  }))
 
   function submit() {
+    if (demo) { resetDemo(); return }
     if (!product || !canSave || isSaving || receipt) return
     setError('')
     setIsSaving(true)
@@ -131,6 +149,7 @@ export function NewMovement({ warehouse, deliveries, initialSku, initialBin, ini
   }
 
   function undo() {
+    if (demo) { resetDemo(); return }
     if (!receipt) return
     try {
       const next = undoStockDelivery(receipt.id)
@@ -142,6 +161,7 @@ export function NewMovement({ warehouse, deliveries, initialSku, initialBin, ini
   }
 
   function recordAnother() {
+    if (demo) { resetDemo(); return }
     setReceipt(undefined); setSku(''); setQuantity(''); setSource(''); setDestination(''); setReference(''); setHasEditedReference(false); setDate(today); setNote(''); setError('')
     setHasConfirmedQuantity(false)
     requestAnimationFrame(() => document.getElementById(id)?.focus({ preventScroll: true }))
@@ -151,10 +171,10 @@ export function NewMovement({ warehouse, deliveries, initialSku, initialBin, ini
     const isSource = kind === 'From'
     const value = isSource ? source : destination
     const options = isSource ? sourceOptions : destinationOptions
-    return <div className="interaction-field">{kind} bin<Dropdown label={`${kind} bin`} leadingIcon={location} value={value}
-      placeholder="Select bin" options={options} searchPlaceholder="Search bins…" isDisabled={!product}
+    return <Dropdown hasLabel label={`${kind} bin`} leadingIcon={location} value={value}
+      placeholder="Select bin" options={options} popupSize="wide" searchPlaceholder="Search bins…" isDisabled={!product}
       emptyIcon="bins" emptyMessage={query => query ? 'No bins match your search.' : isSource ? 'This product has no stock to move.' : 'No destinations have space available.'}
-      onChange={next => { if (isSource) { setSource(next); if (next === destination) setDestination('') } else setDestination(next) }} /></div>
+      onChange={next => { if (isSource) { setSource(next); if (next === destination) setDestination('') } else setDestination(next) }} />
   }
 
   const referenceField = <InputField label="Reference" value={reference} leadingIcon={hash} placeholder={referencePlaceholders[type]} error={referenceError}
@@ -172,8 +192,8 @@ export function NewMovement({ warehouse, deliveries, initialSku, initialBin, ini
         <div className="interaction-field"><strong>Movement type</strong><Tab label="Movement type">
           {(Object.keys(movementTypeLabels) as MovementType[]).map(option => <TabButton key={option} isSelected={type === option} onClick={() => changeType(option)}>{movementTypeLabels[option]}</TabButton>)}
         </Tab></div>
-        <div className="interaction-field">Product<Dropdown variant="catalog" popupSize="wide" label="Product" value={sku} leadingIcon={product ? productCategoryIcons.get(product.category) ?? packageIcon : packageIcon} placeholder="Select product" searchPlaceholder={productSearchPlaceholder} options={productOptions}
-          emptyIcon="products" emptyMessage={() => 'No matching products.'} onChange={value => { if (value !== sku) { setSku(value); setSource(''); setDestination(''); setError('') } }} /></div>
+        <Dropdown hasLabel variant="catalog" popupSize="wide" label="Product" value={sku} leadingIcon={product ? productCategoryIcons.get(product.category) ?? packageIcon : packageIcon} placeholder="Select product" searchPlaceholder={productSearchPlaceholder} options={productOptions}
+          emptyIcon="products" emptyMessage={() => 'No matching products.'} onChange={value => { if (value !== sku) { setSku(value); setSource(''); setDestination(''); setError('') } }} />
         <div className="interaction-grid interaction-grid--two">
           <InputField label="Quantity" type="number" min={1} step={1} placeholder="0 units" value={quantity} error={quantityError || undefined}
             helper={hasSource && fromBin ? `${units(available)} available in ${source}` : undefined} onChange={event => setQuantity(event.target.value)}

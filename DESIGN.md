@@ -82,6 +82,8 @@ Use equal top and bottom padding on `EmptyState` itself. Default uses the 48 px 
 
 Use `size="default"` in full pages and spacious sections. Select the named `illustration` from `emptyIllustrations.ts` and use its shared animation, which honors `prefers-reduced-motion`. Movement lists use `movements`, and the movement chart uses `chart`. Report any new flow that needs an icon or illustration design. [Figma Default](https://www.figma.com/design/7mKvYS6GfWwRv0NcpUxYGz/T01---Ui-Deep-Dive---Tea-A--D?node-id=9323-21252) · [Figma illustration library](https://www.figma.com/design/7mKvYS6GfWwRv0NcpUxYGz/T01---Ui-Deep-Dive---Tea-A--D?node-id=10955-64915)
 
+Use `illustration="error"` for a section that could not load. This variant uses 32 px vertical padding and announces the error. Pass the actions for that section through `actions`. [Figma section error](https://www.figma.com/design/7mKvYS6GfWwRv0NcpUxYGz/T01---Ui-Deep-Dive---Tea-A--D?node-id=9361-72570)
+
 ## Responsive Rules
 
 The primary design is desktop at 1440px. Complete and obtain approval for desktop before starting mobile. Mobile breakpoints and behavior are not yet specified here; derive them from the approved desktop design and flag decisions or missing interactions for review.

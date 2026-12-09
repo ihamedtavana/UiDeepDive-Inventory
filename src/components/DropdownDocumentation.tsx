@@ -64,7 +64,7 @@ export function DropdownDocumentation() {
         </SectionCard>
 
         <SectionCard className="docs-section" id="items" tabIndex={-1} aria-labelledby="dropdown-properties-title">
-          <SectionCardTitle headingId="dropdown-properties-title" icon={propertiesIcon} action={<Badge>7 properties</Badge>}>Properties</SectionCardTitle>
+          <SectionCardTitle headingId="dropdown-properties-title" icon={propertiesIcon} action={<Badge>{data.properties.length} properties</Badge>}>Properties</SectionCardTitle>
           <div className="docs-section-body">
             <DesignSystemTable className="dropdown-docs-properties" label="Dropdown properties"
               headings={data.propertiesHeadings} rows={data.properties} />
@@ -72,7 +72,7 @@ export function DropdownDocumentation() {
         </SectionCard>
 
         <SectionCard className="docs-section" aria-labelledby="dropdown-states-title">
-          <SectionCardTitle headingId="dropdown-states-title" icon={propertiesIcon} action={<Badge>3 + 5 states</Badge>}>States</SectionCardTitle>
+          <SectionCardTitle headingId="dropdown-states-title" icon={propertiesIcon} action={<Badge>7 + 5 states</Badge>}>States</SectionCardTitle>
           <div className="docs-section-body">
             <DropdownPreview variant="states" />
             <DesignSystemTable className="dropdown-docs-states" label="Dropdown states"

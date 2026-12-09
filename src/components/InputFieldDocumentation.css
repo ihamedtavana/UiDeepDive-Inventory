@@ -11,20 +11,12 @@
   display: flex;
   flex-direction: column;
   gap: var(--docs-gap);
-  width: 256px;
+  width: calc(var(--global-spacing-64) * 1px);
   max-width: 100%;
   color: var(--docs-body);
 }
 
 .input-docs-preview .input-field { width: 100%; flex: none; }
-.input-docs-preview [data-state="Pressed"] input { border-color: var(--semantic-colors-border-accent-default); }
-.input-docs-preview [data-state="Disabled"] .input-field-with-icon > .input-field-icon {
-  background: var(--semantic-colors-icon-secondary-default);
-}
-.input-docs-preview [data-state="Focused"] input {
-  outline: var(--focus-ring-width) solid var(--component-focus-ring-color);
-  outline-offset: calc(var(--semantic-spacing-gap-xs) * 1px);
-}
 
 .input-field-documentation .docs-metrics > div { flex-direction: column; }
 .input-field-documentation .docs-metrics dd { order: -1; }

@@ -66,9 +66,13 @@
 .layout { display: flex; flex-direction: column; height: 100%; }
 .header, .footer { display: flex; flex: none; align-items: center; gap: var(--gap-md); padding: var(--gap-xl); }
 .header { border-bottom: 1px solid var(--border); gap: var(--gap-xl); }
-.heading { flex: 1; }
-.header p, .layout p, .layout h2, .layout h3, .layout dl, .layout dd { margin: 0; }
-.header p { color: var(--secondary); margin-bottom: var(--gap-xs); }
+.heading { display: flex; flex: 1; min-width: 0; align-items: center; gap: var(--gap-lg); }
+@media (min-width: 1024px) {
+  .panel[data-variant='drawer'] .header {
+    min-height: calc((2 * var(--semantic-spacing-padding-lg) + var(--global-spacing-10)) * 1px + 1px);
+  }
+}
+.layout p, .layout h2, .layout h3, .layout dl, .layout dd { margin: 0; }
 .header h2 { font-size: calc(var(--semantic-typography-title-md-fontsize) * 1px); line-height: calc(var(--semantic-typography-title-md-lineheight) * 1px); font-weight: var(--semantic-typography-title-md-weight); }
 .header h2:focus { outline: none; }
 .closeGlyph { font-size: calc(var(--semantic-typography-title-md-fontsize) * 1px); }
@@ -174,18 +178,8 @@
 .stats i[data-over] { background: var(--semantic-colors-data-visualization-negative); }
 
 .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-lg); padding-top: var(--gap-lg); }
-.fields label:not(:global(.dropdown-search)), .dropdownField { display: flex; flex-direction: column; gap: var(--gap-sm); min-width: 0; }
-.dropdownField :global(.dropdown-trigger) { width: 100%; height: calc(var(--global-spacing-10) * 1px); font-weight: var(--semantic-typography-label-md-regular-weight); }
-.dropdownField :global(.dropdown-trigger[aria-expanded='true']) { border-color: var(--semantic-colors-border-accent-default); }
-.fields :global(.input-field) { gap: var(--gap-md); }
-.fields :is(input, select, :global(.input-field-date)) { min-height: 40px; width: 100%; }
-.fields :global(.input-field-date) { flex-direction: row-reverse; justify-content: flex-end; gap: var(--gap-md); }
-.fields input::placeholder { color: var(--muted); }
 .fields > .note, .binPicker { grid-column: 1 / -1; }
 
-.fields :global(.input-field-with-icon) { position: relative; display: flex; align-items: center; min-width: 0; }
-.fields :global(.input-field-with-icon) > :global(.input-field-leading-icon) { position: absolute; inset-inline-start: var(--gap-lg); pointer-events: none; z-index: 1; }
-.fields :global(.input-field-with-icon.has-leading-icon) input { padding-inline-start: calc(var(--semantic-spacing-gap-3xl) * 1px); }
 .stepper:hover:not([data-invalid], :focus-within, :has(input:disabled)) { border-color: var(--semantic-colors-border-strong-subtle-default); }
 
 .binPicker { border: 1px solid var(--border); border-radius: var(--radius); background: var(--subtle); padding: var(--gap-lg); display: grid; gap: var(--gap-md); }

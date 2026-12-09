@@ -1,0 +1,220 @@
+.dashboard-content[hidden] {
+  display: none;
+}
+
+.demo-controls-layer {
+  position: fixed;
+  inset: 0;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  overflow: visible;
+  background: transparent;
+  pointer-events: none;
+}
+
+.demo-section-guide {
+  position: fixed;
+  box-sizing: border-box;
+  border: calc(var(--focus-ring-width) * 2) solid var(--semantic-colors-border-accent-default);
+  pointer-events: none;
+}
+
+.demo-controls {
+  flex: none;
+  width: max-content;
+}
+
+body:has(.demo-controls[data-floating]) {
+  --demo-panel-width: calc(var(--global-spacing-80) * 1px);
+  --demo-corner-inset: calc(var(--semantic-spacing-gap-2xl) * 1px);
+}
+
+.demo-controls[data-floating] {
+  position: fixed;
+  right: var(--demo-corner-inset);
+  bottom: var(--demo-corner-inset);
+  z-index: 10;
+}
+
+body:has(.demo-controls[data-floating]) .inventory-toast[data-placement="fixed"] {
+  inset-inline-end: calc(var(--demo-corner-inset) + var(--demo-panel-width) + var(--semantic-spacing-gap-md) * 1px);
+}
+
+.demo-controls-panel[data-anchored-popover] {
+  display: grid;
+  pointer-events: auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: var(--demo-panel-width, calc(var(--global-spacing-80) * 1px));
+  max-width: var(--popover-available-width);
+  max-height: var(--popover-available-height);
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--semantic-colors-border-primary-default);
+  border-radius: calc(var(--semantic-radius-md) * 1px);
+  color: var(--semantic-colors-text-primary-default);
+  background: var(--semantic-colors-background-surface-primary-default);
+  box-shadow: 0 calc(var(--global-shadow-sm-offsety1) * 1px) calc(var(--global-shadow-sm-radius1) * 1px) var(--global-shadow-sm-color1);
+  font-size: calc(var(--semantic-typography-label-md-default-fontsize) * 1px);
+}
+
+.demo-controls-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--semantic-spacing-gap-md) * 1px);
+  padding: calc(var(--semantic-spacing-gap-md) * 1px) calc(var(--semantic-spacing-padding-md) * 1px);
+  border-bottom: 1px solid var(--semantic-colors-border-primary-default);
+}
+
+.demo-controls-panel .demo-controls-header h2 {
+  padding: 0;
+  font-size: inherit;
+  color: var(--semantic-colors-text-primary-default);
+}
+
+.demo-controls-list {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: calc(var(--semantic-spacing-padding-md) * 1px);
+}
+
+.demo-controls-section {
+  display: grid;
+  gap: calc(var(--semantic-spacing-gap-sm) * 1px);
+}
+
+.demo-controls-section + .demo-controls-section {
+  margin-top: calc(var(--semantic-spacing-gap-lg) * 1px);
+  padding-top: calc(var(--semantic-spacing-gap-lg) * 1px);
+  border-top: 1px solid var(--semantic-colors-border-primary-default);
+}
+
+.demo-controls-panel h2,
+.demo-controls-panel h3 {
+  margin: 0;
+  padding-inline: calc(var(--semantic-spacing-padding-md) * 1px);
+  font-size: calc(var(--semantic-typography-label-sm-regular-fontsize) * 1px);
+  font-weight: var(--semantic-typography-title-md-weight);
+  color: var(--semantic-colors-text-secondary-default);
+}
+
+.demo-controls-panel h3 {
+  margin-top: calc(var(--semantic-spacing-gap-md) * 1px);
+}
+
+.demo-controls-panel fieldset {
+  min-inline-size: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.demo-controls-panel fieldset + fieldset {
+  margin-top: calc(var(--semantic-spacing-gap-md) * 1px);
+}
+
+.demo-controls-panel legend {
+  margin-bottom: calc(var(--semantic-spacing-gap-sm) * 1px);
+  padding-inline: calc(var(--semantic-spacing-padding-md) * 1px);
+  font-weight: var(--semantic-typography-title-md-weight);
+}
+
+.demo-controls-panel details[open] {
+  background: var(--semantic-colors-background-surface-secondary-default);
+  border-radius: calc(var(--semantic-radius-md) * 1px);
+}
+
+.demo-controls-panel summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: calc(var(--global-spacing-9) * 1px);
+  box-sizing: border-box;
+  gap: calc(var(--semantic-spacing-gap-md) * 1px);
+  list-style: none;
+  cursor: pointer;
+  padding: calc(var(--semantic-spacing-gap-sm) * 1px) calc(var(--semantic-spacing-padding-md) * 1px);
+  border-radius: calc(var(--semantic-radius-sm) * 1px);
+  font-weight: var(--semantic-typography-title-md-weight);
+}
+
+.demo-controls-panel summary::-webkit-details-marker {
+  display: none;
+}
+
+.demo-controls-panel summary:hover,
+.demo-controls-panel summary:focus-visible {
+  background: var(--semantic-colors-background-surface-tertiary-default);
+}
+
+.demo-group-title {
+  display: grid;
+  gap: calc(var(--semantic-spacing-gap-xs) * 1px);
+}
+
+.demo-group-title small {
+  color: var(--semantic-colors-text-secondary-default);
+  font-size: calc(var(--semantic-typography-label-sm-regular-fontsize) * 1px);
+  font-weight: var(--semantic-typography-label-md-default-weight);
+}
+
+.demo-group-chevron {
+  inline-size: calc(var(--global-spacing-4) * 1px);
+  block-size: calc(var(--global-spacing-4) * 1px);
+  flex: none;
+}
+
+.demo-controls-panel details[open] .demo-group-chevron {
+  transform: rotate(180deg);
+}
+
+.demo-controls-options {
+  display: grid;
+  gap: calc(var(--semantic-spacing-gap-xs) * 1px);
+}
+
+.demo-controls-panel details .demo-controls-options {
+  padding: 0 calc(var(--semantic-spacing-gap-sm) * 1px) calc(var(--semantic-spacing-gap-sm) * 1px);
+}
+
+.demo-controls-panel .demo-controls-option {
+  justify-content: space-between;
+  min-inline-size: 0;
+  text-align: start;
+  white-space: normal;
+  padding-block: calc(var(--semantic-spacing-gap-sm) * 1px);
+}
+
+.demo-controls-panel .demo-controls-option[aria-pressed="true"] {
+  background: var(--semantic-colors-background-brand-tertiary-default);
+  color: var(--semantic-colors-text-primary-default);
+}
+
+.demo-controls-panel .demo-controls-option[aria-pressed="false"] .demo-scenario-check {
+  visibility: hidden;
+}
+
+.demo-controls-footer {
+  display: grid;
+  gap: calc(var(--semantic-spacing-gap-sm) * 1px);
+  padding: calc(var(--semantic-spacing-gap-md) * 1px) calc(var(--semantic-spacing-padding-md) * 1px);
+  border-top: 1px solid var(--semantic-colors-border-primary-default);
+}
+
+.demo-controls-footer .demo-guide-switch,
+.demo-controls-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--semantic-spacing-gap-md) * 1px);
+}
+
+.demo-controls-actions {
+  color: var(--semantic-colors-text-secondary-default);
+  font-size: calc(var(--semantic-typography-label-sm-regular-fontsize) * 1px);
+}

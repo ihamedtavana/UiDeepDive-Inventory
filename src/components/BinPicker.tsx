@@ -1,5 +1,6 @@
 import { useId, type KeyboardEvent } from 'react'
 import { Button } from './Button'
+import { useDemoScenario } from './demoScenarios'
 import { EmptyState } from './EmptyState'
 import { type StockBin, type Allocation, units } from './stockInventory'
 import styles from './AddStockPanel.module.css'
@@ -17,6 +18,7 @@ type BinPickerProps = SharedProps & ({
   allocations: Allocation[]
   remaining: number
   hasError: boolean
+  isVisible?: boolean
   isSplit: boolean
 } | {
   variant: 'documentation'
@@ -30,7 +32,10 @@ const radioDirection: Readonly<Record<string, number | undefined>> = {
 }
 
 export function BinPicker(props: BinPickerProps) {
-  const { shelf, defaultBin, bins, onSelect } = props
+  const { shelf, defaultBin, bins: availableBins, onSelect } = props
+  const pickerId = useId()
+  const [demo] = useDemoScenario('Destination bins', 'No bins available', { isVisible: props.variant !== 'documentation' && props.isVisible !== false, targetId: pickerId })
+  const bins = demo ? [] : availableBins
   const titleId = useId()
   const hintId = useId()
   const isDocumentation = props.variant === 'documentation'
@@ -55,7 +60,7 @@ export function BinPicker(props: BinPickerProps) {
     next.click()
   }
 
-  return <div role={isDocumentation ? 'radiogroup' : 'group'} aria-label={isDocumentation ? undefined : 'Destination bins'}
+  return <div id={pickerId} role={isDocumentation ? 'radiogroup' : 'group'} aria-label={isDocumentation ? undefined : 'Destination bins'}
     aria-labelledby={isDocumentation ? titleId : undefined} aria-describedby={isDocumentation ? hintId : undefined}
     aria-invalid={isDocumentation && hasError || undefined}
     className={`${styles.binPicker}${isDocumentation ? ` ${styles.binPickerDocumentation}` : ''}`}

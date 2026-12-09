@@ -1,3 +1,9 @@
+@property --empty-art-orbit-angle {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+
 .empty-state {
   display: grid;
   justify-items: center;
@@ -14,6 +20,7 @@
   gap: calc(var(--semantic-spacing-gap-lg) * 1px);
   padding-block: calc(var(--semantic-spacing-padding-md) * 1px);
 }
+.empty-state[data-illustration="error"] { padding-block: calc(var(--global-spacing-8) * 1px); }
 .empty-state-copy { display: grid; gap: calc(var(--semantic-spacing-gap-sm) * 1px); overflow-wrap: anywhere; }
 .empty-state-copy h3 {
   margin: 0;
@@ -77,6 +84,10 @@
 .empty-art-center { left: 92px; top: 44px; width: 56px; height: 56px; border-radius: calc(var(--semantic-radius-xl) * 1px); }
 .empty-art-satellite, .empty-art-center, .empty-art-report-icon { box-shadow: var(--empty-art-shadow); }
 .empty-illustration[data-type="all-good"] .empty-art-center { background: var(--semantic-colors-feedback-success-primary-background); border-color: var(--semantic-colors-feedback-success-primary-border); }
+.empty-illustration[data-kind="orbit"] {
+  --empty-art-orbit-cycle: 30s;
+  overflow: visible;
+}
 .empty-illustration[data-type="error"] .empty-art-center { background: var(--semantic-colors-feedback-error-primary-background); border-color: var(--semantic-colors-feedback-error-primary-border); }
 
 .empty-art-row {
@@ -133,10 +144,17 @@
 .empty-art-chart i { display: block; width: 14px; background: var(--empty-art-fill); border-radius: calc(var(--semantic-radius-xs) * 1px); transform-origin: center bottom; }
 .empty-art-chart i:nth-child(6) { background: var(--semantic-colors-background-brand-primary-default); }
 
-/* The first half holds the resting frame. The negative delay plays the motion immediately on mount. */
 @media (prefers-reduced-motion: no-preference) {
-  .empty-illustration[data-motion="animated"] .empty-art-orbit { animation: empty-orbit var(--empty-art-cycle) linear var(--empty-art-delay) infinite; }
-  .empty-illustration[data-motion="animated"] .empty-art-satellite { animation: empty-counter-orbit var(--empty-art-cycle) linear var(--empty-art-delay) infinite; }
+  .empty-illustration[data-motion="animated"] .empty-art-orbit {
+    animation: empty-orbit var(--empty-art-orbit-cycle) linear infinite;
+    transform: rotate(var(--empty-art-orbit-angle, 0deg));
+  }
+  /* Inherit the orbit angle so newly mounted cards stay upright at the current phase. */
+  .empty-illustration[data-motion="animated"] .empty-art-satellite {
+    transform: rotate(calc(-1 * var(--empty-art-orbit-angle, 0deg)));
+  }
+
+  /* These illustrations hold their resting frame for half the cycle. */
   .empty-illustration[data-motion="animated"] .empty-art-row--top { animation: empty-row-leave var(--empty-art-cycle) ease-in-out var(--empty-art-delay) infinite; }
   .empty-illustration[data-motion="animated"] .empty-art-row--highlighted { animation: empty-row-to-top var(--empty-art-cycle) ease-in-out var(--empty-art-delay) infinite; }
   .empty-illustration[data-motion="animated"] .empty-art-row--bottom { animation: empty-row-to-middle var(--empty-art-cycle) ease-in-out var(--empty-art-delay) infinite; }
@@ -210,12 +228,8 @@
   }
 }
 @keyframes empty-orbit {
-  0%, 50% { transform: none; }
-  100% { transform: rotate(60deg); }
-}
-@keyframes empty-counter-orbit {
-  0%, 50% { transform: none; }
-  100% { transform: rotate(-60deg); }
+  from { --empty-art-orbit-angle: 0turn; }
+  to { --empty-art-orbit-angle: 1turn; }
 }
 @keyframes empty-row-leave {
   0%, 50% { opacity: .5; transform: none; }

@@ -17,7 +17,7 @@ function renderArtwork(design: EmptyIllustrationDesign) {
         <img className="empty-art-ring" src={orbitAssets.ring} alt="" width={140} height={140} />
         <img className="empty-art-ring-inner" src={orbitAssets.dashedRing} alt="" width={116} height={116} />
         <div className="empty-art-orbit">
-          {design.satellites.map(([icon, x, y, opacity]) => <span key={icon} className="empty-art-tile empty-art-satellite" style={{ left: x, top: y, opacity }}><img src={icon} alt="" /></span>)}
+          {design.satellites.map(([icon, x, y]) => <span key={icon} className="empty-art-tile empty-art-satellite" style={{ left: x, top: y }}><img src={icon} alt="" /></span>)}
         </div>
         {orbitDots.map(([key, x, y]) => <img className="empty-art-dot" key={key} style={{ left: x, top: y }} src={orbitAssets.dot} alt="" />)}
         <span className="empty-art-tile empty-art-center"><img src={design.icon} alt="" /></span>
@@ -33,7 +33,8 @@ function renderArtwork(design: EmptyIllustrationDesign) {
 }
 
 export function EmptyIllustration({ type, motion = 'animated' }: { type: EmptyIllustrationType; motion?: 'animated' | 'static' }) {
-  return <div className="empty-illustration" data-type={type} data-motion={motion} aria-hidden="true">
-    {renderArtwork(emptyIllustrations[type])}
+  const design = emptyIllustrations[type]
+  return <div className="empty-illustration" data-type={type} data-kind={design.kind} data-motion={motion} aria-hidden="true">
+    {renderArtwork(design)}
   </div>
 }

@@ -1,8 +1,4 @@
-import graphicsCard from '../assets/raw4_0.png'
-import processor from '../assets/raw4_1.png'
-import storage from '../assets/raw4_4.png'
-import powerSupply from '../assets/raw4_5.png'
-import caseImage from '../assets/raw4_8.png'
+import { catalogProduct } from './inventoryCatalog'
 
 export const description = 'Tables list inventory records — products, movements and restock items — in rows that can be scanned and compared. A table is built from Table Section (the container with a header slot and a rows slot) and Table Column (typed cells such as Product Details, Name, Stock and Badge).'
 export const overviewNote = 'Above: the “Recent stock movements” table from the Inventory Dashboard (instance, unchanged). Source: “Table Section” and “Table Column” on the 😍 Final page.'
@@ -20,11 +16,11 @@ export const metrics = [
 export const movementHeadings = ['Product', 'Type', 'Qty', 'Date'] as const
 export const movementDate = '29 Oct 2026'
 export const movements = [
-  { name: 'GeForce RTX 4070 Super', sku: 'GPU-0104', partner: 'Atlas Components', type: 'Inbound', quantity: '+40', image: graphicsCard },
-  { name: 'Intel Core i7 14700K', sku: 'CPU-0108', partner: 'SHP-2041', type: 'Inbound', quantity: '+12', image: processor },
-  { name: '990 Pro 1TB', sku: 'STO-0102', partner: 'PcGaming Digital', type: 'Outbound', quantity: '-120', image: storage },
-  { name: 'RM850e', sku: 'PSU-0101', partner: 'Order #10482', type: 'Outbound', quantity: '-20', image: powerSupply },
-  { name: 'Lancool 216', sku: 'CAS-0102', partner: 'From WH-02', type: 'Inbound', quantity: '+20', image: caseImage },
+  { name: 'GeForce RTX 4070 Super', sku: 'GPU-0104', partner: 'Atlas Components', type: 'Inbound', quantity: '+40', image: catalogProduct('GPU-0107')!.image },
+  { name: 'Intel Core i7 14700K', sku: 'CPU-0108', partner: 'SHP-2041', type: 'Inbound', quantity: '+12', image: catalogProduct('CPU-0103')!.image },
+  { name: '990 Pro 1TB', sku: 'STO-0102', partner: 'PcGaming Digital', type: 'Outbound', quantity: '-120', image: catalogProduct('STO-0102')!.image },
+  { name: 'RM850e', sku: 'PSU-0101', partner: 'Order #10482', type: 'Outbound', quantity: '-20', image: catalogProduct('PSU-0101')!.image },
+  { name: 'Lancool 216', sku: 'CAS-0102', partner: 'From WH-02', type: 'Inbound', quantity: '+20', image: catalogProduct('CAS-0102')!.image },
 ] as const
 
 export const anatomyHeadings = ['#', 'Part', 'Details'] as const

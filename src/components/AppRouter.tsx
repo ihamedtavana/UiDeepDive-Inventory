@@ -3,6 +3,8 @@ import { App, cancelWarehouseTransition } from './App'
 import { SHELF_CATALOG } from './inventoryCatalog'
 import { dashboardPath, switchPath, warehouseById } from './warehouseCatalog'
 import { AuthExperience, authPaths } from './AuthExperience'
+import { DemoControls } from './DemoControls'
+import { isDemoControl } from './demoInteraction'
 const routeKey = (path: string) => {
   if (path === '/' || path === '/dashboard') return dashboardPath('nyc')
   if (path === '/switch-warehouse') return switchPath('nyc')
@@ -57,7 +59,7 @@ export function AppRouter({ pageLoadDelay = 0 }: { pageLoadDelay?: number } = {}
       setLocation({ path: window.location.pathname.replace(/\/$/, '') || '/', key: window.history.state?.coretechEntry ?? crypto.randomUUID(), isPop: true })
     }
     const key = (e: KeyboardEvent) => { if (e.key === 'Tab') document.documentElement.dataset.focusMode = 'keyboard' }
-    const pointer = () => { delete document.documentElement.dataset.focusMode }
+    const pointer = (event: PointerEvent) => { if (!isDemoControl(event.target)) delete document.documentElement.dataset.focusMode }
     window.addEventListener('popstate', pop)
     window.addEventListener('scroll', rememberScroll, { passive: true })
     document.addEventListener('keydown', key, true)
@@ -72,7 +74,7 @@ export function AppRouter({ pageLoadDelay = 0 }: { pageLoadDelay?: number } = {}
     }
   }, [rememberScroll])
   useEffect(() => { if (path === '/signin') navigate('/login', true); if (path === '/signup') navigate('/register', true) }, [path, navigate])
-  if (isInventoryPage) return <App path={path === '/switch-warehouse' ? pageKey : path} onNavigate={navigate} isPageLoading={isPageLoading} />
-  if (isAuthPage) return <AuthExperience path={path} onNavigate={navigate} isPageLoading={isPageLoading} />
+  if (isInventoryPage) return <><App path={path === '/switch-warehouse' ? pageKey : path} onNavigate={navigate} isPageLoading={isPageLoading} /><DemoControls key={path} /></>
+  if (isAuthPage) return <><AuthExperience path={path} onNavigate={navigate} isPageLoading={isPageLoading} /><DemoControls key={path} /></>
   return <main className="auth-page"><div><h1>Page not found</h1><a href="/login">Go to Sign In</a></div></main>
 }

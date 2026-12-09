@@ -55,12 +55,6 @@
   gap: calc(var(--semantic-spacing-gap-lg) * 1px);
 }
 .product-filter-location .interaction-field { gap: calc(var(--semantic-spacing-gap-md) * 1px); color: var(--semantic-colors-text-secondary-default); font-weight: var(--semantic-typography-label-sm-default-weight); }
-.product-filter-panel .dropdown-trigger { height: calc(var(--global-spacing-10) * 1px); font-weight: var(--semantic-typography-label-md-regular-weight); }
-.product-filter-panel .dropdown-trigger { width: 100%; justify-content: space-between; }
-.product-filter-panel .dropdown-value[data-placeholder] { color: var(--semantic-colors-text-tertiary-default); }
-.product-filter-panel .dropdown-popup { width: var(--popover-anchor-width); }
-.product-filter-panel .dropdown-menu-base { max-height: calc(var(--global-spacing-64) * 1px); overflow-y: auto; }
-.product-filter-panel .dropdown-item { flex: none; }
 .product-filter-status > .tab { width: fit-content; }
 .product-filter-panel footer { flex-wrap: wrap; }
 .product-applied-filters { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--semantic-spacing-gap-md) * 1px); }

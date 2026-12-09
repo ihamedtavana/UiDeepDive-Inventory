@@ -1,6 +1,9 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import { isDemoControl } from './demoInteraction'
+import { useDemoScenario } from './demoScenarios'
 import { AddStockDrawer } from './AddStockDrawer'
 import { Button } from './Button'
+import { OverlayHeader } from './OverlayHeader'
 import { StockCallout } from './StockCallout'
 import { StockDestination } from './StockDestination'
 import { StockProductSummary } from './StockProductSummary'
@@ -11,7 +14,7 @@ import { StockSuccess } from './StockSuccess'
 import { TabButton } from './TabButton'
 import { boxStateFor } from './StockBox'
 import { localDateValue } from './dateValues'
-import { allocateStock, readStockDeliveries, saveStockDelivery, shelfBins, stockCount, undoStockDelivery, units, UNDO_WINDOW, type StockDelivery, type StockDetails, type StockMode, type StockProduct } from './stockInventory'
+import { BIN_CAPACITY, allocateStock, readStockDeliveries, saveStockDelivery, shelfBins, stockCount, undoStockDelivery, units, UNDO_WINDOW, type StockDelivery, type StockDetails, type StockMode, type StockProduct } from './stockInventory'
 import arrow from '../assets/imgChevronRight.svg'
 import retry from '../assets/stock-refresh-ccw-01.svg'
 import addIcon from '../assets/top0_imgLeadingIcon.svg'
@@ -30,31 +33,37 @@ type AddStockPanelProps = {
 export function AddStockPanel({ product, warehouse, deliveries, onInventoryChange, onClose }: AddStockPanelProps) {
   const defaultShelf = product.defaultBin.split('-')[0]
   const [mode, setMode] = useState<StockMode>('quick')
-  const [value, setValue] = useState('0')
+  const [enteredValue, setValue] = useState('0')
   const [destination, setDestination] = useState(warehouse)
   const [shelf, setShelf] = useState(defaultShelf)
   const [selection, setSelection] = useState<string[]>([])
   const [isSplit, setIsSplit] = useState(false)
   const today = localDateValue(new Date())
   const [details, setDetails] = useState<StockDetails>(() => ({ supplier: '', reference: '', receivedOn: today, batch: '', note: '' }))
-  const [review, setReview] = useState<StockDelivery | null>(null)
-  const [receipt, setReceipt] = useState<{ delivery: StockDelivery; before: number; inventory: StockDelivery[] } | null>(null)
-  const [isSaving, setIsSaving] = useState(false)
-  const [error, setError] = useState<SaveError | null>(null)
-  const [hasUndoExpired, setHasUndoExpired] = useState(false)
+  const [currentReview, setReview] = useState<StockDelivery | null>(null)
+  const [currentReceipt, setReceipt] = useState<{ delivery: StockDelivery; before: number; inventory: StockDelivery[] } | null>(null)
+  const [isSubmitting, setIsSaving] = useState(false)
+  const [currentError, setError] = useState<SaveError | null>(null)
+  const [isUndoExpired, setHasUndoExpired] = useState(false)
   const saveTimer = useRef<number | undefined>(undefined)
   const heading = useRef<HTMLHeadingElement>(null)
   const body = useRef<HTMLDivElement>(null)
   const titleId = useId()
 
-  const isDetailed = mode === 'detailed'
-  const screen = receipt ? 'success' : review ? 'review' : 'edit'
+  const [demo, resetDemo] = useDemoScenario('Add stock', '@Quantity|Quick add|Detailed add|Over capacity|@Review|Review and confirm|Saving stock|Save failed|Bin capacity changed|@Receipt|Stock added|Undo failed|Undo expired', { scope: titleId })
+  const isReviewDemo = demo === 'Review and confirm' || demo === 'Saving stock' || demo === 'Save failed' || demo === 'Bin capacity changed'
+  const isReceiptDemo = demo === 'Stock added' || demo === 'Undo failed' || demo === 'Undo expired'
+  const isDetailed = demo ? demo === 'Detailed add' || isReviewDemo || isReceiptDemo : mode === 'detailed'
+  const isSaving = isSubmitting || demo === 'Saving stock'
+  const error: SaveError | null = demo === 'Save failed' ? 'save' : demo === 'Bin capacity changed' ? 'capacity' : demo === 'Undo failed' ? 'undo' : demo === 'Undo expired' ? 'expired' : currentError
+  const hasUndoExpired = isUndoExpired || demo === 'Undo expired'
   const targetWarehouse = isDetailed ? destination : warehouse
   const targetShelf = isDetailed ? shelf : defaultShelf
   const bins = shelfBins(deliveries, targetWarehouse, targetShelf)
   const stockId = product.stockId ?? product.sku
   const onHand = stockCount(deliveries, stockId, targetWarehouse)
   const selected = isDetailed ? selection : [product.defaultBin]
+  const value = demo === 'Over capacity' ? String(BIN_CAPACITY + 1) : isReviewDemo || isReceiptDemo ? '1' : enteredValue
   const quantity = Number(value)
   const { allocations, remaining } = allocateStock(quantity, bins, selected)
   const shownBin = bins.find(item => item.id === selected[0]) ?? bins.find(item => item.id === product.defaultBin)
@@ -62,22 +71,31 @@ export function AddStockPanel({ product, warehouse, deliveries, onInventoryChang
   const shownBinId = shownBin?.id ?? ''
   const hasOverCapacity = quantity > room && (!isDetailed || Boolean(shownBin)) && (!isSplit || remaining > 0)
   const canSubmit = quantity > 0 && remaining === 0 && (!isDetailed || details.receivedOn <= today)
-  const canConfirm = review?.allocations.every(item => item.quantity <= (bins.find(bin => bin.id === item.bin)?.room ?? 0))
+  const previewDelivery: StockDelivery | undefined = isReviewDemo || isReceiptDemo ? {
+    id: 'demo-stock', sku: stockId, warehouse: targetWarehouse, shelf: targetShelf,
+    allocations: [{ bin: shownBinId || product.defaultBin, quantity: 1 }],
+    details, savedAt: Date.now(),
+  } : undefined
+  const review = isReviewDemo ? previewDelivery : demo ? null : currentReview
+  const receipt = isReceiptDemo && previewDelivery ? { delivery: previewDelivery, before: onHand, inventory: deliveries } : demo ? null : currentReceipt
+  const screen = receipt ? 'success' : review ? 'review' : 'edit'
+  const receiptBins = receipt ? shelfBins(receipt.inventory, receipt.delivery.warehouse, receipt.delivery.shelf).map(bin => isReceiptDemo && bin.id === previewDelivery?.allocations[0].bin ? { ...bin, used: bin.used + 1 } : bin) : []
+  const canConfirm = isReviewDemo || review?.allocations.every(item => item.quantity <= (bins.find(bin => bin.id === item.bin)?.room ?? 0))
   const hasCapacityChanged = error === 'capacity' || Boolean(review && !receipt && !canConfirm)
   const boxPhase = isSaving ? 'saving' : error === 'save' ? 'error' : 'edit'
   const boxQuantity = isSplit && remaining === 0 ? (allocations[0]?.quantity ?? quantity) : quantity
 
   useLayoutEffect(() => {
     if (body.current) body.current.scrollTop = 0
-    heading.current?.focus()
+    if (!isDemoControl(document.activeElement)) heading.current?.focus()
   }, [screen])
 
   useEffect(() => () => window.clearTimeout(saveTimer.current), [])
   useEffect(() => {
-    if (!receipt) return
-    const timer = window.setTimeout(() => setHasUndoExpired(true), Math.max(0, receipt.delivery.savedAt + UNDO_WINDOW - Date.now()))
+    if (!currentReceipt) return
+    const timer = window.setTimeout(() => setHasUndoExpired(true), Math.max(0, currentReceipt.delivery.savedAt + UNDO_WINDOW - Date.now()))
     return () => window.clearTimeout(timer)
-  }, [receipt])
+  }, [currentReceipt])
 
   const resetDestination = () => { setSelection([]); setIsSplit(false); setError(null) }
   const editValue = (next: string) => {
@@ -125,13 +143,15 @@ export function AddStockPanel({ product, warehouse, deliveries, onInventoryChang
   }
 
   const submit = () => {
+    if (demo) { resetDemo(); return }
     if (review) { if (canConfirm) save(review); return }
     if (!canSubmit) return
     if (isDetailed) { setReview(draft()); setError(null) }
     else save(draft())
   }
-  const backToEdit = () => { setReview(null); setError(null) }
+  const backToEdit = () => { if (demo) { resetDemo(); return } setReview(null); setError(null) }
   const undo = () => {
+    if (demo) { resetDemo(); return }
     if (!receipt) return
     try {
       const inventory = undoStockDelivery(receipt.delivery.id)
@@ -145,6 +165,7 @@ export function AddStockPanel({ product, warehouse, deliveries, onInventoryChang
     }
   }
   const addMore = () => {
+    if (demo) { resetDemo(); return }
     setValue('0')
     setReceipt(null)
     setReview(null)
@@ -162,14 +183,12 @@ export function AddStockPanel({ product, warehouse, deliveries, onInventoryChang
     : quantity === 0 ? 'Type a quantity or pick a preset' : 'Press Enter to add'
 
   return <AddStockDrawer titleId={titleId} isBusy={isSaving} onClose={onClose}>{close => <>
-    <header className={styles.header}>
-      {screen === 'review' && <Button appearance="ghost" size="medium" isIconOnly aria-label="Back to edit" disabled={isSaving} onClick={backToEdit}><span className={styles.closeGlyph} aria-hidden="true">←</span></Button>}
-      <div className={styles.heading}><p>{screen === 'review' ? 'Add stock · Detailed' : receipt && isDetailed ? `Inventory · ${product.category}` : warehouse}</p><h2 id={titleId} ref={heading} tabIndex={-1}>{screen === 'review' ? 'Review and confirm' : receipt && isDetailed ? 'Stock added' : 'Add stock'}</h2></div>
-      <Button appearance="ghost" isIconOnly aria-label="Close Add stock" disabled={isSaving} onClick={close}><span className={styles.closeGlyph} aria-hidden="true">×</span></Button>
-    </header>
+    <OverlayHeader id={titleId} titleRef={heading} title={screen === 'review' ? 'Review and confirm' : receipt && isDetailed ? 'Stock added' : 'Add stock'}
+      leading={screen === 'review' && <Button appearance="ghost" size="medium" isIconOnly aria-label="Back to edit" disabled={isSaving} onClick={backToEdit}><span className={styles.closeGlyph} aria-hidden="true">←</span></Button>}
+      closeLabel="Close Add stock" isBusy={isSaving} onClose={close} />
     <div className={styles.body} ref={body}>
       <StockProductSummary product={product} onHand={onHand} />
-      {receipt ? <StockSuccess delivery={receipt.delivery} product={product} mode={mode} before={receipt.before} bins={shelfBins(receipt.inventory, receipt.delivery.warehouse, receipt.delivery.shelf)} canUndo={!hasUndoExpired} onUndo={undo} />
+      {receipt ? <StockSuccess delivery={receipt.delivery} product={product} mode={isDetailed ? 'detailed' : 'quick'} before={receipt.before} bins={receiptBins} canUndo={!hasUndoExpired} onUndo={undo} />
         : review ? <StockReview delivery={review} bins={bins} before={onHand} phase={isSaving ? 'saving' : error ? 'error' : 'review'} />
         : <>
           <div className={styles.modeRow}>
@@ -183,7 +202,7 @@ export function AddStockPanel({ product, warehouse, deliveries, onInventoryChang
             <StockQuantity value={value} onHand={onHand} onHandInBin={shownBin?.used ?? 0} room={room} bin={shownBinId} minimum={product.minimum} hasError={hasOverCapacity} isDisabled={isSaving} boxState={boxStateFor({ adding: boxQuantity, room: shownBin ? room : Infinity, phase: boxPhase })} onChange={editValue} onSubmit={submit} />
             <div className={styles.detailedFields} data-expanded={isDetailed} inert={!isDetailed} aria-hidden={!isDetailed || undefined}>
               <div className={styles.detailedClip}><div className={styles.detailedContent}>
-                <StockDestination warehouse={destination} shelf={shelf} defaultBin={shelf === defaultShelf ? product.defaultBin : ''} bins={bins} selected={selection} allocations={allocations} remaining={remaining} hasError={hasOverCapacity} isSplit={isSplit} onWarehouse={next => { setDestination(next); resetDestination() }} onShelf={next => { setShelf(next); resetDestination() }} onBin={selectBin} />
+                <StockDestination isVisible={isDetailed} warehouse={destination} shelf={shelf} defaultBin={shelf === defaultShelf ? product.defaultBin : ''} bins={bins} selected={selection} allocations={allocations} remaining={remaining} hasError={hasOverCapacity} isSplit={isSplit} onWarehouse={next => { setDestination(next); resetDestination() }} onShelf={next => { setShelf(next); resetDestination() }} onBin={selectBin} />
                 <StockSource details={details} latestReceivedOn={today} onChange={change => setDetails(current => ({ ...current, ...change }))} />
               </div></div>
             </div>

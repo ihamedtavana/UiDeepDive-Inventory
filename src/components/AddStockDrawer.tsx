@@ -1,5 +1,7 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import styles from './AddStockPanel.module.css'
+import { DemoLayerContext } from './demoScenarios'
+import { isDemoControl } from './demoInteraction'
 
 export function AddStockDrawer({ titleId, isBusy, children, onClose, variant = 'drawer', width = 'default', className = '', resizeKey }: { titleId: string; isBusy: boolean; children: (close: () => void) => ReactNode; onClose: () => void; variant?: 'drawer' | 'modal'; width?: 'compact' | 'default' | 'wide'; className?: string; resizeKey?: string }) {
   const dialog = useRef<HTMLDialogElement>(null)
@@ -73,10 +75,12 @@ export function AddStockDrawer({ titleId, isBusy, children, onClose, variant = '
     closeTimer.current = window.setTimeout(onClose, 240)
   }
 
-  return <dialog ref={dialog} className={`${styles.panel} ${className}`} data-stock-panel="" data-variant={variant} data-width={width} aria-modal="true" data-closing={isClosing || undefined} aria-labelledby={titleId}
+  return <dialog id={`${titleId}-demo-target`} ref={dialog} className={`${styles.panel} ${className}`} data-stock-panel="" data-variant={variant} data-width={width} aria-modal="true" data-closing={isClosing || undefined} aria-labelledby={titleId}
     onCancel={event => { event.preventDefault(); close() }}
-    onPointerDown={event => { startedOnBackdrop.current = event.target === event.currentTarget }}
+    onPointerDown={event => { if (!isDemoControl(event.target)) startedOnBackdrop.current = event.target === event.currentTarget }}
     onClick={event => { if (startedOnBackdrop.current && event.target === event.currentTarget) close() }}>
-    <div inert={isClosing} className={styles.layout}>{children(close)}</div>
+    <DemoLayerContext.Provider value={titleId}>
+      <div inert={isClosing} className={styles.layout}>{children(close)}</div>
+    </DemoLayerContext.Provider>
   </dialog>
 }

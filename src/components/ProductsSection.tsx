@@ -1,7 +1,8 @@
 import type { Period } from './dashboardPeriod'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { Badge } from './Badge'
 import { Button } from './Button'
+import { useDemoScenario } from './demoScenarios'
 import { EmptyState } from './EmptyState'
 import { FocusRing } from './FocusRing'
 import { Pagination } from './Pagination'
@@ -55,7 +56,10 @@ export function ProductsSection({ warehouse, deliveries, onAddStock, onAddProduc
     && (!values.minimum || p.stock >= Number(values.minimum))
     && (!values.maximum || p.stock <= Number(values.maximum))
     && (values.status === 'All' || p.isActive === (values.status === 'Active')))
-  const filtered = matches(advancedFilters)
+  const productsId = useId()
+  const [demo] = useDemoScenario('Products', 'No products|No matching products', { targetId: productsId })
+  const filtered = demo ? [] : matches(advancedFilters)
+  const hasProducts = demo === 'No products' ? false : demo === 'No matching products' || periodProducts.length > 0
   if (sort) filtered.sort((a, b) => {
     const left = a[sort.column]
     const right = b[sort.column]
@@ -77,7 +81,7 @@ export function ProductsSection({ warehouse, deliveries, onAddStock, onAddProduc
       : current.direction === 'ascending' ? { column, direction: 'descending' } : undefined)
     setPage(1)
   }
-  return <SectionCard className="products-section">
+  return <SectionCard id={productsId} className="products-section">
     <SectionCardTitle icon={productIcon} action={<div className="products-controls">
       <label className="product-search"><img className="icon" src={searchIcon} alt="" /><input aria-label="Search products" placeholder="Search SKU, bin…" value={query} onChange={e => { setQuery(e.target.value); setPage(1) }} /><FocusRing /></label>
       <ProductFilters filters={advancedFilters} categories={categories} locations={locations}
@@ -100,11 +104,14 @@ export function ProductsSection({ warehouse, deliveries, onAddStock, onAddProduc
         ? <ProductActions name={p.name} isActive={p.isActive} onAction={action => { const product = productsById.get(p.stockId); if (product) onProductAction(action, { ...product, isActive: p.isActive }) }} />
         : <Button isIconOnly className="more-button" aria-label={`Manage stock for ${p.name}`} aria-haspopup="dialog" onClick={() => onAddStock(p)}><span aria-hidden="true">···</span></Button>}</td></tr> })}
       </tbody></table>
-      {visible.length === 0 && <EmptyState illustration="products"
-        title={periodProducts.length ? 'No matching products' : 'No products yet'}
-        description={periodProducts.length ? 'Try a different search or change your filters.' : `Add your first product to start tracking stock in ${warehouse}.`}
-        actions={!periodProducts.length && onAddProduct && <Button hierarchy="primary" onClick={onAddProduct}>Add product</Button>} />}
-      <footer className="table-footer"><span>Showing {filtered.length ? `${(currentPage - 1) * pageSize + 1}–${Math.min(currentPage * pageSize, filtered.length)}` : '0'} of {filtered.length} products</span><Pagination label="Product pages" page={currentPage} pageCount={pageCount} pages={pages} onPageChange={setPage} /></footer>
+      {visible.length === 0 ? <EmptyState illustration={hasProducts ? 'search' : 'products'}
+        title={hasProducts ? 'No matching products' : 'No products yet'}
+        description={hasProducts ? 'Try a different search or change your filters.' : `Add your first product to start tracking stock in ${warehouse}.`}
+        actions={!hasProducts && onAddProduct && <Button hierarchy="primary" onClick={onAddProduct}>Add product</Button>} />
+        : <footer className="table-footer">
+          <span>Showing {(currentPage - 1) * pageSize + 1}–{Math.min(currentPage * pageSize, filtered.length)} of {filtered.length} products</span>
+          <Pagination label="Product pages" page={currentPage} pageCount={pageCount} pages={pages} onPageChange={setPage} />
+        </footer>}
     </div>
   </SectionCard>
 }

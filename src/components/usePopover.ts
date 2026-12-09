@@ -1,3 +1,4 @@
+import { isDemoControl } from './demoInteraction'
 import { useEffect, useRef, useState } from 'react'
 
 export function usePopover() {
@@ -8,7 +9,7 @@ export function usePopover() {
   useEffect(() => {
     if (!isOpen) return
     const onPointerDown = (event: PointerEvent) => {
-      if (event.target instanceof Node && !root.current?.contains(event.target)) setIsOpen(false)
+      if (!isDemoControl(event.target) && event.target instanceof Node && !root.current?.contains(event.target)) setIsOpen(false)
     }
     document.addEventListener('pointerdown', onPointerDown)
     return () => document.removeEventListener('pointerdown', onPointerDown)

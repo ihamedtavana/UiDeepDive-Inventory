@@ -1,11 +1,11 @@
-export const description = "Callout is the inline feedback message used across the new flows: bin capacity errors in Add Stock, the “Switched to Frankfurt Hub” confirmation, and every sign-in, OTP and password message. It has four tones, a title, an optional description and an optional action."
+export const description = "Callout displays inline feedback or a floating notification. Both styles have four tones, a title, an optional description and an optional action. Floating Callouts can include a dismiss button."
 export const overviewNote = "Examples use real titles and descriptions from the Add Stock, Warehouse Switch and Sign in screens. The Info example uses an illustrative title — real Info callouts are on SU-02 (Already registered) and SU-06 (No profile found)."
 export const contextIntro = "Where each variant is used in the screens on the 😍 Final page. Counts are instances placed in screens; “nested” means the instance sits inside another component instance."
-export const auditIntro = "Findings collected while documenting this component. Nothing has been changed in the components or tokens — these are suggestions for the team to review."
+export const auditIntro = "Findings for the team to review in the Figma component and its examples."
 
 export const metrics = [
   ["4","Tones"],
-  ["5","Component properties"],
+  ["6","Component properties"],
   ["22","Instances on the Final page"],
   ["3","Flows (Add Stock, Switch, Auth)"],
 ] as const
@@ -21,6 +21,7 @@ export const anatomy = [
 
 export const propertiesHeadings = ["Property","Type","Values","Default"]
 export const properties = [
+  ["Style","Variant","Inline · Floating","Inline"],
   ["Tone","Variant","Info · Success · Warning · Error","Info"],
   ["Title","Text","Any","“Callout title”"],
   ["Description","Text","Any","“Supporting text…”"],
@@ -75,7 +76,6 @@ export const audit = [
   ["Copy errors","A1 · Error — bin changed","Description says “@Maya …” and “… free. pick another bin” (lowercase). D5 has the clean version. Use one wording.","Error"],
   ["Token name case","Callout tokens","Info tokens are “feedback/Info/…” while others are lowercase (feedback/success/…).","Info"],
   ["Tone choice","Add Stock","“30 units won’t fit in this bin” is Error, but nothing failed — the user is warned before saving. Consider Warning.","Info"],
-  ["No dismiss","Callout","No close button option for messages that can be dismissed (e.g. “New code sent”).","Info"],
   ["Info example","Overview","The Info example title in Overview is illustrative. Real Info callouts are on SU-02 and SU-06.","Info"],
   ["Not tokenized","Preview spacing","Gaps between the examples in the preview areas (24–40 px) are fixed values on this page only. The components themselves are not affected.","Not tokenized"],
 ] as const

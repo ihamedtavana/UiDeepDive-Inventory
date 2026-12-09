@@ -1,13 +1,7 @@
-import graphicsCard from '../assets/raw4_0.webp'
-import motherboardImage from '../assets/raw0_0.webp'
-import ramImage from '../assets/raw1_0.webp'
-import cpuImage from '../assets/raw3_0.webp'
-import intelImage from '../assets/raw4_1.webp'
-import corsairRam from '../assets/raw2_0.webp'
-import storageImage from '../assets/raw4_4.webp'
-import powerImage from '../assets/raw4_5.webp'
-import caseImage from '../assets/raw4_8.webp'
-import coolingImage from '../assets/cooling-tower.png'
+import legacyCorsairImage from '../assets/raw2_0.webp?inline'
+import legacyRyzenImage from '../assets/raw3_0.webp?inline'
+import legacyIntelImage from '../assets/raw4_1.webp?inline'
+import legacyStorageImage from '../assets/raw4_4.webp?inline'
 import gpuIcon from '../assets/wh1_imgGraphicsCard.svg'
 import cpuIcon from '../assets/wh1_imgProcessor.svg'
 import motherboardIcon from '../assets/wh1_imgMotherboard.svg'
@@ -17,16 +11,28 @@ import powerIcon from '../assets/wh2_imgPowerSupply.svg'
 import caseIcon from '../assets/wh3_imgPcCase.svg'
 import coolingIcon from '../assets/wh3_imgCoolingFan.svg'
 
-export const SHELF_CATALOG = [
-  { code: 'A1', category: 'Graphics Cards', description: 'NVIDIA / AMD Series', icon: gpuIcon, prefix: 'GPU', image: graphicsCard },
-  { code: 'A2', category: 'Processors', description: 'Intel Core / AMD Ryzen', icon: cpuIcon, prefix: 'CPU', image: cpuImage },
-  { code: 'A3', category: 'Motherboards', description: 'ATX, Micro-ATX & Mini-ITX', icon: motherboardIcon, prefix: 'MBD', image: motherboardImage },
-  { code: 'B1', category: 'RAM', description: 'DDR4 & DDR5 Kits', icon: ramIcon, prefix: 'RAM', image: ramImage },
-  { code: 'B2', category: 'Storage', description: 'NVMe M.2 & SATA SSDs', icon: storageIcon, prefix: 'STO', image: storageImage },
-  { code: 'B3', category: 'Power Supplies', description: 'Modular & ATX 3.0 PSUs', icon: powerIcon, prefix: 'PSU', image: powerImage },
-  { code: 'C1', category: 'PC Cases', description: 'Mid-Tower & Full-Tower', icon: caseIcon, prefix: 'CAS', image: caseImage },
-  { code: 'C2', category: 'Cooling Systems', description: 'AIO Liquid & Air Coolers', icon: coolingIcon, prefix: 'COL', image: coolingImage },
-] as const
+const productPhotos = import.meta.glob<string>('../assets/products/*.webp', {
+  eager: true,
+  import: 'default',
+  query: '?no-inline',
+})
+
+function productPhoto(sku: string) {
+  // The Figma library provides one RGB DDR5 photo for these two Vengeance entries.
+  const photoSku = sku === 'RAM-0110' ? 'RAM-0112' : sku
+  return productPhotos[`../assets/products/${photoSku.toLowerCase()}.webp`]
+}
+
+export const SHELF_CATALOG = ([
+  { code: 'A1', category: 'Graphics Cards', description: 'NVIDIA / AMD Series', icon: gpuIcon, prefix: 'GPU' },
+  { code: 'A2', category: 'Processors', description: 'Intel Core / AMD Ryzen', icon: cpuIcon, prefix: 'CPU' },
+  { code: 'A3', category: 'Motherboards', description: 'ATX, Micro-ATX & Mini-ITX', icon: motherboardIcon, prefix: 'MBD' },
+  { code: 'B1', category: 'RAM', description: 'DDR4 & DDR5 Kits', icon: ramIcon, prefix: 'RAM' },
+  { code: 'B2', category: 'Storage', description: 'NVMe M.2 & SATA SSDs', icon: storageIcon, prefix: 'STO' },
+  { code: 'B3', category: 'Power Supplies', description: 'Modular & ATX 3.0 PSUs', icon: powerIcon, prefix: 'PSU' },
+  { code: 'C1', category: 'PC Cases', description: 'Mid-Tower & Full-Tower', icon: caseIcon, prefix: 'CAS' },
+  { code: 'C2', category: 'Cooling Systems', description: 'AIO Liquid & Air Coolers', icon: coolingIcon, prefix: 'COL' },
+] as const).map(shelf => ({ ...shelf, image: productPhoto(`${shelf.prefix}-0101`) }))
 
 const names = {
   A1: ['GeForce RTX 4090', 'GeForce RTX 4080 Super', 'GeForce RTX 4070 Ti Super', 'Radeon RX 7900 XT', 'GeForce RTX 4060 Ti', 'Radeon RX 7800 XT', 'GeForce RTX 4070 Super', 'Radeon RX 7700 XT', 'GeForce RTX 4060', 'Radeon RX 7600', 'Radeon RX 7900 XTX', 'GeForce RTX 3060'],
@@ -50,16 +56,19 @@ const initialStock: Record<string, number[]> = {
   C2: Array.from({ length: 12 }, () => 0),
 }
 
-export const INVENTORY_CATALOG = SHELF_CATALOG.flatMap(shelf => names[shelf.code].map((name, index) => ({
-  name,
-  category: shelf.category,
-  sku: `${shelf.prefix}-${String(101 + index).padStart(4, '0')}`,
-  defaultBin: `${shelf.code}-L${3 - Math.floor(index / 4)}-S${index % 4 + 1}`,
-  image: shelf.code === 'A2' && name.startsWith('Intel') ? intelImage : shelf.code === 'B1' && /Corsair|Vengeance|Dominator/.test(name) ? corsairRam : shelf.image,
-  minimum: shelf.code === 'B1' && (index === 7 || index === 10) ? 5 : 3,
-  shelf: shelf.code,
-  initial: initialStock[shelf.code][index],
-})))
+export const INVENTORY_CATALOG = SHELF_CATALOG.flatMap(shelf => names[shelf.code].map((name, index) => {
+  const sku = `${shelf.prefix}-${String(101 + index).padStart(4, '0')}`
+  return {
+    name,
+    category: shelf.category,
+    sku,
+    defaultBin: `${shelf.code}-L${3 - Math.floor(index / 4)}-S${index % 4 + 1}`,
+    image: productPhoto(sku),
+    minimum: shelf.code === 'B1' && (index === 7 || index === 10) ? 5 : 3,
+    shelf: shelf.code,
+    initial: initialStock[shelf.code][index],
+  }
+}))
 
 export function catalogProduct(sku: string) {
   return INVENTORY_CATALOG.find(product => product.sku === sku)
@@ -80,6 +89,8 @@ export type InventoryProduct = Omit<typeof INVENTORY_CATALOG[number], 'category'
 
 const productKey = 'ui-deep-core.products.v1'
 const seedProducts: InventoryProduct[] = INVENTORY_CATALOG.map(product => ({ ...product, stockId: product.sku }))
+const legacyInlinedPhotos = new Set([legacyCorsairImage, legacyRyzenImage, legacyIntelImage, legacyStorageImage])
+const legacyPhotoPath = /\/(?:raw[0-4]_[01458](?:-[\w-]+)?\.webp|cooling-tower(?:-[\w-]+)?\.png)(?:\?.*)?$/
 let cachedRaw: string | null = null
 let cachedWarehouses = new Map<string, InventoryProduct[]>()
 
@@ -104,7 +115,12 @@ export function warehouseProducts(warehouse: string) {
     const products = new Map(seedProducts.map(product => [product.stockId, product]))
     for (const change of changes[warehouse] ?? []) {
       if (change.isDeleted) products.delete(change.stockId)
-      else products.set(change.stockId, change)
+      else {
+        const image = legacyInlinedPhotos.has(change.image) || legacyPhotoPath.test(change.image)
+          ? products.get(change.stockId)?.image ?? SHELF_CATALOG.find(shelf => shelf.category === change.category)?.image ?? change.image
+          : change.image
+        products.set(change.stockId, { ...change, image })
+      }
     }
     const result = [...products.values()]
     cachedWarehouses.set(warehouse, result)

@@ -7,6 +7,7 @@ import { ChartTooltip } from './ChartTooltip'
 import { Button } from './Button'
 import { ShipmentCard, type DashboardShipment } from './ShipmentCard'
 import { Tab } from './Tab'
+import { useDemoScenario } from './demoScenarios'
 import { EmptyState } from './EmptyState'
 import { SectionCard } from './SectionCard'
 import { SectionCardTitle } from './SectionCardTitle'
@@ -41,9 +42,18 @@ const shipments: DashboardShipment[] = [
 const movementFilters = [{ label: 'All' }, { label: 'Inbound' }, { label: 'Outbound' }, { label: 'Transfer' }]
 
 export function InventoryActivity({ period, warehouse, deliveries, onOpenShipments, onOpenMovement, onViewLog, shelf }: { shelf?: string; onOpenShipments?: () => void; onOpenMovement: (receipt: MovementReceiptData) => void; onViewLog?: () => void; period: Period; warehouse: string; deliveries: StockDelivery[] }) {
+  const [isMovementExpanded, setIsMovementExpanded] = useState(true)
+  const [isShipmentsExpanded, setIsShipmentsExpanded] = useState(true)
+  const recentId = useId()
+  const chartId = useId()
+  const shipmentsId = useId()
+  const [movementDemo] = useDemoScenario('Recent stock movements', 'No movements', { isVisible: Boolean(shelf) || isMovementExpanded, targetId: recentId })
+  const [chartDemo] = useDemoScenario('Inventory movement', 'No chart data', { isVisible: !shelf && isMovementExpanded, targetId: chartId })
+  const [shipmentsDemo] = useDemoScenario('Shipments On Road', 'No shipments', { isVisible: !shelf && isShipmentsExpanded, targetId: shipmentsId })
   const rows = movementRows(deliveries, warehouse, period, { shelf })
   const periodBars = typeof period === 'string' ? [...chartData[period]] : customMovementBars(rows, period)
-  if (typeof period === 'string') {
+  if (chartDemo) periodBars.length = 0
+  if (!chartDemo && typeof period === 'string') {
     const recentTotals = periodMovementTotals(deliveries, warehouse, period)
     if (recentTotals.incoming || recentTotals.outgoing) periodBars.push({ label: 'Latest', detail: 'Latest local movements', ...recentTotals })
   }
@@ -54,16 +64,13 @@ export function InventoryActivity({ period, warehouse, deliveries, onOpenShipmen
   const peak = Math.max(5, ...periodBars.flatMap(bar => [bar.incoming, bar.outgoing]))
   const step = 10 ** Math.floor(Math.log10(peak / 5))
   const max = Math.ceil(peak / (5 * step)) * 5 * step
-  const [filter,setFilter] = useState('Inbound')
-  const [isMovementExpanded, setIsMovementExpanded] = useState(true)
-  const [isShipmentsExpanded, setIsShipmentsExpanded] = useState(true)
+  const [filter, setFilter] = useState(shelf ? 'Inbound' : 'All')
   const movementId = useId()
-  const shipmentsId = useId()
   const [dismissedTooltip,setDismissedTooltip] = useState<string | null>(null)
-  const filtered = (filter === 'All' ? rows : rows.filter(movement => movement.type === filter)).slice(0, 5)
+  const filtered = movementDemo ? [] : (filter === 'All' ? rows : rows.filter(movement => movement.type === filter)).slice(0, 5)
   const movementPreview = useListPreview(filtered, !shelf && layout === 'mobile' ? 2 : Infinity, 'movements')
-  const shipmentPreview = useListPreview(shipments, layout === 'desktop' ? Infinity : 2, 'shipments')
-  const recentMovements = <section className="recent-movements"><SectionCardTitle icon={trendIcon} action={<><Tab label="Movement type" options={movementFilters} selected={filter} onChangeSelection={setFilter} /><Button hierarchy="primary" appearance="ghost" className="accent-action" onClick={onViewLog}>View log</Button></>}>{shelf ? `Recent movements · Shelf ${shelf}` : 'Recent stock movements'}</SectionCardTitle>
+  const shipmentPreview = useListPreview(shipmentsDemo ? [] : shipments, layout === 'desktop' ? Infinity : 2, 'shipments')
+  const recentMovements = <section id={recentId} className="recent-movements"><SectionCardTitle icon={trendIcon} action={<><Tab label="Movement type" options={movementFilters} selected={filter} onChangeSelection={setFilter} /><Button hierarchy="primary" appearance="ghost" className="accent-action" onClick={onViewLog}>View log</Button></>}>{shelf ? `Recent movements · Shelf ${shelf}` : 'Recent stock movements'}</SectionCardTitle>
         <div className="table-wrap">
           <table className="data-table movements-table">
             <thead><tr><th>Product</th><th>Type</th><th>Qty</th><th>Date</th></tr></thead>
@@ -96,7 +103,7 @@ export function InventoryActivity({ period, warehouse, deliveries, onOpenShipmen
       </section>
   if (shelf) return <SectionCard className="shelf-recent-movements">{recentMovements}</SectionCard>
   return <div className={`activity-layout${isMovementExpanded && isShipmentsExpanded ? ' is-expanded' : ''}`}>
-    <SectionCard className="activity-column">
+    <SectionCard id={chartId} className="activity-column">
       <SectionCardTitle icon={chartIcon} hasChevron isExpanded={isMovementExpanded} controlsId={movementId} onToggle={() => setIsMovementExpanded(expanded => !expanded)}>Inventory movement</SectionCardTitle>
       <div id={movementId} className="section-disclosure" inert={!isMovementExpanded} aria-hidden={!isMovementExpanded || undefined}>
       <div className="section-disclosure-body">
@@ -112,8 +119,8 @@ export function InventoryActivity({ period, warehouse, deliveries, onOpenShipmen
       </div>
       </div>
     </SectionCard>
-    <SectionCard className="shipments-section"><SectionCardTitle icon={truckIcon} hasChevron isExpanded={isShipmentsExpanded} controlsId={shipmentsId} onToggle={() => setIsShipmentsExpanded(expanded => !expanded)} action={<Badge>4</Badge>}>Shipments On Road</SectionCardTitle>
-      <div id={shipmentsId} className="section-disclosure" inert={!isShipmentsExpanded} aria-hidden={!isShipmentsExpanded || undefined}><div className="section-disclosure-body"><div id={shipmentPreview.listId} className="shipments-content">{shipments.length ? <><div className="shipments-summary"><span>3 Active　/　1 Delivered</span><Button hierarchy="primary" appearance="ghost" className="accent-action" onClick={onOpenShipments}>View All</Button></div>{shipmentPreview.items.map(shipment => <ShipmentCard key={shipment.id} shipment={shipment} />)}{shipmentPreview.toggle}</> : <div className="empty-state-region"><EmptyState illustration="shipments" title="No shipments on the road" /></div>}</div></div></div>
+    <SectionCard className="shipments-section"><SectionCardTitle icon={truckIcon} hasChevron isExpanded={isShipmentsExpanded} controlsId={shipmentsId} onToggle={() => setIsShipmentsExpanded(expanded => !expanded)} action={<Badge>{shipmentsDemo ? 0 : 4}</Badge>}>Shipments On Road</SectionCardTitle>
+      <div id={shipmentsId} className="section-disclosure" inert={!isShipmentsExpanded} aria-hidden={!isShipmentsExpanded || undefined}><div className="section-disclosure-body"><div id={shipmentPreview.listId} className="shipments-content">{!shipmentsDemo && shipments.length ? <><div className="shipments-summary"><span>3 Active　/　1 Delivered</span><Button hierarchy="primary" appearance="ghost" className="accent-action" onClick={onOpenShipments}>View All</Button></div>{shipmentPreview.items.map(shipment => <ShipmentCard key={shipment.id} shipment={shipment} />)}{shipmentPreview.toggle}</> : <div className="empty-state-region"><EmptyState illustration="shipments" title="No shipments on the road" /></div>}</div></div></div>
     </SectionCard>
   </div>
 }

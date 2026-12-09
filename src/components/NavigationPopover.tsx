@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type RefObject } from 'react'
 import { Avatar } from './Avatar'
 import { Badge } from './Badge'
 import { Button } from './Button'
+import { useDemoScenario } from './demoScenarios'
 import { EmptyState } from './EmptyState'
 import { Tab } from './Tab'
 import { useAnchoredPopover } from './useAnchoredPopover'
@@ -26,7 +27,9 @@ const accountActions = [
 type Props = { id: string; anchor: RefObject<HTMLButtonElement | null>; panel: NavigationPanel; read: Set<string>; onRead: (ids: string[]) => void; onClose: () => void }
 
 export function NavigationPopover({ id, anchor, panel, read, onRead, onClose }: Props) {
-  const [filter, setFilter] = useState('All')
+  const [currentFilter, setFilter] = useState('All')
+  const [demo] = useDemoScenario(panel === 'messages' ? 'Messages' : 'Notifications', panel === 'profile' ? '' : panel === 'messages' ? 'Empty inbox|No unread messages' : 'No notifications|No unread notifications|No mentions', { isPanel: true, targetId: id })
+  const filter = demo === 'No mentions' ? 'Mentions' : demo?.startsWith('No unread') ? 'Unread' : demo ? 'All' : currentFilter
   const heading = useRef<HTMLHeadingElement>(null)
   const popup = useRef<HTMLDivElement>(null)
   useAnchoredPopover(true, anchor, popup, 'end', 'sm')
@@ -34,8 +37,8 @@ export function NavigationPopover({ id, anchor, panel, read, onRead, onClose }: 
 
   const isMessages = panel === 'messages'
   const rows = isMessages ? demoMessages : demoNotifications
-  const unread = rows.filter(row => row.isUnread && !read.has(row.id))
-  const visible = filter === 'Unread' ? unread : filter === 'Mentions' ? rows.filter(row => 'isMention' in row && row.isMention) : rows
+  const unread = demo ? [] : rows.filter(row => row.isUnread && !read.has(row.id))
+  const visible = demo ? [] : filter === 'Unread' ? unread : filter === 'Mentions' ? rows.filter(row => 'isMention' in row && row.isMention) : rows
   const filters = [{ label: 'All' }, { label: 'Unread', value: String(unread.length) }]
   if (!isMessages) filters.push({ label: 'Mentions' })
 

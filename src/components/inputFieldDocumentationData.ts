@@ -1,13 +1,13 @@
-export const description = 'Input Field is the labelled text and select field of the side-panel forms. It is used in the Add Stock panel (warehouse, supplier, PO, batch, note) and in every Sign in / Reset password screen. It has a label, a 40px field with optional leading and trailing icons, and helper text.'
-export const source = 'All examples above are untouched instances of “Input Field” (5970:81257) with real labels from the Add Stock and Sign in screens. Only properties were set.'
+export const description = 'Input Field is the labelled 40px control for typed values in forms such as Add Stock, product management and Sign in. It supports leading and trailing icons, help text and inline errors.'
+export const source = 'The examples use the shared Input Field and follow the states of Input Field (5970:81257) in Figma.'
 export const metrics = [['6', 'States'], ['9', 'Component properties'], ['63', 'Instances on the Final page'], ['2', 'Flows (Add Stock, Auth)']] as const
 export const anatomyHeadings = ['#', 'Part', 'Layer', 'Details'] as const
 export const anatomy = [
   ['1', 'Label', 'Label', 'Label/SM-Default · text/secondary/default. Always visible above the field.'],
   ['2', 'Field', 'Field', '256×40 container · background/surface/primary/default · border/primary/default · radius/MD · Padding/MD · Gap/MD'],
-  ['3', 'Leading icon', 'Leading Icon', '16px icon (instance swap) · icon/secondary/default. On by default.'],
+  ['3', 'Leading icon', 'Leading Icon', '16px icon (instance swap) · icon/tertiary/default in Default; icon/secondary/default in Filled, Pressed, Focused, Error and Disabled.'],
   ['4', 'Value / placeholder', 'Value', 'Label/MD-Regular. text/tertiary/default when empty (placeholder), text/primary/default when filled.'],
-  ['5', 'Trailing icon', 'Trailing Icon', 'Off by default. Turned on for select fields (chevron) — the same component is used for text and select.'],
+  ['5', 'Trailing icon', 'Trailing Icon', 'Optional icon or action, such as showing a password.'],
   ['6', 'Helper text', 'Helper', 'Caption/SM-Regular · text/tertiary/default. Becomes the error message in the Error state.'],
 ] as const
 export const propertiesHeadings = ['Property', 'Type', 'Values', 'Default'] as const
@@ -22,7 +22,7 @@ export const statesHeadings = ['State', 'Field', 'Border', 'Value text', 'When']
 export const states = [
   ['Default', 'surface/primary', 'border/primary/default', 'text/tertiary (placeholder)', 'Empty field'],
   ['Filled', 'surface/primary', 'border/primary/default', 'text/primary', 'Has a value'],
-  ['Pressed', 'surface/primary', 'border/accent/default', 'text/primary', 'Pointer down — see Audit'],
+  ['Pressed', 'surface/primary', 'border/accent/default', 'text/primary', 'Pointer focus'],
   ['Focused', 'surface/primary', 'border/primary + Focus Ring', 'text/primary', 'Keyboard focus'],
   ['Error', 'surface/primary', 'feedback/error/secondary/border', 'text/primary', 'Validation failed; helper = message'],
   ['Disabled', 'surface/secondary', 'border/primary/default', 'text/tertiary', 'Not editable'],
@@ -35,7 +35,7 @@ export const tokens = [
   ['Label', 'Label/SM-Default · text/secondary/default', '12/16 Medium'],
   ['Value', 'Label/MD-Regular · text/primary or text/tertiary', '14/20 Regular'],
   ['Helper', 'Caption/SM-Regular · text/tertiary/default · feedback/error/primary/text', '12/16'],
-  ['Icons', 'icon/secondary/default', '16 px'],
+  ['Icons', 'icon/secondary/default · icon/tertiary/default', '16 px'],
 ] as const
 export const contextHeadings = ['Variant', 'Example', 'Count'] as const
 export const contextNote = 'Where each variant is used in the screens on the 😍 Final page. Counts are instances placed in screens; “nested” means the instance sits inside another component instance.'
@@ -63,7 +63,6 @@ export const accessibility = [
 export const auditHeadings = ['Finding', 'Where', 'Details', 'Severity'] as const
 export const audit = [
   ['Pressed state on an input', 'State=Pressed', 'Text inputs have no pressed state. Pressed (accent border) and Focused look almost the same. Remove Pressed or merge it with Focused.', 'Warning'],
-  ['One component, three jobs', 'Text · select · password', 'Select fields use the trailing chevron and password fields type “••••” into Value. Consider a Type property (Text / Select / Password) with a show-password toggle.', 'Info'],
   ['Leftover helper text', 'Add Stock instances', 'Many instances keep the default “Helper text” in Helper (hidden). Clear it so it never ships by accident.', 'Info'],
   ['Contrast', 'Placeholder · helper · border', 'text/tertiary 2.52:1 and border 1.19:1 (same findings as the Color and Search pages).', 'Error'],
   ['Hidden layers', 'All variants', '6 hidden layers inside the variants. Check they are needed.', 'Info'],
@@ -72,6 +71,6 @@ export const audit = [
 ] as const
 export const guidelines = [
   ['Keep the label visible above the field — it names the field for the whole form.', 'Use the placeholder as the only label.'],
-  ['Use the trailing chevron only when the field opens a list (Warehouse, Shelf).', 'Show a chevron on a free-text field.'],
+  ['Use Select when choosing from a list (Warehouse, Shelf).', 'Add a decorative chevron to imitate a select.'],
   ['Turn Show Helper off when there is nothing useful to say.', 'Leave the default “Helper text” in hidden or empty helpers.'],
 ] as const

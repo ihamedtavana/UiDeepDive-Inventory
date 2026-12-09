@@ -7,13 +7,17 @@ export function useAnchoredPopover(
   panel: RefObject<HTMLElement | null>,
   alignment: 'start' | 'end' = 'start',
   gapSize: 'xs' | 'sm' | 'md' | 'lg' = 'xs',
+  isBesideDialog = false,
+  layer?: RefObject<HTMLElement | null>,
 ) {
   useLayoutEffect(() => {
     const anchor = trigger.current
     const popup = panel.current
     if (!isOpen || !anchor || !popup) return
 
-    popup.showPopover?.()
+    const topLayer = layer?.current ?? popup
+    topLayer.showPopover?.()
+    const dialog = isBesideDialog ? anchor.closest('dialog') : null
     let frame = 0
 
     const position = () => {
@@ -28,6 +32,20 @@ export function useAnchoredPopover(
       popup.style.removeProperty('--popover-available-height')
 
       const width = popup.offsetWidth
+      const dialogBounds = dialog?.getBoundingClientRect()
+      if (dialogBounds) {
+        const leftRoom = dialogBounds.left - gap - gutter
+        const rightRoom = viewport.clientWidth - dialogBounds.right - gap - gutter
+        if (width <= Math.max(leftRoom, rightRoom)) {
+          const left = leftRoom >= rightRoom ? dialogBounds.left - width - gap : dialogBounds.right + gap
+          const top = Math.max(gutter, Math.min(bounds.top, viewport.clientHeight - popup.offsetHeight - gutter))
+          popup.style.left = `${left}px`
+          popup.style.top = `${top}px`
+          popup.style.bottom = 'auto'
+          popup.style.setProperty('--popover-available-height', `${Math.max(0, viewport.clientHeight - top - gutter)}px`)
+          return
+        }
+      }
       const below = viewport.clientHeight - bounds.bottom - gap - gutter
       const above = bounds.top - gap - gutter
       const isAbove = popup.offsetHeight > below && above > below
@@ -49,15 +67,17 @@ export function useAnchoredPopover(
     window.addEventListener('scroll', schedulePosition, true)
     const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(() => schedulePosition()) : undefined
     observer?.observe(anchor)
+    observer?.observe(popup)
+    if (dialog) observer?.observe(dialog)
 
     return () => {
       observer?.disconnect()
       cancelAnimationFrame(frame)
       window.removeEventListener('resize', schedulePosition)
       window.removeEventListener('scroll', schedulePosition, true)
-      if (popup.hidePopover && popup.matches(':popover-open')) popup.hidePopover()
+      if (topLayer.hidePopover && topLayer.matches(':popover-open')) topLayer.hidePopover()
     }
-  }, [alignment, gapSize, isOpen, panel, trigger])
+  }, [alignment, gapSize, isBesideDialog, isOpen, layer, panel, trigger])
 }
 
 export function scrollPopoverItemIntoView(item: HTMLElement, scroller: HTMLElement) {

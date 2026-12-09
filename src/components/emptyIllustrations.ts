@@ -54,7 +54,7 @@ export const emptyStateIcons = {
 
 export type EmptyStateIcon = keyof typeof emptyStateIcons
 
-type Satellite = [icon: string, x: number, y: number, opacity: number]
+type Satellite = [icon: string, x: number, y: number]
 type Illustration =
   | { kind: 'rows'; icon: string; highlight?: string }
   | { kind: 'orbit'; icon: string; satellites: Satellite[] }
@@ -69,52 +69,52 @@ export const emptyIllustrations = {
   orders: { kind: 'rows', icon: ordersReceipt },
   suppliers: { kind: 'rows', icon: suppliersBuilding07 },
   shipments: { kind: 'orbit', icon: shipmentsTruck01, satellites: [
-    [searchPackage, 42, -16, 0.55],
-    [shipmentsMap01, 97.16, 24.08, 0.8],
-    [shipmentsRoute, 76.09, 88.92, 0.9],
-    [shipmentsMarkerpin01, 7.91, 88.92, 0.6],
-    [shipmentsClock, -13.16, 24.08, 0.4],
+    [searchPackage, 42, -16],
+    [shipmentsMap01, 97.16, 24.08],
+    [shipmentsRoute, 76.09, 88.92],
+    [shipmentsMarkerpin01, 7.91, 88.92],
+    [shipmentsClock, -13.16, 24.08],
   ] },
   search: { kind: 'orbit', icon: searchSearchmd, satellites: [
-    [searchPackage, 42, -16, 0.55],
-    [searchGrid01, 92.23, 13, 0.8],
-    [searchTruck01, 92.23, 71, 0.9],
-    [searchFile04, 42, 100, 0.6],
-    [searchTag01, -8.23, 71, 0.4],
-    [searchUsers01, -8.23, 13, 0.35],
+    [searchPackage, 42, -16],
+    [searchGrid01, 92.23, 13],
+    [searchTruck01, 92.23, 71],
+    [searchFile04, 42, 100],
+    [searchTag01, -8.23, 71],
+    [searchUsers01, -8.23, 13],
   ] },
   notifications: { kind: 'orbit', icon: notificationsBell01, satellites: [
-    [notificationsPackagecheck, 42, -16, 0.55],
-    [searchTruck01, 100, 42, 0.8],
-    [notificationsAlerttriangle, 42, 100, 0.9],
-    [notificationsCheckcircle, -16, 42, 0.6],
+    [notificationsPackagecheck, 42, -16],
+    [searchTruck01, 100, 42],
+    [notificationsAlerttriangle, 42, 100],
+    [notificationsCheckcircle, -16, 42],
   ] },
   messages: { kind: 'orbit', icon: messagesMessagesquare01, satellites: [
-    [searchUsers01, 42, -16, 0.55],
-    [messagesMessagechatcircle, 100, 42, 0.8],
-    [messagesAtsign, 42, 100, 0.9],
-    [messagesSend01, -16, 42, 0.6],
+    [searchUsers01, 42, -16],
+    [messagesMessagechatcircle, 100, 42],
+    [messagesAtsign, 42, 100],
+    [messagesSend01, -16, 42],
   ] },
   'all-good': { kind: 'orbit', icon: allGoodPackagecheck, satellites: [
-    [searchPackage, 42, -16, 0.55],
-    [allGoodTrendup01, 100, 42, 0.8],
-    [allGoodCheckcircle, 42, 100, 0.9],
-    [allGoodLayersthree01, -16, 42, 0.6],
+    [searchPackage, 42, -16],
+    [allGoodTrendup01, 100, 42],
+    [allGoodCheckcircle, 42, 100],
+    [allGoodLayersthree01, -16, 42],
   ] },
   shelves: { kind: 'orbit', icon: shelvesLayersthree01, satellites: [
-    [searchPackage, 42, -16, 0.55],
-    [searchGrid01, 100, 42, 0.8],
-    [shelvesHome02, 42, 100, 0.9],
-    [binsPlus, -16, 42, 0.6],
+    [searchPackage, 42, -16],
+    [searchGrid01, 100, 42],
+    [shelvesHome02, 42, 100],
+    [binsPlus, -16, 42],
   ] },
   bins: { kind: 'bins', icon: binsPlus },
   chart: { kind: 'chart' },
   reports: { kind: 'reports', icon: reportsBarchart10 },
   error: { kind: 'orbit', icon: errorAlertcircle, satellites: [
-    [errorCloudoff, 42, -16, 0.55],
-    [errorRefreshcw01, 100, 42, 0.8],
-    [errorWifioff, 42, 100, 0.9],
-    [searchFile04, -16, 42, 0.6],
+    [errorCloudoff, 42, -16],
+    [errorRefreshcw01, 100, 42],
+    [errorWifioff, 42, 100],
+    [searchFile04, -16, 42],
   ] },
 } satisfies Record<string, Illustration>
 

@@ -2,6 +2,7 @@ import { useId, useState } from 'react'
 import { AddStockDrawer } from './AddStockDrawer'
 import { Badge } from './Badge'
 import { Button } from './Button'
+import { useDemoScenario } from './demoScenarios'
 import { EmptyState } from './EmptyState'
 import { OverlayHeader } from './OverlayHeader'
 import { ProductIdentity } from './ProductIdentity'
@@ -36,14 +37,16 @@ export function BinDetail({ warehouse, binId, deliveries, onInventoryChange, onA
   const titleId = useId()
   const [hasSaveError, setHasSaveError] = useState(false)
   const [shelf] = binId.split('-')
-  const bin = inventoryBins(deliveries, warehouse, shelf).find(item => item.id === binId)
-  if (!bin) return null
+  const currentBin = inventoryBins(deliveries, warehouse, shelf).find(item => item.id === binId)
+  const [demo, resetDemo] = useDemoScenario('Bin details', 'Empty bin|No recent movements|Default bin save failed', { scope: titleId, isVisible: Boolean(currentBin) })
+  if (!currentBin) return null
+  const bin = demo === 'Empty bin' ? { ...currentBin, used: 0, room: BIN_CAPACITY, contents: [], balances: new Map<string, number>() } : currentBin
 
   const product = warehouseProduct(warehouse, bin.product.stockId ?? bin.product.sku)
   const stock = bin.balances.get(product?.stockId ?? '') ?? 0
   const minimum = product?.minimum ?? 0
   const tone = stockTone(stock, minimum)
-  const history = movementRows(deliveries, warehouse, '90 days', { shelf, bin: binId })
+  const history = demo === 'No recent movements' ? [] : movementRows(deliveries, warehouse, '90 days', { shelf, bin: binId })
   const isDefault = product?.defaultBin === binId
   const assigned = product ? { ...product, defaultBin: binId } : null
   const incoming = product && isDefault
@@ -57,6 +60,7 @@ export function BinDetail({ warehouse, binId, deliveries, onInventoryChange, onA
   ]
 
   function setDefaultBin() {
+    if (demo) { resetDemo(); return }
     if (!product) return
     try {
       if (saveWarehouseProduct(warehouse, { ...product, defaultBin: binId, shelf })) {
@@ -109,7 +113,7 @@ export function BinDetail({ warehouse, binId, deliveries, onInventoryChange, onA
         <Button leadingIcon={isDefault ? checkIcon : starIcon} disabled={isDefault} onClick={setDefaultBin}>{isDefault ? 'Default' : 'Set as default bin'}</Button>
       </div>}
 
-      {hasSaveError && <StockCallout title="Default bin could not be saved">Try again.</StockCallout>}
+      {(hasSaveError || demo === 'Default bin save failed') && <StockCallout title="Default bin could not be saved">Try again.</StockCallout>}
 
       {bin.contents.length > 1 && <section className={`${drawer.card} ${styles.card}`}>
         <SectionCardTitle icon={packageIcon} variant="compact">Contents</SectionCardTitle>

@@ -1,3 +1,4 @@
+import { isDemoControl } from './demoInteraction'
 import { Avatar } from './Avatar'
 import { Badge } from './Badge'
 import { Breadcrumb } from './Breadcrumb'
@@ -31,7 +32,7 @@ function DashboardNavigation({ warehouse = 'New York Central', shelf, page, onOp
   const opener = useRef<HTMLButtonElement>(null)
   const id = useId()
   useEffect(() => {
-    const dismiss = (event: PointerEvent) => { if (event.target instanceof Node && !controls.current?.contains(event.target)) setPanel(undefined) }
+    const dismiss = (event: PointerEvent) => { if (!isDemoControl(event.target) && event.target instanceof Node && !controls.current?.contains(event.target)) setPanel(undefined) }
     document.addEventListener('pointerdown', dismiss)
     return () => document.removeEventListener('pointerdown', dismiss)
   }, [])
@@ -46,7 +47,7 @@ function DashboardNavigation({ warehouse = 'New York Central', shelf, page, onOp
     <nav className="breadcrumbs" aria-label="Breadcrumb"><span>{warehouse}</span><span aria-hidden="true">/</span>{shelf ? <>{!onOpenMenu && <><span>Warehouse</span><span aria-hidden="true">/</span></>}<Badge>Shelf {shelf}</Badge></> : <Badge>{page ?? 'Inventory'}</Badge>}</nav>
     <div className="top-actions">
       {!onOpenMenu && <>{movement}<span className="vertical-divider" /></>}
-      <div className="top-icons" ref={controls} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setPanel(undefined) }}>
+      <div className="top-icons" ref={controls} onBlur={event => { if (!isDemoControl(event.relatedTarget) && !event.currentTarget.contains(event.relatedTarget)) setPanel(undefined) }}>
         <Button size={onOpenMenu ? 'medium' : 'small'} isIconOnly hasBadge={demoMessages.some(item => item.isUnread && !read.has(item.id))} aria-label="Messages" aria-expanded={!onOpenMenu && panel === 'messages'} aria-controls={panel === 'messages' ? id : undefined} onClick={onOpenMenu ? undefined : event => toggle('messages', event.currentTarget)}><img className="icon" src={messages} alt="" /></Button>
         <Button size={onOpenMenu ? 'medium' : 'small'} isIconOnly hasBadge={demoNotifications.some(item => item.isUnread && !read.has(item.id))} aria-label="Notifications" aria-expanded={!onOpenMenu && panel === 'notifications'} aria-controls={panel === 'notifications' ? id : undefined} onClick={onOpenMenu ? undefined : event => toggle('notifications', event.currentTarget)}><img className="icon" src={notifications} alt="" /></Button>
         {!onOpenMenu && <Button isIconOnly aria-label="Settings"><img className="icon" src={settings} alt="" /></Button>}

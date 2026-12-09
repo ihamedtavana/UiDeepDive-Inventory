@@ -136,8 +136,9 @@ it('shows recent movements within the selected range and preserves direction fil
   render(<App />)
   const section = screen.getByRole('heading', { name: 'Recent stock movements' }).closest('section')!
   const rows = () => within(section).getAllByRole('row').slice(1)
+  expect(within(section).getByRole('radio', { name: 'All', checked: true })).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'Today' }))
-  expect(rows()).toHaveLength(2)
+  expect(rows()).toHaveLength(3)
   expect(rows().every(row => row.textContent?.includes('31 Oct 2026'))).toBe(true)
   fireEvent.click(screen.getByRole('button', { name: '90 days' }))
   expect(rows()).toHaveLength(5)

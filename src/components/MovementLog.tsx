@@ -2,6 +2,7 @@ import { useId } from 'react'
 import { AddStockDrawer } from './AddStockDrawer'
 import { Badge } from './Badge'
 import { Button } from './Button'
+import { useDemoScenario } from './demoScenarios'
 import { EmptyState } from './EmptyState'
 import { OverlayHeader } from './OverlayHeader'
 import { movementDateFormatter, movementRows } from './inventoryHistory'
@@ -11,7 +12,8 @@ import styles from './AddStockPanel.module.css'
 
 export function MovementLog({ deliveries, warehouse, period, shelf, bin, onClose }: { deliveries: StockDelivery[]; warehouse: string; period: Period; shelf?: string; bin?: string; onClose: () => void }) {
   const id = useId()
-  const rows = movementRows(deliveries, warehouse, period, { shelf, bin })
+  const [demo] = useDemoScenario('Movement log', 'No movements', { scope: id })
+  const rows = demo ? [] : movementRows(deliveries, warehouse, period, { shelf, bin })
   return <AddStockDrawer titleId={id} variant="modal" width="wide" isBusy={false} onClose={onClose}>{close => <>
     <OverlayHeader id={id} title="Stock movement log" onClose={close} />
     <div className={styles.body}>

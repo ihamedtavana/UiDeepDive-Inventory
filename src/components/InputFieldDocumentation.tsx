@@ -16,11 +16,10 @@ import checkIcon from '../assets/design-system/layout-check.svg'
 import contentIcon from '../assets/design-system/button-content.svg'
 import auditIcon from '../assets/design-system/audit.svg'
 import leadingIcon from '../assets/stock-marker-pin-01.svg'
-import chevronDown from '../assets/iconChevronDown.svg'
 
 const sections = [['Overview', 'input-overview'], ['Anatomy', 'anatomy'], ['Items', 'variants'], ['Usage', 'usage'], ['Accessibility', 'accessibility']] as const
 const tones = { Required: 'warning', Pass: 'success', Fail: 'error', Error: 'error', Warning: 'warning', Info: 'info', 'Not tokenized': 'warning' } as const satisfies Record<string, BadgeTone>
-const Preview = ({ label, placeholder, value, error, helper, hasTrailingIcon = false }: { label: string; placeholder?: string; value?: string; error?: string; helper?: string; hasTrailingIcon?: boolean }) => <InputField label={label} placeholder={placeholder} defaultValue={value} error={error} helper={helper} leadingIcon={leadingIcon} trailingIcon={hasTrailingIcon ? chevronDown : undefined} readOnly />
+const Preview = ({ label, placeholder, value, error, helper }: { label: string; placeholder?: string; value?: string; error?: string; helper?: string }) => <InputField label={label} placeholder={placeholder} defaultValue={value} error={error} helper={helper} leadingIcon={leadingIcon} readOnly />
 
 function exportInputFieldDocumentation() {
   exportDesignSystemCsv('coretech-input-field.csv', [
@@ -39,9 +38,9 @@ function exportInputFieldDocumentation() {
 
 export function InputFieldDocumentation() { return <div className="app-shell docs-shell input-field-documentation"><DesignSystemNavigation page="Input Field" /><main aria-labelledby="input-field-title"><TopNavigation variant="design-system" section="Components" page="Input Field" /><div className="docs-content" id="input-overview" tabIndex={-1}>
   <DesignSystemPageHeader title="Input Field" headingId="input-field-title" section="Components" status="In review" description={data.description} sections={sections} onExport={exportInputFieldDocumentation} />
-  <SectionCard className="docs-section" aria-labelledby="input-overview-title"><SectionCardTitle headingId="input-overview-title" icon={packageIcon} action={<Badge>Add Stock · Auth</Badge>}>Overview</SectionCardTitle><div className="docs-section-body"><div className="input-docs-preview"><div><Preview label="Supplier" value="Pars Components" helper="Helper text" /><span>Filled</span></div><div><Preview label="Batch / lot" placeholder="Optional" /><span>Default (empty)</span></div><div><Preview label="Reference / PO" value="e.g. PO-2026-0418" error="Required for supplier deliveries" /><span>Error</span></div><div><Preview label="Warehouse" value="New York Central" hasTrailingIcon /><span>Select (trailing chevron)</span></div></div><dl className="docs-metrics">{data.metrics.map(([value, label]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl><p>{data.source}</p></div></SectionCard>
+  <SectionCard className="docs-section" aria-labelledby="input-overview-title"><SectionCardTitle headingId="input-overview-title" icon={packageIcon} action={<Badge>Add Stock · Auth</Badge>}>Overview</SectionCardTitle><div className="docs-section-body"><div className="input-docs-preview"><div><Preview label="SKU" value="GPU-0101" helper="Auto-generated" /><span>Filled</span></div><div><Preview label="Batch / lot" placeholder="Optional" /><span>Default (empty)</span></div><div><Preview label="Reference / PO" placeholder="e.g. PO-2026-0418" error="Required for supplier deliveries" /><span>Error</span></div></div><dl className="docs-metrics">{data.metrics.map(([value, label]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl><p>{data.source} <a href="/designsystem/components/dropdown">See Select for option lists.</a></p></div></SectionCard>
   <SectionCard className="docs-section" id="anatomy" aria-labelledby="input-anatomy-title" tabIndex={-1}>
-    <SectionCardTitle headingId="input-anatomy-title" icon={searchIcon} action={<Badge>5 parts</Badge>}>Anatomy</SectionCardTitle>
+    <SectionCardTitle headingId="input-anatomy-title" icon={searchIcon} action={<Badge>6 parts</Badge>}>Anatomy</SectionCardTitle>
     <div className="docs-section-body">
       <DesignSystemTable className="input-docs-parts" label="Input Field anatomy" headings={data.anatomyHeadings}
         rows={data.anatomy.map(([number, part, layer, detail]) => [number, part, layer, wrapTokenPath(detail)])} rowHeadingColumn={1} />
@@ -53,10 +52,10 @@ export function InputFieldDocumentation() { return <div className="app-shell doc
     <div className="docs-section-body">
       <div className="input-docs-preview" aria-hidden="true" inert>
         {data.states.map(([state]) => (
-          <div key={state} data-state={state}>
+          <div key={state}>
             <InputField label="Label" placeholder="Value" defaultValue={state === 'Default' ? undefined : 'Value'}
               helper="Helper text" error={state === 'Error' ? 'Helper text' : undefined}
-              leadingIcon={leadingIcon} disabled={state === 'Disabled'} readOnly />
+              leadingIcon={leadingIcon} state={state} readOnly />
             <span>{state}</span>
           </div>
         ))}

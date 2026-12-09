@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import { isDemoControl } from './demoInteraction'
 import { Button } from './Button'
 import { AUTH_DEMO } from './authDemo'
 const demoEmails = [
@@ -31,7 +32,7 @@ export function AuthDemoGuide() {
   const root = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
   const id = useId()
-  useEffect(() => { if (!isOpen) return; const close = (e: PointerEvent) => { if (!root.current?.contains(e.target as Node)) setIsOpen(false) }; const escape = (e: KeyboardEvent) => { if (e.key === 'Escape') { setIsOpen(false); trigger.current?.focus() } }; document.addEventListener('pointerdown', close); document.addEventListener('keydown', escape); return () => { document.removeEventListener('pointerdown', close); document.removeEventListener('keydown', escape) } }, [isOpen])
+  useEffect(() => { if (!isOpen) return; const close = (e: PointerEvent) => { if (!isDemoControl(e.target) && !root.current?.contains(e.target as Node)) setIsOpen(false) }; const escape = (e: KeyboardEvent) => { if (e.key === 'Escape') { setIsOpen(false); trigger.current?.focus() } }; document.addEventListener('pointerdown', close); document.addEventListener('keydown', escape); return () => { document.removeEventListener('pointerdown', close); document.removeEventListener('keydown', escape) } }, [isOpen])
   const copy = async (value: string) => { try { await navigator.clipboard.writeText(value); setStatus('Copied to clipboard.') } catch { setStatus('Could not copy. Select the text and copy it manually.') } }
   return <div className="auth-demo" ref={root}>
     <Button ref={trigger} aria-expanded={isOpen} aria-controls={id} onClick={() => setIsOpen(!isOpen)}>Demo guide</Button>

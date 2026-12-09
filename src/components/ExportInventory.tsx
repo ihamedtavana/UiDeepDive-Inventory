@@ -1,4 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import { useDemoScenario } from './demoScenarios'
 import { AddStockDrawer } from './AddStockDrawer'
 import { Button } from './Button'
 import { DatePicker } from './DatePicker'
@@ -59,19 +60,27 @@ export function ExportInventory({ isOpen, warehouse, period, deliveries, onBackg
   const [format, setFormat] = useState<ExportFormat>('CSV')
   const [sections, setSections] = useState<ExportSection[]>(initialSections)
   const [customRange, setCustomRange] = useState<DateRange>()
-  const [state, setState] = useState<ExportState>('configure')
-  const [job, setJob] = useState<ExportJob>()
-  const [progress, setProgress] = useState(0)
-  const [file, setFile] = useState<ExportFile>()
-  const [downloadedAt, setDownloadedAt] = useState('')
-  const [failure, setFailure] = useState('')
+  const [currentState, setState] = useState<ExportState>('configure')
+  const [currentJob, setJob] = useState<ExportJob>()
+  const [currentProgress, setProgress] = useState(0)
+  const [currentFile, setFile] = useState<ExportFile>()
+  const [currentDownloadedAt, setDownloadedAt] = useState('')
+  const [currentFailure, setFailure] = useState('')
 
+  const [demo, resetDemo] = useDemoScenario('Export inventory', 'Configuring export|Generating export|Export ready|Download started|Export failed|Download unavailable', { scope: id, isVisible: isOpen })
+  const state: ExportState = demo === 'Configuring export' ? 'configure' : demo === 'Generating export' ? 'generating' : demo === 'Export ready' || demo === 'Download unavailable' ? 'ready' : demo === 'Download started' ? 'downloaded' : demo === 'Export failed' ? 'failed' : currentState
   const isGenerating = state === 'generating'
   const isDownload = state === 'downloaded'
-  const isComplete = (state === 'ready' || isDownload) && Boolean(file)
+  const isComplete = (state === 'ready' || isDownload) && Boolean(demo || currentFile)
   const isFailed = state === 'failed'
   const isConfigure = state === 'configure' || isFailed
   const exportPeriod = customRange ?? period
+  const previewName = demo ? inventoryExportName(format, warehouse, exportPeriod) : ''
+  const job = demo ? { name: previewName, started: Date.now(), elapsed: 1000, productCount: 12, steps: ['Products', 'Packaging file'] } : currentJob
+  const file = demo && isComplete ? { name: previewName, blob: new Blob(), format, sections: sections.length } : currentFile
+  const progress = demo === 'Generating export' ? 60 : currentProgress
+  const downloadedAt = demo ? timeFormat.format(new Date()) : currentDownloadedAt
+  const failure = demo === 'Export failed' ? 'We couldn’t prepare your file. Try exporting again.' : demo === 'Download unavailable' ? 'We couldn’t start the download. Try again.' : currentFailure
   const data = isOpen && isConfigure ? exportData(warehouse, exportPeriod, deliveries) : []
   const sectionCount = `${sections.length} of ${exportSections.length} selected`
   const currentStep = job ? Math.min(job.steps.length - 1, Math.floor(progress / 100 * job.steps.length)) : 0
@@ -84,10 +93,11 @@ export function ExportInventory({ isOpen, warehouse, period, deliveries, onBackg
     if (selectAll.current) selectAll.current.indeterminate = sections.length > 0 && sections.length < exportSections.length
   }, [isOpen, sections, state])
   useEffect(() => {
-    if (isOpen && state !== 'configure') document.getElementById(id)?.focus({ preventScroll: true })
-  }, [id, isOpen, state])
+    if (isOpen && currentState !== 'configure') document.getElementById(id)?.focus({ preventScroll: true })
+  }, [id, isOpen, currentState])
 
   function run() {
+    if (demo) { resetDemo(); return }
     if (!sections.length || isGenerating) return
     setProgress(0)
     setFailure('')
@@ -122,6 +132,7 @@ export function ExportInventory({ isOpen, warehouse, period, deliveries, onBackg
   }
 
   function download() {
+    if (demo) { resetDemo(); return }
     if (!file) return
     try {
       downloadInventory(file)
@@ -134,6 +145,7 @@ export function ExportInventory({ isOpen, warehouse, period, deliveries, onBackg
   }
 
   function exportAnother() {
+    if (demo) { resetDemo(); return }
     setFile(undefined)
     setJob(undefined)
     setFailure('')

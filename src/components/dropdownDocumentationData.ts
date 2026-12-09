@@ -1,17 +1,19 @@
-export const description = "Dropdown is the compact select used in the Shelf header to switch section (“Section A”). It is made of three components: Dropdown (the trigger), Dropdown Option (one row) and Dropdown Menu Base (the open list)."
-export const overviewNote = "Examples are untouched instances of Dropdown (8446:23462) and Dropdown Menu Base (8448:24289). The first one uses the label from the Shelf screen."
+export const description = "Select is the labelled field for choosing an option in a form. It opens a Dropdown Menu Base with Dropdown Options and search where needed. The Shelf header uses a compact trigger."
+export const overviewNote = "The form control follows Select (10736:16214). The compact trigger and menu follow Dropdown (8446:23462) and Dropdown Menu Base (8448:24289)."
 export const contextIntro = "Where each variant is used in the screens on the 😍 Final page. Counts are instances placed in screens; “nested” means the instance sits inside another component instance."
-export const auditIntro = "Findings collected while documenting these components. Nothing has been changed in the components or tokens — these are suggestions for the team to review."
+export const auditIntro = "Findings from the Figma component audit."
 
 export const metrics = [
   ["3", "Components"],
-  ["3 + 5", "Trigger + option states"],
+  ["7 + 5", "Select + option states"],
   ["1", "Dropdown in screens (nested)"],
   ["0", "Menu Base instances"],
 ] as const
 
 export const anatomyHeadings = ["Component", "Part", "Details"] as const
 export const anatomy = [
+  ["Select", "Label · field · helper", "256×40 field · radius/MD · Padding/MD · Gap/MD · Label/SM-Default above the field · Caption/SM-Regular for optional help or errors"],
+  ["Select", "Leading icon · value · chevron", "16px icons · Label/MD-Regular · placeholder and icon use the tertiary tone in Default · chevron flips when Open"],
   ["Dropdown", "Trigger", "155×32 · background/surface/primary/default · border/primary/default · Radius (button token) · Padding/SM–MD · Gap/MD · Shadow/xs"],
   ["Dropdown", "Leading icon · label · chevron", "16px icon (default “plus”) · Label/MD-Default · text/primary/default · chevron flips when Open"],
   ["Dropdown Option", "Row", "32px · Padding/SM–MD · Gap/MD · Radius · optional leading icon · Label/MD-Default"],
@@ -20,6 +22,12 @@ export const anatomy = [
 
 export const propertiesHeadings = ["Component", "Property", "Type", "Values", "Default"] as const
 export const properties = [
+  ["Select", "State", "Variant", "Default · Hover · Focused · Open · Filled · Disabled · Error", "Default"],
+  ["Select", "Label / Show Label", "Text · Boolean", "Any label · true/false", "Label · true"],
+  ["Select", "Value", "Text", "Placeholder or selected value", "Select an option"],
+  ["Select", "Helper / Show Helper", "Text · Boolean", "Any help or error message · true/false", "Hidden"],
+  ["Select", "Leading Icon / Show Leading Icon", "Swap · Boolean", "Any 16px icon · true/false", "grid-01 · true"],
+  ["Select", "Show Search", "Boolean", "Search row in the open menu", "Optional"],
   ["Dropdown", "State", "Variant", "Default · Focused · Open", "Default"],
   ["Dropdown", "Label", "Text", "Any", "“Select option”"],
   ["Dropdown", "Leading Icon / Show Leading Icon", "Swap · Boolean", "Any icon · true/false", "plus · true"],
@@ -30,8 +38,17 @@ export const properties = [
 ] as const
 
 export const statesHeadings = ["State", "Background", "Text"] as const
+export const selectStates = [
+  ["Default", "surface/primary · border/primary", "text/tertiary"],
+  ["Hover", "surface/secondary · border/primary", "text/secondary (placeholder)"],
+  ["Focused", "surface/primary · border/primary + Focus Ring", "text/primary"],
+  ["Open", "surface/primary · border/accent · chevron up", "text/primary"],
+  ["Filled", "surface/primary · border/primary", "text/primary"],
+  ["Disabled", "surface/secondary · border/primary", "text/tertiary"],
+  ["Error", "surface/primary · feedback/error/secondary/border", "text/primary · feedback/error/primary/text for helper"],
+] as const
 export const states = [
-  ["Trigger · Default / Focused / Open", "surface/primary · border/primary (+ Focus Ring when Focused)", "text/primary"],
+  ...selectStates.map(([state, background, text]) => [`Select · ${state}`, background, text] as const),
   ["Option · Default", "none", "text/primary"],
   ["Option · Hover", "background/surface/primary/hover", "text/primary"],
   ["Option · Pressed", "background/surface/primary/pressed", "text/primary"],
@@ -70,17 +87,15 @@ export const auditHeadings = ["Finding", "Where", "Details", "Severity"] as cons
 export const audit = [
   ["Menu Base not used", "Dropdown Menu Base", "0 instances — the open menu in the screens is not built from it.", "Warning"],
   ["No selected option", "Dropdown Option", "There is no Selected / Checked state.", "Warning"],
-  ["Missing trigger states", "Dropdown", "No Hover, Disabled or Error state.", "Info"],
   ["Shadow on transparent rows", "Dropdown Option", "Options carry Shadow/xs but have no background (same issue as Ghost buttons).", "Info"],
   ["Token misuse", "All three", "Icon strokes use text/primary/default; the trigger borrows the Button “Radius” token.", "Warning"],
   ["Odd default icon", "Dropdown · Option", "Leading icon defaults to “plus” and is on by default.", "Info"],
-  ["Two selects", "Input Field vs Dropdown", "Input Field (with chevron) and Dropdown are both selects. Document when to use each.", "Info"],
   ["No descriptions", "All three", "None of the three has a component description.", "Info"],
   ["Not tokenized", "Preview spacing", "Gaps between the examples in the preview areas (24–40 px) are fixed values on this page only. The components themselves are not affected.", "Not tokenized"],
 ] as const
 
 export const guidelines = [
-  ["Use Dropdown for short lists (2–7 items) that switch the view in place.", "Use it inside forms — use Input Field (select) there."],
+  ["Use the labelled Select in forms and the compact Dropdown for inline controls.", "Use a decorative chevron to imply a text field opens a list."],
   ["Show the current value as the label (“Section A”).", "Keep “Select option” after something is chosen."],
   ["Mark the current option in the open menu.", "Open a menu with no sign of the current choice."],
 ] as const

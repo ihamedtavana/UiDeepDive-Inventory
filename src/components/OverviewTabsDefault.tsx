@@ -1,8 +1,9 @@
 import { useDashboardLayout } from './useDashboardLayout'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { Button } from './Button'
 import { ExportInventory } from './ExportInventory'
 import { StatusToast } from './StatusToast'
+import { useDemoScenario } from './demoScenarios'
 import { SyncStatus } from './SyncStatus'
 import { Tab } from './Tab'
 import { TabButton } from './TabButton'
@@ -21,6 +22,9 @@ export function OverviewTabsDefault({ period, onSelect, warehouse, deliveries = 
   const [isSyncing, setIsSyncing] = useState(false)
   const [hasSynced, setHasSynced] = useState(false)
   const [toast, setToast] = useState<'export' | 'sync'>()
+  const syncId = useId()
+  const [demo, resetDemo] = useDemoScenario('Inventory sync', 'Syncing|Sync failed|Inventory synced|Export ready notification', { targetId: syncId })
+  const activeToast = demo === 'Inventory synced' ? 'sync' : demo === 'Export ready notification' ? 'export' : toast
   useEffect(() => () => window.clearTimeout(timer.current), [])
   const date = <div className="date-range"><img className="icon" src={calendar} alt="" /><span>{periodRangeLabel(period)}</span></div>
   const isCustom = typeof period !== 'string'
@@ -32,10 +36,11 @@ export function OverviewTabsDefault({ period, onSelect, warehouse, deliveries = 
   </Tab>
   const exportButton = <Button size="medium" className="export-button" aria-haspopup="dialog" onClick={() => setIsExportOpen(true)}><img className="icon" src={upload} alt="" />Export</Button>
   return <section className="overview-tabs" aria-label="Overview controls">
-    <div className="overview-heading"><h2>{warehouse}</h2><Button appearance="ghost" className="overview-sync-button" aria-label="Sync inventory" disabled={isSyncing} onClick={() => {
+    <div className="overview-heading"><h2>{warehouse}</h2><Button id={syncId} appearance="ghost" className="overview-sync-button" aria-label="Sync inventory" disabled={isSyncing || demo === 'Syncing'} onClick={() => {
+      if (demo) { resetDemo(); return }
       setIsSyncing(true)
       timer.current = window.setTimeout(() => { onSync?.(); setIsSyncing(false); setHasSynced(true); setToast('sync') }, 420)
-    }}><SyncStatus state={isSyncing ? 'Syncing' : 'Synced'} label={isSyncing ? undefined : hasSynced ? 'Synced just now' : 'Synced 2 min ago'} /></Button></div>
+    }}><SyncStatus state={isSyncing || demo === 'Syncing' ? 'Syncing' : demo === 'Sync failed' ? 'Failed' : 'Synced'} label={isSyncing || demo === 'Syncing' || demo === 'Sync failed' ? undefined : hasSynced ? 'Synced just now' : 'Synced 2 min ago'} /></Button></div>
     {isMobile ? <div className="overview-controls mobile-date-controls">
       <div className="mobile-date-row">{date}{exportButton}</div>
       {tabs}
@@ -44,7 +49,7 @@ export function OverviewTabsDefault({ period, onSelect, warehouse, deliveries = 
       {exportButton}
     </div>}
     <ExportInventory isOpen={isExportOpen} warehouse={warehouse} period={period} deliveries={deliveries} onClose={() => setIsExportOpen(false)} onBackgroundReady={() => setToast('export')} />
-    {toast && <StatusToast title={toast === 'export' ? 'Your export is ready' : 'Inventory synced'} description={toast === 'export' ? 'Open Export to download your file.' : `${warehouse} is up to date.`}
-      action={toast === 'export' ? 'Open export' : undefined} onAction={() => { setIsExportOpen(true); setToast(undefined) }} onDismiss={() => setToast(undefined)} />}
+    {activeToast && <StatusToast title={activeToast === 'export' ? 'Your export is ready' : 'Inventory synced'} description={activeToast === 'export' ? 'Open Export to download your file.' : `${warehouse} is up to date.`}
+      action={activeToast === 'export' ? 'Open export' : undefined} onAction={() => { if (demo) resetDemo(); setIsExportOpen(true); setToast(undefined) }} onDismiss={() => { if (demo) resetDemo(); else setToast(undefined) }} />}
   </section>
 }

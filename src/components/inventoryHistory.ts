@@ -1,18 +1,13 @@
 import { periodRange, type DateRange, type Period } from './dashboardPeriod'
 import { currentDeliveries, deliveryDate, WAREHOUSES, type Allocation, type MovementType, type StockDelivery } from './stockInventory'
 import { catalogProduct, warehouseProduct, type InventoryProduct } from './inventoryCatalog'
-import m1 from '../assets/raw4_0.webp'
-import m2 from '../assets/raw4_1.webp'
-import m3 from '../assets/raw4_4.webp'
-import m4 from '../assets/raw4_5.webp'
-import m5 from '../assets/raw4_8.webp'
 
 const dashboardRows = [
-  { name: 'GeForce RTX 4070 Super', sku: 'GPU-0107', date: '2026-10-31', partner: 'Atlas Components', type: 'Inbound', quantity: '+40', image: m1 },
-  { name: 'Intel Core i7 14700K', sku: 'CPU-0103', date: '2026-10-31', partner: 'Core Components', type: 'Inbound', quantity: '+12', image: m2 },
-  { name: '990 Pro 1TB', sku: 'STO-0102', date: '2026-10-31', partner: 'PcGaming Digital', type: 'Outbound', quantity: '-120', image: m3 },
-  { name: 'RM850e', sku: 'PSU-0101', date: '2026-10-30', partner: 'Order #10482', type: 'Outbound', quantity: '-20', image: m4 },
-  { name: 'Lancool 216', sku: 'CAS-0102', date: '2026-10-29', partner: 'From WH-02', type: 'Inbound', quantity: '+20', image: m5 },
+  { name: 'GeForce RTX 4070 Super', sku: 'GPU-0107', date: '2026-10-31', partner: 'Atlas Components', type: 'Inbound', quantity: '+40' },
+  { name: 'Intel Core i7 14700K', sku: 'CPU-0103', date: '2026-10-31', partner: 'Core Components', type: 'Inbound', quantity: '+12' },
+  { name: '990 Pro 1TB', sku: 'STO-0102', date: '2026-10-31', partner: 'PcGaming Digital', type: 'Outbound', quantity: '-120' },
+  { name: 'RM850e', sku: 'PSU-0101', date: '2026-10-30', partner: 'Order #10482', type: 'Outbound', quantity: '-20' },
+  { name: 'Lancool 216', sku: 'CAS-0102', date: '2026-10-29', partner: 'From WH-02', type: 'Inbound', quantity: '+20' },
 ]
 const firstShelfRows = [
   { sku: 'GPU-0105', date: '2026-10-29', partner: 'Atlas Components', type: 'Inbound', quantity: '+12' },
@@ -20,7 +15,7 @@ const firstShelfRows = [
   { sku: 'GPU-0107', date: '2026-10-27', partner: 'Order #10482', type: 'Outbound', quantity: '-6' },
   { sku: 'GPU-0106', date: '2026-10-26', partner: 'Order #10477', type: 'Outbound', quantity: '-9' },
   { sku: 'GPU-0112', date: '2026-10-25', partner: 'From WH-02', type: 'Inbound', quantity: '+24' },
-].map(row => ({ ...row, name: catalogProduct(row.sku)!.name, image: m1 }))
+].map(row => ({ ...row, name: catalogProduct(row.sku)!.name }))
 
 const transferHistory = [
   { reference: 'TRF-1001', sku: 'CPU-0106', date: '2026-10-28', quantity: 4, source: 'A2-L2-S2', destination: 'A2-L2-S3' },
@@ -112,7 +107,7 @@ export function movementRows(deliveries: StockDelivery[], warehouse: string, per
       name, sku: product.sku, category: product.category, image: product.image, type: row.type === 'Inbound' ? 'inbound' : 'outbound',
       quantity: Math.abs(Number(row.quantity)), date: row.date, reference: row.partner, destinations: [],
     }
-    return { ...row, name, sku: product.sku, id: `${row.sku}-${row.date}-${row.quantity}`, receipt }
+    return { ...row, name, sku: product.sku, image: product.image, id: `${row.sku}-${row.date}-${row.quantity}`, receipt }
   })
   const transfers = transferHistory.flatMap(transfer => {
     const { sku, date, quantity, reference, source, destination } = transfer

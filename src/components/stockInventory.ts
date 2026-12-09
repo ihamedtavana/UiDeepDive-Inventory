@@ -1,10 +1,5 @@
-import gpu from '../assets/raw4_0.webp'
-import motherboard from '../assets/raw0_0.webp'
-import ram1 from '../assets/raw1_0.webp'
-import ram2 from '../assets/raw2_0.webp'
-import cpu from '../assets/raw3_0.webp'
 import { warehouseCatalog as warehouses } from './warehouseCatalog'
-import { INVENTORY_CATALOG, warehouseProduct, warehouseProducts, type InventoryProduct } from './inventoryCatalog'
+import { catalogProduct, INVENTORY_CATALOG, warehouseProduct, warehouseProducts, type InventoryProduct } from './inventoryCatalog'
 import type { Period } from './dashboardPeriod'
 import { localDateValue } from './dateValues'
 
@@ -23,13 +18,8 @@ export type StockProduct = {
   minimum: number
 }
 
-export const RESTOCK_PRODUCTS: StockProduct[] = [
-  { name: 'GeForce RTX 4070 Super', category: 'Graphics Cards', sku: 'GPU-0107', defaultBin: 'A1-L2-S3', image: gpu, minimum: 3 },
-  { name: 'PRO Z790-A', category: 'Motherboards', sku: 'MBD-0104', defaultBin: 'A3-L3-S4', image: motherboard, minimum: 3 },
-  { name: 'Kingston Fury Beast RGB DDR5', category: 'RAM', sku: 'RAM-0105', defaultBin: 'B1-L2-S1', image: ram1, minimum: 3 },
-  { name: 'Corsair Vengeance RGB DDR5', category: 'RAM', sku: 'RAM-0110', defaultBin: 'B1-L1-S2', image: ram2, minimum: 3 },
-  { name: 'Ryzen 7 7800X3D', category: 'Processors', sku: 'CPU-0108', defaultBin: 'A2-L2-S4', image: cpu, minimum: 3 },
-]
+export const RESTOCK_PRODUCTS: StockProduct[] = ['GPU-0107', 'MBD-0104', 'RAM-0105', 'RAM-0110', 'CPU-0108']
+  .map(sku => catalogProduct(sku)!)
 
 export const STOCK_SHELVES = [
   { code: 'A1', category: 'Graphics Cards' },

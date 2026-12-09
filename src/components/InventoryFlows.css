@@ -7,7 +7,6 @@
 .movement-fields .interaction-grid .input-field, .movement-fields .date-picker { gap: var(--gap-md); }
 .movement-fields .interaction-field > .tab { width: fit-content; height: calc(var(--global-spacing-10) * 1px); }
 .movement-fields .tab-button { height: calc(var(--global-spacing-8) * 1px); padding-inline: var(--gap-md); }
-.movement-fields .dropdown-value[data-placeholder] { color: var(--muted); }
 .movement-preview { display: grid; gap: var(--gap-lg); }
 .movement-preview > div:first-child { min-height: calc(var(--global-spacing-6) * 1px); }
 .movement-preview-bins { display: grid; gap: var(--gap-lg); }

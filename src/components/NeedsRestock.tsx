@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import addIcon from '../assets/top0_imgLeadingIcon.svg'
 import { useListPreview } from './useListPreview'
 import { Badge } from './Badge'
 import { Button } from './Button'
+import { useDemoScenario } from './demoScenarios'
 import { EmptyState } from './EmptyState'
 import { ProductIdentity } from './ProductIdentity'
 import { SectionCardTitle } from './SectionCardTitle'
@@ -11,13 +12,14 @@ import packageSearch from '../assets/wh4_imgPackageSearch.svg'
 import { warehouseProduct, warehouseProducts } from './inventoryCatalog'
 
 type NeedsRestockProps = {
+  isVisible?: boolean
   limit?: number
   warehouse: string
   deliveries: StockDelivery[]
   onAddStock: (product: StockProduct) => void
 }
 
-export function NeedsRestock({ limit = Infinity, warehouse, deliveries, onAddStock }: NeedsRestockProps) {
+export function NeedsRestock({ isVisible = true, limit = Infinity, warehouse, deliveries, onAddStock }: NeedsRestockProps) {
   const [isShowingAll, setIsShowingAll] = useState(false)
   const rows = RESTOCK_PRODUCTS.flatMap(seed => {
     const record = warehouseProduct(warehouse, seed.sku)
@@ -32,11 +34,13 @@ export function NeedsRestock({ limit = Infinity, warehouse, deliveries, onAddSto
     const onHand = stockCount(deliveries, product.stockId, warehouse)
     return onHand < product.minimum ? [{ product, onHand, status: stockTone(onHand, product.minimum) }] : []
   })
-  const { out, low } = productSummary(deliveries, warehouse)
+  const restockId = useId()
+  const [demo, resetDemo] = useDemoScenario('Needs Restock', 'Everything is stocked|Couldn’t load the restock list', { isVisible, targetId: restockId })
+  const { out, low } = demo ? { out: 0, low: 0 } : productSummary(deliveries, warehouse)
 
   const restockRows = out + low ? (isShowingAll || limit !== Infinity || !rows.length ? [...rows, ...additionalRows] : rows) : []
   const preview = useListPreview(restockRows, limit, 'restock items')
-  return <section className={limit === Infinity ? 'needs-restock' : 'needs-restock section-card'}>
+  return <section id={restockId} className={limit === Infinity ? 'needs-restock' : 'needs-restock section-card'}>
     <SectionCardTitle icon={packageSearch} action={<><Badge tone="error">{out} Out</Badge><Badge tone="warning">{low} Low</Badge>{limit === Infinity && restockRows.length > 0 && <Button hierarchy="primary" appearance="ghost" className="accent-action" aria-expanded={isShowingAll} aria-controls={preview.listId} onClick={() => setIsShowingAll(value => !value)}>{isShowingAll ? 'Show less' : 'Show All'}</Button>}</>}>Needs Restock</SectionCardTitle>
     <div className="table-wrap">
       <table className="data-table restock-table">
@@ -50,7 +54,10 @@ export function NeedsRestock({ limit = Infinity, warehouse, deliveries, onAddSto
           <td><Button className="table-action" leadingIcon={addIcon} aria-haspopup="dialog" onClick={() => onAddStock(product)}>Add stock</Button></td>
         </tr>)}</tbody>
       </table>
-      {!restockRows.length && <EmptyState illustration="all-good" title="Everything is stocked" description="No products need restocking right now." />}
+      {demo === 'Couldn’t load the restock list' ? <EmptyState illustration="error" title={demo}
+        description="Something went wrong on our side. Your data is safe — try again in a moment."
+        actions={<Button onClick={resetDemo}>Try again</Button>} />
+        : !restockRows.length && <EmptyState illustration="all-good" title="Everything is stocked" description="No products need restocking right now." />}
       {preview.toggle}
     </div>
   </section>

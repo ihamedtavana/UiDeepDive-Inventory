@@ -1,6 +1,8 @@
 import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { Button } from './Button'
+import { isDemoControl } from './demoInteraction'
 import { usePopover } from './usePopover'
+import './Dropdown.css'
 
 export type ProductAction = 'edit' | 'stock' | 'move' | 'toggle' | 'delete'
 
@@ -37,7 +39,7 @@ export function ProductActions({ name, isActive, onAction }: { name: string; isA
     buttons[next]?.focus({ preventScroll: true })
   }
 
-  return <div ref={root} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setIsOpen(false) }}>
+  return <div ref={root} onBlur={event => { if (!isDemoControl(event.relatedTarget) && !event.currentTarget.contains(event.relatedTarget)) setIsOpen(false) }}>
     <Button isIconOnly ref={trigger} className="more-button" aria-label={`Manage stock for ${name}`} aria-haspopup="menu" aria-expanded={isOpen} aria-controls={isOpen ? id : undefined}
       onClick={() => { if (isOpen) close(); else setIsOpen(true) }}><span aria-hidden="true">···</span></Button>
     {isOpen && <div className="product-action-menu" role="menu" id={id} ref={menu} aria-label={`Actions for ${name}`} style={{ top: anchor.top, right: anchor.right }} data-above={anchor.isAbove || undefined} onKeyDown={keyDown}>

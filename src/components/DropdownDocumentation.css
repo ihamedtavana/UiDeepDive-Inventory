@@ -21,11 +21,13 @@
 .dropdown-docs-preview--overview figure:first-child { min-width: 149px; }
 .dropdown-docs-preview--overview .dropdown-trigger { min-width: 109px; }
 .dropdown-docs-preview [inert] .dropdown-trigger { min-width: 155px; }
-.dropdown-docs-preview--states figure > [inert] {
+.dropdown-docs-select { width: calc(var(--global-spacing-64) * 1px); }
+.dropdown-docs-select > .dropdown { width: 100%; }
+.dropdown-docs-preview--states figure:not(.dropdown-docs-select) > [inert] {
   --dropdown-preview-focus-offset: calc(var(--semantic-spacing-gap-xs) * 1px);
   clip-path: inset(0 0 calc(-1 * (var(--dropdown-preview-focus-offset) + var(--focus-ring-width))));
 }
-.dropdown-docs-preview--states [inert] .focus-ring {
+.dropdown-docs-preview--states figure:not(.dropdown-docs-select) [inert] .focus-ring {
   inset: 0 0 calc(-1 * var(--dropdown-preview-focus-offset));
   clip-path: inset(calc(100% - var(--docs-radius)) 0 calc(-1 * var(--focus-ring-width)));
 }
