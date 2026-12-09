@@ -16,6 +16,7 @@ import { IconographyFoundation } from './components/IconographyFoundation'
 import { InputFieldDocumentation } from './components/InputFieldDocumentation'
 import { LayoutFoundation } from './components/LayoutFoundation'
 import { MapDocumentation } from './components/MapDocumentation'
+import { OverviewTabsDocumentation } from './components/OverviewTabsDocumentation'
 import { PaginationDocumentation } from './components/PaginationDocumentation'
 import { ProgressBarDocumentation } from './components/ProgressBarDocumentation'
 import { QuantityStepperDocumentation } from './components/QuantityStepperDocumentation'
@@ -73,6 +74,7 @@ const pages = new Map([
   ['/designsystem/components/date-range', DateRangeDocumentation],
   ['/designsystem/components/dropdown', DropdownDocumentation],
   ['/designsystem/components/map', MapDocumentation],
+  ['/designsystem/components/overview-tabs', OverviewTabsDocumentation],
   ['/designsystem/components/pagination', PaginationDocumentation],
   ['/designsystem/components/progress-bar', ProgressBarDocumentation],
   ['/designsystem/components/input-field', InputFieldDocumentation],

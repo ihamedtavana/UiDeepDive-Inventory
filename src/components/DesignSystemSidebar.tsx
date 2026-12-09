@@ -50,8 +50,9 @@ const pagePaths: Readonly<Record<string, string | undefined>> = {
   'Date Range': '/designsystem/components/date-range',
   'Warehouse Switcher': '/designsystem/components/warehouse-switcher',
   'Shelf Card': '/designsystem/components/shelf-card',
+  'Overview Tabs': '/designsystem/components/overview-tabs',
 }
-export type DesignSystemPage = 'Color' | 'Typography' | 'Spacing' | 'Radius' | 'Shadow' | 'Layout' | 'Iconography' | 'Button' | 'Badge' | 'Tab' | 'Search' | 'Section Card' | 'Table' | 'Pagination' | 'Progress Bar' | 'Input Field' | 'Quantity Stepper' | 'Callout' | 'Bin Picker' | 'Stock Box' | 'Shelf & Bin Card' | 'Dropdown' | 'Warehouse List Card' | 'Map' | 'Auth' | 'Sidebar' | 'Top Navigation' | 'Shipment Card' | 'Chart' | 'Date Range' | 'Warehouse Switcher' | 'Shelf Card'
+export type DesignSystemPage = 'Color' | 'Typography' | 'Spacing' | 'Radius' | 'Shadow' | 'Layout' | 'Iconography' | 'Button' | 'Badge' | 'Tab' | 'Search' | 'Section Card' | 'Table' | 'Pagination' | 'Progress Bar' | 'Input Field' | 'Quantity Stepper' | 'Callout' | 'Bin Picker' | 'Stock Box' | 'Shelf & Bin Card' | 'Dropdown' | 'Warehouse List Card' | 'Map' | 'Auth' | 'Sidebar' | 'Top Navigation' | 'Shipment Card' | 'Chart' | 'Date Range' | 'Warehouse Switcher' | 'Shelf Card' | 'Overview Tabs'
 const menus = [
   { title: 'Getting Started', isCompact: true, items: [{ label: 'Introduction', icon: intro }, { label: 'Principles', icon: principles }, { label: 'How to Use', icon: howToUse }] },
   { title: 'Foundations', items: ['Color', 'Typography', 'Spacing', 'Radius', 'Shadow', 'Layout', 'Iconography'].map((label, index) => ({ label, detail: `F${index + 1}`, status: 'success' as const })) },

@@ -35,6 +35,7 @@ export default defineConfig({
         fileURLToPath(new URL('./designsystem/components/date-range.html', import.meta.url)),
         fileURLToPath(new URL('./designsystem/components/warehouse-switcher.html', import.meta.url)),
         fileURLToPath(new URL('./designsystem/components/shelf-card.html', import.meta.url)),
+        fileURLToPath(new URL('./designsystem/components/overview-tabs.html', import.meta.url)),
         fileURLToPath(new URL('./designsystem/components/warehouse-list-card.html', import.meta.url)),
         fileURLToPath(new URL('./designsystem/components/map.html', import.meta.url)),
         fileURLToPath(new URL('./designsystem/components/auth.html', import.meta.url)),
