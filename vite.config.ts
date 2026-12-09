@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
+import { draftComponentDocs, draftComponentPath } from './src/components/draftComponentDocumentationData'
 
 export default defineConfig({
   plugins: [react()],
@@ -42,6 +43,8 @@ export default defineConfig({
         fileURLToPath(new URL('./designsystem/components/sidebar.html', import.meta.url)),
         fileURLToPath(new URL('./designsystem/components/top-navigation.html', import.meta.url)),
         fileURLToPath(new URL('./designsystem/components/dropdown.html', import.meta.url)),
+        ...draftComponentDocs.map(({ slug }) =>
+          fileURLToPath(new URL(`.${draftComponentPath(slug)}.html`, import.meta.url))),
       ],
     },
   },

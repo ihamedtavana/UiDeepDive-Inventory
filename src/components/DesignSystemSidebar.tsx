@@ -4,6 +4,7 @@ import { Search } from './Search'
 import { SectionCard } from './SectionCard'
 import { SidebarMenuButton } from './SidebarMenuButton'
 import { StatusBadge } from './StatusBadge'
+import { draftComponentDocs, draftComponentPath, type DraftComponentName } from './draftComponentDocumentationData'
 import logo from '../assets/design-system/logo.svg'
 import toggle from '../assets/design-system/sidebar-toggle.svg'
 import search from '../assets/design-system/search-small.svg'
@@ -51,13 +52,14 @@ const pagePaths: Readonly<Record<string, string | undefined>> = {
   'Warehouse Switcher': '/designsystem/components/warehouse-switcher',
   'Shelf Card': '/designsystem/components/shelf-card',
   'Overview Tabs': '/designsystem/components/overview-tabs',
+  ...Object.fromEntries(draftComponentDocs.map(({ name, slug }) => [name, draftComponentPath(slug)])),
 }
-export type DesignSystemPage = 'Color' | 'Typography' | 'Spacing' | 'Radius' | 'Shadow' | 'Layout' | 'Iconography' | 'Button' | 'Badge' | 'Tab' | 'Search' | 'Section Card' | 'Table' | 'Pagination' | 'Progress Bar' | 'Input Field' | 'Quantity Stepper' | 'Callout' | 'Bin Picker' | 'Stock Box' | 'Shelf & Bin Card' | 'Dropdown' | 'Warehouse List Card' | 'Map' | 'Auth' | 'Sidebar' | 'Top Navigation' | 'Shipment Card' | 'Chart' | 'Date Range' | 'Warehouse Switcher' | 'Shelf Card' | 'Overview Tabs'
+export type DesignSystemPage = DraftComponentName | 'Color' | 'Typography' | 'Spacing' | 'Radius' | 'Shadow' | 'Layout' | 'Iconography' | 'Button' | 'Badge' | 'Tab' | 'Search' | 'Section Card' | 'Table' | 'Pagination' | 'Progress Bar' | 'Input Field' | 'Quantity Stepper' | 'Callout' | 'Bin Picker' | 'Stock Box' | 'Shelf & Bin Card' | 'Dropdown' | 'Warehouse List Card' | 'Map' | 'Auth' | 'Sidebar' | 'Top Navigation' | 'Shipment Card' | 'Chart' | 'Date Range' | 'Warehouse Switcher' | 'Shelf Card' | 'Overview Tabs'
 const menus = [
   { title: 'Getting Started', isCompact: true, items: [{ label: 'Introduction', icon: intro }, { label: 'Principles', icon: principles }, { label: 'How to Use', icon: howToUse }] },
   { title: 'Foundations', items: ['Color', 'Typography', 'Spacing', 'Radius', 'Shadow', 'Layout', 'Iconography'].map((label, index) => ({ label, detail: `F${index + 1}`, status: 'success' as const })) },
   { title: 'Components', items: ['Button', 'Badge', 'Tab', 'Search', 'Section Card', 'Table', 'Pagination', 'Progress Bar', 'Sidebar', 'Top Navigation', 'Shipment Card', 'Chart', 'Date Range', 'Warehouse Switcher', 'Shelf Card', 'Overview Tabs'].map((label, index) => ({ label, detail: `C${index + 1}`, status: index < 7 ? 'success' as const : 'warning' as const })) },
-  { title: 'Feature Components', items: ['Input Field', 'Quantity Stepper', 'Callout', 'Bin Picker', 'Stock Box', 'Shelf & Bin Card', 'Dropdown', 'Warehouse List Card', 'Map', 'Auth'].map((label, index) => ({ label, detail: `N${index + 1}`, status: 'warning' as const })) },
+  { title: 'Feature Components', items: ['Input Field', 'Quantity Stepper', 'Callout', 'Bin Picker', 'Stock Box', 'Shelf & Bin Card', 'Dropdown', 'Warehouse List Card', 'Map', 'Auth', ...draftComponentDocs.map(({ name }) => name)].map((label, index) => ({ label, detail: `N${index + 1}`, status: 'warning' as const })) },
   { title: 'Patterns', isCompact: true, items: [{ label: 'Dashboard Layout', icon: dashboardLayout }, { label: 'Data Tables', icon: dataTables }, { label: 'Empty & Loading', icon: emptyLoading }] },
 ]
 const legend = [['Ready', 'success'], ['In progress', 'warning'], ['Not started', 'error']] as const

@@ -12,6 +12,8 @@ import { ChartDocumentation } from './components/ChartDocumentation'
 import { ColorFoundation } from './components/ColorFoundation'
 import { DateRangeDocumentation } from './components/DateRangeDocumentation'
 import { DropdownDocumentation } from './components/DropdownDocumentation'
+import { DraftComponentDocumentation } from './components/DraftComponentDocumentation'
+import { draftComponentDocs, draftComponentPath } from './components/draftComponentDocumentationData'
 import { IconographyFoundation } from './components/IconographyFoundation'
 import { InputFieldDocumentation } from './components/InputFieldDocumentation'
 import { LayoutFoundation } from './components/LayoutFoundation'
@@ -98,6 +100,8 @@ const pages = new Map([
   ['/designsystem/foundation/spacing', SpacingFoundation],
   ['/designsystem/foundation/typography', TypographyFoundation],
 ])
-const Page = pages.get(window.location.pathname.replace(/(?:\.html|\/)$/, '')) ?? ColorFoundation
+const pathname = window.location.pathname.replace(/(?:\.html|\/)$/, '')
+const Page = pages.get(pathname) ?? ColorFoundation
+const draft = draftComponentDocs.find(({ slug }) => draftComponentPath(slug) === pathname)
 
-createRoot(root).render(<StrictMode><Page /></StrictMode>)
+createRoot(root).render(<StrictMode>{draft ? <DraftComponentDocumentation doc={draft} /> : <Page />}</StrictMode>)
