@@ -1,6 +1,6 @@
 .shadow-foundation {
   font-family: var(--semantic-typography-fontname), sans-serif;
-  --shadow-stage-background: var(--semantic-colors-background-surface-secondary-default);
+  --shadow-stage-background: var(--semantic-colors-background-secondary);
   --shadow-gap-xs: calc(var(--semantic-spacing-gap-xs) * 1px);
 }
 

@@ -57,7 +57,7 @@
 .radius-nesting-panel {
   padding: var(--docs-padding-large);
   border-radius: calc(var(--semantic-radius-xl) * 1px);
-  background: var(--semantic-colors-background-surface-secondary-default);
+  background: var(--semantic-colors-background-secondary);
   color: var(--global-colors-neutral-600);
 }
 

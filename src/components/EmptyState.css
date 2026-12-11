@@ -46,7 +46,7 @@
   --empty-art-delay: -2s;
   --empty-art-border: var(--semantic-colors-border-primary-default);
   --empty-art-surface: var(--semantic-colors-background-surface-primary-default);
-  --empty-art-fill: var(--semantic-colors-background-surface-tertiary-default);
+  --empty-art-fill: var(--semantic-colors-background-surface-primary-pressed);
   --empty-art-shadow: 0 calc(var(--global-shadow-xs-offsety) * 1px) calc(var(--global-shadow-xs-radius) * 1px) var(--global-shadow-xs-color);
   position: relative;
   width: 240px;
@@ -60,7 +60,7 @@
   flex: none;
   width: calc(var(--global-spacing-8) * 1px);
   height: calc(var(--global-spacing-8) * 1px);
-  background: var(--semantic-colors-background-surface-secondary-default);
+  background: var(--semantic-colors-background-surface-primary-hover);
   border: 1px solid var(--semantic-colors-border-primary-default);
   border-radius: calc(var(--semantic-radius-md) * 1px);
 }
@@ -136,7 +136,7 @@
   grid-template-rows: repeat(3, 28px);
   gap: calc(var(--semantic-spacing-gap-md) * 1px);
 }
-.empty-art-bins i { background: var(--semantic-colors-background-surface-secondary-default); border: 1px dashed var(--empty-art-border); border-radius: calc(var(--semantic-radius-sm) * 1px); }
+.empty-art-bins i { background: var(--semantic-colors-background-surface-primary-hover); border: 1px dashed var(--empty-art-border); border-radius: calc(var(--semantic-radius-sm) * 1px); }
 .empty-art-bin-icon, .empty-art-report-icon { position: absolute; }
 .empty-art-bin-icon { left: 104px; top: 56px; }
 .empty-art-report-icon { left: 196px; top: 4px; }

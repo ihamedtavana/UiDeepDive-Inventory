@@ -1,5 +1,5 @@
 .shipments-workspace { display:flex; height:100%; --shipment-shadow:calc(var(--semantic-elevation-xs-offsetx)*1px) calc(var(--semantic-elevation-xs-offsety)*1px) calc(var(--semantic-elevation-xs-radius)*1px) calc(var(--semantic-elevation-xs-spread)*1px) var(--semantic-elevation-xs-color); }
-.shipment-list-panel { width:calc((var(--global-spacing-80) + var(--global-spacing-10))*1px); flex:none; display:flex; flex-direction:column; min-height:0; background:var(--semantic-colors-background-surface-secondary-default); border-right:1px solid var(--semantic-colors-border-primary-default); }
+.shipment-list-panel { width:calc((var(--global-spacing-80) + var(--global-spacing-10))*1px); flex:none; display:flex; flex-direction:column; min-height:0; background:var(--semantic-colors-background-secondary); border-right:1px solid var(--semantic-colors-border-primary-default); }
 .shipment-panel-heading { display:flex; gap:calc(var(--semantic-spacing-gap-lg)*1px); padding:calc(var(--semantic-spacing-padding-lg)*1px); flex:none; }
 .shipment-panel-heading h1 { margin:calc(var(--semantic-spacing-gap-xs)*1px) 0 0; font-size:calc(var(--semantic-typography-title-md-fontsize)*1px); line-height:calc(var(--semantic-typography-title-md-lineheight)*1px); font-weight:var(--semantic-typography-title-md-weight); }
 .shipment-panel-heading p { margin:calc(var(--semantic-spacing-gap-sm)*1px) 0 0; }
@@ -67,7 +67,7 @@
 .shipment-map-legend>span { display:flex; align-items:center; gap:calc(var(--semantic-spacing-gap-sm)*1px); }
 .shipment-map-legend i { background:var(--semantic-colors-data-visualization-brand); width:calc(var(--global-spacing-2_5)*1px); height:calc(var(--global-spacing-2_5)*1px); border-radius:calc(var(--semantic-radius-full)*1px); }
 .shipment-map-legend>span:nth-child(2) i { width:18px; height:calc(var(--global-spacing-1)*1px); border-radius:0; }
-.sidebar-menu-button:is(button) { font-family:inherit; width:100%; border:0; text-align:left; cursor:pointer; }
+.sidebar-menu-button:is(button) { font-family:inherit; width:100%; text-align:left; cursor:pointer; }
 :root[data-focus-mode="keyboard"] .shipment-list-card:focus-visible>.focus-ring { display:block; }
 @media(prefers-reduced-motion:reduce) { .shipments-workspace * { animation:none!important; transition:none!important; } }
 @media(prefers-reduced-motion:reduce) { .route-vehicle-marker--in-transit::before,.route-vehicle-marker--in-transit::after { animation:none; display:none; } }

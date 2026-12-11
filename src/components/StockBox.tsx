@@ -18,6 +18,7 @@ import s from "./StockBox.module.css";
 
 export type StockBoxState = "empty" | "filling" | "full" | "over" | "saving" | "success" | "error";
 export type StockBoxPose = 'half-open' | 'units-above' | 'hop';
+export const COMPACT_STOCK_SLOT_STAGGER_MS = 25;
 type SlotKind = "free" | "have" | "add" | "ok";
 
 const W = 216;
@@ -182,7 +183,7 @@ export function StockBox({
       const x = 18 + index % 6 * 13;
       const y = 24 + (3 - Math.floor(index / 6)) * 10;
       const isNew = change > 0 && index >= fillMotion.before && index < filled;
-      return <g key={index}><rect className={s.slot_free} x={x} y={y} width={11} height={8} rx={2} />{kind !== 'free' && <rect key={isNew ? fillMotion.sequence : kind} className={[s.slot, s[`slot_${kind}`], isNew && s.slotPop].filter(Boolean).join(' ')} x={x} y={y} width={11} height={8} rx={2} style={{ animationDelay: `${isNew ? (index - fillMotion.before) * 25 : 0}ms` }} />}</g>;
+      return <g key={index}><rect className={s.slot_free} x={x} y={y} width={11} height={8} rx={2} />{kind !== 'free' && <rect key={isNew ? fillMotion.sequence : kind} className={[s.slot, s[`slot_${kind}`], isNew && s.slotPop].filter(Boolean).join(' ')} x={x} y={y} width={11} height={8} rx={2} style={{ animationDelay: `${isNew ? (index - fillMotion.before) * COMPACT_STOCK_SLOT_STAGGER_MS : 0}ms` }} />}</g>;
     })}
     <path className={s.faceStroke} d="M10 15H102V64Q102 72 94 72H18Q10 72 10 64Z" />
     <path className={s.flap} d="M10 15L18 2H94L102 15Z M56 2V15" />

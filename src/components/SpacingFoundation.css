@@ -87,7 +87,7 @@
   margin: 0;
   padding: var(--docs-padding-large);
   border-radius: var(--docs-radius-large);
-  background: var(--semantic-colors-background-surface-secondary-default);
+  background: var(--semantic-colors-background-secondary);
   color: var(--docs-muted);
 }
 

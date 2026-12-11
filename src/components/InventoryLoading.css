@@ -1,6 +1,6 @@
 .inventory-loading, .loading-workspace {
-  --loading-surface: var(--semantic-colors-background-surface-tertiary-default);
-  --loading-soft-surface: var(--semantic-colors-background-surface-secondary-default);
+  --loading-surface: var(--semantic-colors-background-surface-primary-pressed);
+  --loading-soft-surface: var(--semantic-colors-background-surface-primary-hover);
   --loading-padding: calc(var(--semantic-spacing-padding-lg) * 1px);
   --loading-gap: calc(var(--semantic-spacing-gap-md) * 1px);
   --loading-radius: calc(var(--semantic-radius-md) * 1px);
@@ -63,10 +63,11 @@
 .loading-shelf-stock { height: 16px; }
 .loading-shelf-button, .loading-table-image { height: 32px; border-radius: var(--loading-radius); }
 .loading-bin-product { display: grid; justify-content: center; gap: calc(var(--semantic-spacing-gap-lg) * 1px); }
-.loading-shelf-summary {
+.loading-shelf-summary.section-card {
   min-height: calc((var(--global-spacing-16) - var(--semantic-spacing-gap-xs)) * 1px);
   padding: var(--loading-padding);
   background: var(--loading-soft-surface);
+  border-radius: var(--loading-radius);
 }
 
 .loading-section-body { display: grid; gap: calc(var(--semantic-spacing-gap-lg) * 1px); padding: var(--loading-padding); }
@@ -109,7 +110,7 @@
   align-items: start;
   min-width: 0;
   padding: calc(var(--semantic-spacing-padding-lg) * 1px);
-  background: var(--semantic-colors-background-surface-secondary-default);
+  background: var(--semantic-colors-background-surface-primary-hover);
 }
 .loading-workspace-map-key {
   width: calc(var(--global-spacing-32) * 1px);

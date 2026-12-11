@@ -40,7 +40,7 @@ export const tokens = [
   ["Padding", "Padding/MD (top, bottom, left) · Padding/SM (right)", "12 · 8 px"],
   ["Gap", "Gap/MD", "8 px"],
   ["Icon", "icon/primary/default", "16 px"],
-  ["Placeholder", "Label/SM-Regular · text/tertiary/default", "12/16 · #A3A3A3"],
+  ["Placeholder", "Label/SM-Regular · text/tertiary/default", "12/16 · #737373"],
   ["Shortcut", "Badge · Tone Neutral", "⌘K"],
   ["Height", "Not tokenized", "36 (sidebar) · 32 (table)"],
 ] as const
@@ -61,7 +61,7 @@ export const contentRules = [
 export const accessibilityHeadings = ["Check", "Detail", "Status"] as const
 export const accessibility = [
   ["Label (1.3.1, 4.1.2)", "The field has no visible label. Use aria-label (e.g. “Search products”) and role=\"search\" on the global search.", "Required", "warning"],
-  ["Placeholder contrast", "text/tertiary on white is 2.52:1 — placeholders should still meet 4.5:1.", "Fail", "error"],
+  ["Placeholder contrast", "text/tertiary is 4.74:1 on white and meets the 4.5:1 threshold.", "Pass", "success"],
   ["Field boundary (1.4.11)", "border/primary/default on white is 1.19:1 — the border is the only visible edge of the field and should reach 3:1.", "Fail", "error"],
   ["Focus visible", "No Focused state is designed.", "Missing", "error"],
   ["Shortcut", "⌘K must also be announced (aria-keyshortcuts) and work on Windows as Ctrl+K.", "Guideline", "info"],
@@ -71,8 +71,8 @@ export const auditDescription = "Findings collected while documenting this compo
 
 export const auditHeadings = ["Finding", "Where", "Details", "Severity"] as const
 export const audit = [
-  ["Missing states", "Search", "Only the empty state exists. Hover, Focused, Filled (with a typed value and clear button), Disabled and Loading are needed.", "Error", "error"],
-  ["Contrast", "Placeholder · border", "Placeholder 2.52:1 and field border 1.19:1 on white.", "Error", "error"],
+  ["Missing states", "Search", "The design audit calls for Focused, Filled (with a typed value and clear button), Disabled and Loading variants.", "Error", "error"],
+  ["Contrast", "Field border", "Field border is 1.19:1 on white.", "Error", "error"],
   ["Same placeholder", "Products section title", "The table search reuses “Search SKU, bin…” from the global search.", "Warning", "warning"],
   ["Two heights", "Dashboard instances", "The sidebar search is 36px high and the table search was resized to 32px. Consider a Size property.", "Info", "info"],
   ["Shortcut as Badge", "Show Shortcut", "⌘K is a Neutral Badge. A dedicated Keyboard key style would separate it from status badges.", "Info", "info"],

@@ -4,7 +4,7 @@
   gap: var(--docs-section-gap);
   padding: calc(var(--semantic-spacing-padding-xl) * 1px);
   border-radius: var(--docs-radius-large);
-  background: var(--semantic-colors-background-surface-secondary-default);
+  background: var(--semantic-colors-background-secondary);
 }
 
 .input-docs-preview > div {

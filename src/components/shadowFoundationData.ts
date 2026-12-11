@@ -32,7 +32,8 @@ export const shadowDepth = [
   ['Page canvas', 'background/secondary', '—', 'None'],
   ['Main content panel', 'background/surface/primary/default', 'border/primary/default', 'None'],
   ['Section, card, table', 'background/surface/primary/default', 'border/primary/default', 'None'],
-  ['Card title, table header', 'background/surface/tertiary/default', 'border/primary/default', 'None'],
+  ['Card title', 'background/surface/primary/hover', 'border/primary/default', 'None'],
+  ['Table header', 'background/surface/primary/pressed', 'border/primary/default', 'None'],
   ['Raised control (button, active menu item, active tab)', 'background/surface/primary/default', 'border/primary/default', 'Shadow/xs'],
   ['Floating (chart tooltip)', 'surface per component', '—', 'Shadow/xs'],
 ] as const

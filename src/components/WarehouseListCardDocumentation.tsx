@@ -19,7 +19,7 @@ import searchIcon from '../assets/design-system/search.svg'
 const page = 'Warehouse List Card'
 const sections = [['Overview', 'overview'], ['Anatomy', 'anatomy'], ['Items', 'items'], ['Usage', 'usage'], ['Accessibility', 'accessibility']] as const
 const statusTones = {
-  Required: 'warning', Fail: 'error', Check: 'warning', Error: 'error',
+  Required: 'warning', Pass: 'success', Fail: 'error', Check: 'warning', Error: 'error',
   Warning: 'warning', Info: 'info', 'Not tokenized': 'warning',
 } satisfies Record<string, BadgeTone>
 

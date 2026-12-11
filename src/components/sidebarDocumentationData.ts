@@ -36,19 +36,19 @@ export const properties = [
 
 export const statesHeadings = ['State', 'Background', 'Text / icon']
 export const states = [
-  ['Default', 'none', 'text/secondary · icon/secondary'],
-  ['Hover', 'background/surface/secondary/default', 'text/secondary'],
-  ['Active', 'background/surface/primary + Shadow/xs', 'Accent icon, text/primary'],
+  ['Default', 'background/surface/primary/hover', 'text/secondary · icon/secondary'],
+  ['Hover', 'background/surface/primary/pressed · border/primary/default', 'text/secondary · icon/secondary'],
+  ['Active', 'background/surface/primary + Shadow/xs', 'text/accent (Expanded) · icon/accent'],
   ['Collapsed', 'Icon only (or status badge + code for shelves)', 'Label hidden — see Accessibility'],
 ] as const
 
 export const tokensHeadings = ['Part', 'Token', 'Note']
 export const tokens = [
-  ['Panel', 'background/surface/secondary/default · Padding/SM · Gap/LG', '—'],
+  ['Panel', 'background/secondary · Padding/SM · Gap/LG', '—'],
   ['Menu Button', 'Padding/SM · Padding/MD · Gap/MD · radius/MD · Label/MD-Regular · text/secondary · icon/secondary', 'Counter: Caption/SM-Regular · text/tertiary'],
   ['Status badge', 'feedback/error/secondary/background (default red) · radius/2XS', 'Set per shelf'],
   ['Warehouse Card', 'background/surface/primary · border/primary · radius/L · Shadow/xs · Badge tokens', '—'],
-  ['Logo', 'background/brand/primary/default · background/primary · radius/L', 'background/primary is outside background/surface/…'],
+  ['Logo', 'background/brand/primary/default · background/surface/primary/hover · radius/L', '—'],
   ['Divider', 'border/primary/default', '—'],
 ] as const
 

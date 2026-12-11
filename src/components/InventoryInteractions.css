@@ -24,8 +24,8 @@
 .movement-confirmation > strong { font-size: calc(var(--semantic-typography-display-lg-fontsize) * 1px); line-height: calc(var(--semantic-typography-display-lg-lineheight) * 1px); }
 .interaction-warning { background: var(--semantic-colors-feedback-warning-primary-background); border-color: var(--semantic-colors-feedback-warning-primary-border); color: var(--semantic-colors-feedback-warning-primary-text); }
 .interaction-panel-header, .interaction-preview > div:first-child { display: flex; justify-content: space-between; align-items: center; gap: calc(var(--semantic-spacing-gap-md) * 1px); min-height: calc(var(--global-spacing-10) * 1px); }
-.interaction-panel-header { padding: calc(var(--semantic-spacing-padding-sm) * 1px); border: 1px solid var(--semantic-colors-border-primary-default); border-radius: calc(var(--semantic-radius-md) * 1px); background: var(--semantic-colors-background-surface-secondary-default); }
-.interaction-tile, .interaction-preview { background: var(--semantic-colors-background-surface-secondary-default); }
+.interaction-panel-header { padding: calc(var(--semantic-spacing-padding-sm) * 1px); border: 1px solid var(--semantic-colors-border-primary-default); border-radius: calc(var(--semantic-radius-md) * 1px); background: var(--semantic-colors-background-surface-primary-hover); }
+.interaction-tile, .interaction-preview { background: var(--semantic-colors-background-surface-primary-hover); }
 .interaction-preview-bin { display: grid; gap: calc(var(--semantic-spacing-gap-md) * 1px); }
 .interaction-details > div, .interaction-item-list li { display: flex; align-items: center; gap: calc(var(--semantic-spacing-gap-lg) * 1px); padding-block: calc(var(--semantic-spacing-padding-md) * 1px); border-bottom: 1px solid var(--semantic-colors-border-primary-default); }
 .interaction-details > div { justify-content: space-between; }
@@ -66,13 +66,13 @@
 .product-action-menu[data-above='true'] { translate: 0 calc(-100% - var(--semantic-spacing-gap-sm) * 1px); }
 .product-action-menu .button { justify-content: flex-start; }
 .product-editor-lead { display: grid; grid-template-columns: 152px minmax(0, 1fr); gap: calc(var(--semantic-spacing-gap-xl) * 1px); }
-.product-editor-image .product-upload { width: 152px; height: 152px; flex-direction: column; background: var(--semantic-colors-background-surface-secondary-default); border: 1px dashed var(--semantic-colors-border-primary-default); }
+.product-editor-image .product-upload { width: 152px; height: 152px; flex-direction: column; background: var(--semantic-colors-background-surface-primary-hover); border: 1px dashed var(--semantic-colors-border-primary-default); }
 .product-upload img { width: 100%; height: 100%; object-fit: contain; }
 
 .order-status { display: grid; gap: calc(var(--semantic-spacing-gap-xl) * 1px); padding: calc(var(--semantic-spacing-padding-lg) * 1px); }
 .order-status-summary { display: flex; align-items: center; gap: calc(var(--semantic-spacing-gap-xl) * 1px); }
 .order-status-summary > div:last-child { flex: 1; }
-.order-status-art { position: relative; width: 176px; height: 124px; display: grid; place-items: center; overflow: hidden; background: var(--semantic-colors-background-surface-secondary-default); border-radius: calc(var(--semantic-radius-md) * 1px); }
+.order-status-art { position: relative; width: 176px; height: 124px; display: grid; place-items: center; overflow: hidden; background: var(--semantic-colors-background-surface-primary-hover); border-radius: calc(var(--semantic-radius-md) * 1px); }
 .order-speed-lines { position: absolute; left: 7.33px; top: 4.18px; }
 .order-status-arc { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--semantic-colors-border-accent-default); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 16 84; }
 .order-status-steps { position: relative; display: flex; justify-content: space-between; padding: calc(var(--semantic-spacing-padding-lg) * 1px) 0 0; margin: 0; list-style: none; border-top: 1px solid var(--semantic-colors-border-primary-default); }
@@ -81,7 +81,7 @@
 .order-status-steps { --order-node-radius: calc(var(--global-spacing-2_5) * 1px); }
 .order-status-steps li { position: relative; z-index: 1; display: grid; justify-items: start; gap: calc(var(--semantic-spacing-gap-xs) * 1px); }
 .order-status-steps li:last-child { justify-items: end; }
-.order-status-node { display: grid; place-items: center; width: calc(var(--order-node-radius) * 2); height: calc(var(--order-node-radius) * 2); margin-bottom: calc(var(--semantic-spacing-gap-sm) * 1px); background: var(--semantic-colors-background-surface-secondary-default); border: 1px solid var(--semantic-colors-border-primary-default); border-radius: calc(var(--semantic-radius-full) * 1px); }
+.order-status-node { display: grid; place-items: center; width: calc(var(--order-node-radius) * 2); height: calc(var(--order-node-radius) * 2); margin-bottom: calc(var(--semantic-spacing-gap-sm) * 1px); background: var(--semantic-colors-background-surface-primary-hover); border: 1px solid var(--semantic-colors-border-primary-default); border-radius: calc(var(--semantic-radius-full) * 1px); }
 .order-status-node i { display: none; width: 12px; height: 12px; background: var(--semantic-colors-feedback-success-primary-icon); mask-size: contain; mask-repeat: no-repeat; }
 .order-status-steps [data-state='done'] .order-status-node { background: var(--semantic-colors-feedback-success-primary-background); border-color: var(--semantic-colors-feedback-success-primary-border); }
 .order-status-steps [data-state='done'] .order-status-node i { display: block; }
@@ -131,7 +131,7 @@
 .nav-popover-options { display: grid; gap: calc(var(--semantic-spacing-gap-sm) * 1px); }
 .nav-popover-options .button, .nav-popover-row.button { justify-content: flex-start; }
 .nav-popover-entry { border-radius: calc(var(--semantic-radius-md) * 1px); }
-.nav-popover-entry[data-unread='true'] { background: var(--semantic-colors-background-surface-secondary-default); }
+.nav-popover-entry[data-unread='true'] { background: var(--semantic-colors-background-surface-primary-hover); }
 .nav-popover-entry:hover { background: var(--component-button-borderless-secondary-background-hover); }
 .nav-popover-entry:has(> .nav-popover-row:active) { background: var(--component-button-borderless-secondary-background-pressed); }
 .nav-popover-entry > .nav-popover-row.button { background: transparent; }
@@ -139,9 +139,9 @@
 .nav-popover-copy { display: grid; gap: calc(var(--semantic-spacing-gap-xs) * 1px); flex: 1; min-width: 0; }
 .nav-popover-copy strong { font-weight: var(--semantic-typography-label-sm-default-weight); }
 .nav-popover-description { color: var(--semantic-colors-text-secondary-default); }
-.nav-popover-icon, .nav-initials { width: calc(var(--global-spacing-8) * 1px); height: calc(var(--global-spacing-8) * 1px); flex: none; display: grid; place-items: center; border-radius: calc(var(--semantic-radius-md) * 1px); background: var(--semantic-colors-background-surface-secondary-default); }
+.nav-popover-icon, .nav-initials { width: calc(var(--global-spacing-8) * 1px); height: calc(var(--global-spacing-8) * 1px); flex: none; display: grid; place-items: center; border-radius: calc(var(--semantic-radius-md) * 1px); background: var(--semantic-colors-background-surface-primary-hover); }
 .nav-popover-icon { border: 1px solid var(--semantic-colors-border-primary-default); }
-.nav-initials { border-radius: calc(var(--semantic-radius-full) * 1px); background: var(--semantic-colors-background-surface-tertiary-default); color: var(--semantic-colors-text-secondary-default); }
+.nav-initials { border-radius: calc(var(--semantic-radius-full) * 1px); background: var(--semantic-colors-background-surface-primary-pressed); color: var(--semantic-colors-text-secondary-default); }
 .nav-initials[data-tone='brand'] { background: var(--semantic-colors-background-brand-tertiary-default); color: var(--component-badge-filled-brand-text-icon-default); }
 .nav-initials[data-tone='info'] { background: var(--semantic-colors-feedback-info-primary-background); color: var(--semantic-colors-feedback-info-primary-text); }
 .nav-initials[data-tone='success'] { background: var(--semantic-colors-feedback-success-primary-background); color: var(--semantic-colors-feedback-success-primary-text); }

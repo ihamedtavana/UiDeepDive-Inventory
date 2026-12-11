@@ -20,8 +20,12 @@ export function Search({ icon = searchIcon, hasShortcut = false, isInline = fals
   const [position, setPosition] = useState({ left: 0, top: 0 })
   const root = useRef<HTMLLabelElement>(null), popup = useRef<HTMLDivElement>(null)
   const id = useId()
+  const fieldId = `${id}-field`
   const isVisible = providedSuggestions !== undefined && isOpen && !isCollapsed && Boolean(String(inputProps.value ?? '').trim())
   const [demo] = useDemoScenario('Search results', 'No results', { isPanel: true, isVisible, targetId: id })
+  const [fieldDemo] = useDemoScenario(inputProps['aria-label'] ?? 'Search SKU or bin', 'Field hover', {
+    isVisible: !isCollapsed && !inputProps.disabled, targetId: fieldId,
+  })
   const suggestions = demo ? [] : providedSuggestions
   const activeIndex = Math.min(active, Math.max(0, (suggestions?.length ?? 0) - 1))
   useLayoutEffect(() => {
@@ -54,7 +58,8 @@ export function Search({ icon = searchIcon, hasShortcut = false, isInline = fals
     {suggestions?.length ? <div className="search-suggestions-footer" role="status">↑ ↓ to navigate · Enter to open · Esc to close</div>
       : <div className="empty-state-region"><EmptyState size="compact" icon="search" title="No results found" description="Try a page, product, SKU or bin." /></div>}
   </div>
-  return <><label ref={root} className={`search${isSelected ? ' is-selected' : ''}${isPointerFocus ? ' is-pointer-focus' : ''}`}><img className="icon" src={icon} alt="" /><input aria-label="Search SKU or bin" placeholder="Search SKU, bin…" {...inputProps} ref={inputRef}
+  return <><label ref={root} id={fieldId} className={`search${isSelected ? ' is-selected' : ''}${isPointerFocus ? ' is-pointer-focus' : ''}`}
+    data-hover-preview={fieldDemo === 'Field hover' || undefined}><img className="icon" src={icon} alt="" /><input aria-label="Search SKU or bin" placeholder="Search SKU, bin…" {...inputProps} ref={inputRef}
     role={suggestions ? 'combobox' : inputProps.role} aria-autocomplete={suggestions ? 'list' : undefined} aria-expanded={suggestions ? isVisible : undefined} aria-controls={isVisible ? `${id}-menu` : inputProps['aria-controls']} aria-activedescendant={isVisible && suggestions?.length ? `${id}-option-${activeIndex}` : undefined}
     onFocus={event => { setIsOpen(true); inputProps.onFocus?.(event) }} onChange={event => { setActive(0); setIsOpen(true); inputProps.onChange?.(event) }}
     onKeyDown={event => {

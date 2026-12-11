@@ -3,7 +3,7 @@ tokens:
   colors:
     brand: "var(--brand-brand-500)" # #FA7324
     background: "var(--semantic-colors-background-primary)" # #FFFFFF
-    surface-secondary: "var(--semantic-colors-background-surface-secondary-default)" # #FAFAFA
+    surface-secondary: "var(--semantic-colors-background-surface-secondary-default)" # #EBEBEB
     text-primary: "var(--semantic-colors-text-primary-default)" # #171717
     text-secondary: "var(--semantic-colors-text-secondary-default)" # #404040
     border: "var(--semantic-colors-border-primary-default)" # #EBEBEB

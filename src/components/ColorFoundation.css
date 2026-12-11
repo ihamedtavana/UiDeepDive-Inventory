@@ -12,7 +12,7 @@ html:has(.docs-shell) { scrollbar-gutter: auto; }
   --docs-padding-large: calc(var(--semantic-spacing-padding-lg) * 1px);
   --docs-border: var(--semantic-colors-border-primary-default);
   --docs-surface: var(--semantic-colors-background-surface-primary-default);
-  --docs-tint: var(--semantic-colors-background-surface-tertiary-default);
+  --docs-tint: var(--semantic-colors-background-surface-primary-pressed);
   --docs-text: var(--semantic-colors-text-primary-default);
   --docs-body: var(--semantic-colors-text-secondary-default);
   --docs-muted: var(--semantic-colors-text-tertiary-default);
@@ -38,11 +38,9 @@ html:has(.docs-shell) { scrollbar-gutter: auto; }
 .docs-sidebar .search .badge { height: 20px; }
 .docs-sidebar .sidebar-menu-button { text-decoration: none; }
 .docs-sidebar .sidebar-menu-button:not(a):hover {
-  background: var(--semantic-colors-background-surface-secondary-default);
-  border: 0;
-  padding-inline: var(--docs-padding);
+  background: var(--semantic-colors-background-secondary);
+  border-color: transparent;
 }
-.docs-sidebar.is-collapsed .sidebar-menu-button:not(a):hover { padding-inline: 0; }
 .docs-menu { display: flex; flex-direction: column; gap: var(--docs-padding); }
 .docs-menu .menu-section + .menu-section {
   border-top: 1px solid var(--docs-border);

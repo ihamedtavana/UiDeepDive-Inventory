@@ -42,7 +42,7 @@ export const variants = [
 export const tokenDescription = 'Tab has no component tokens — it uses semantic tokens directly.'
 export const tokenHeadings = ['Part', 'Token', 'Value']
 export const tokens = [
-  ['Track fill', 'background/surface/tertiary/default', '#F5F5F5'],
+  ['Track fill', 'background/surface/primary/pressed', '#F5F5F5'],
   ['Track radius · padding · gap', 'radius/MD · Padding/XS · Gap/XS', '8 · 4 · 2 px'],
   ['Button padding · gap', 'Padding/SM · Gap/SM', '8 · 4 px'],
   ['Button radius', 'radius/SM', '6 px'],

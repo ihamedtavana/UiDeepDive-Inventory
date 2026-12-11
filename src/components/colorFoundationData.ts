@@ -29,7 +29,7 @@ const contrast = (foreground: Token, background: Token): ColorCell => ({ kind: '
 const textAndIcon: ColorSection = {
   id: "text-icon",
   title: "Text & Icon",
-  label: "10 tokens",
+  label: "12 tokens",
   description: "Text and icon colors share the same scale. Pair icon tokens with the text token of the same level (primary with primary, secondary with secondary).",
   tables: [
     {
@@ -45,17 +45,19 @@ const textAndIcon: ColorSection = {
           "neutral/700",
           "Supporting icons in menus, inputs and section titles.",
         ],
-        [swatch("--semantic-colors-icon-tertiary-default"), "icon/tertiary/default", "#A3A3A3", "neutral/400", "Decorative or disabled icons."],
+        [swatch("--semantic-colors-icon-tertiary-default"), "icon/tertiary/default", "#737373", "neutral/500", "Low-emphasis icons."],
+        [swatch("--semantic-colors-icon-quaternary-primary"), "icon/quaternary/primary", "#A3A3A3", "neutral/400", "Muted icons."],
         [swatch("--semantic-colors-icon-accent-default"), "icon/accent/default", "#FA7324", "brand/500", "Active navigation icon and brand-highlighted icons."],
         [swatch("--semantic-colors-icon-inverse-default"), "icon/inverse/default", "#FFFFFF", "colors/white", "Icons on dark or brand-filled surfaces."],
         [swatch("--semantic-colors-text-secondary-default"), "text/secondary/default", "#404040", "neutral/700", "Body copy, descriptions and secondary labels."],
         [
           swatch("--semantic-colors-text-tertiary-default"),
           "text/tertiary/default",
-          "#A3A3A3",
-          "neutral/400",
-          "Placeholders, captions, metric and axis labels. Never for essential information.",
+          "#737373",
+          "neutral/500",
+          "Placeholders, captions, metric and axis labels on light surfaces.",
         ],
+        [swatch("--semantic-colors-text-quaternary-primary"), "text/quaternary/primary", "#A3A3A3", "neutral/400", "Disabled button labels and icons."],
         [
           swatch("--semantic-colors-text-accent-default"),
           "text/accent/default",
@@ -79,7 +81,7 @@ const surfaces: ColorSection = {
   id: "surface-background",
   title: "Surface & Background",
   label: "16 tokens",
-  description: "Surfaces build depth without shadows: the page canvas is secondary, panels and cards are primary, and headers inside cards are tertiary.",
+  description: "The page canvas uses background/secondary. Panels and cards use the primary surface, card headers use the secondary surface, and table headers use the tertiary surface.",
   tables: [
     {
       layout: "token",
@@ -134,7 +136,7 @@ const surfaces: ColorSection = {
           "background/secondary",
           "#FAFAFA",
           "neutral/50",
-          badge("Duplicate", "warning", "Page canvas behind the main content panel."),
+          "Page canvas behind the main content panel.",
         ],
         [
           swatch("--semantic-colors-background-surface-inverse-default"),
@@ -153,37 +155,37 @@ const surfaces: ColorSection = {
         [
           swatch("--semantic-colors-background-surface-primary-hover"),
           "background/surface/primary/hover",
-          "#F5F5F5",
-          "neutral/100",
+          "#FAFAFA",
+          "neutral/50",
           "Hover on interactive items placed on a primary surface.",
         ],
         [
           swatch("--semantic-colors-background-surface-primary-pressed"),
           "background/surface/primary/pressed",
-          "#EBEBEB",
-          "neutral/200",
+          "#F5F5F5",
+          "neutral/100",
           "Pressed state of interactive items on a primary surface.",
         ],
         [
           swatch("--semantic-colors-background-surface-secondary-default"),
           "background/surface/secondary/default",
-          "#FAFAFA",
-          "neutral/50",
-          "Subtle secondary surface — page canvas, neutral badge fill.",
+          "#EBEBEB",
+          "neutral/200",
+          "Card headers and neutral badge fills.",
         ],
         [
           swatch("--semantic-colors-background-surface-secondary-hover"),
           "background/surface/secondary/hover",
-          "#F5F5F5",
-          "neutral/100",
+          "#D4D4D4",
+          "neutral/300",
           "Hover on items placed on a secondary surface.",
         ],
         [
           swatch("--semantic-colors-background-surface-tertiary-default"),
           "background/surface/tertiary/default",
-          "#F5F5F5",
-          "neutral/100",
-          "Card titles, table headers and segmented-tab tracks.",
+          "#A3A3A3",
+          "neutral/400",
+          "Table headers and segmented-tab tracks.",
         ],
       ],
     },
@@ -193,7 +195,7 @@ const surfaces: ColorSection = {
 const borders: ColorSection = {
   id: "border",
   title: "Border",
-  label: "6 tokens",
+  label: "8 tokens",
   tables: [
     {
       layout: "token",
@@ -214,6 +216,8 @@ const borders: ColorSection = {
           "neutral/50",
           "Faintest separator, for use on secondary surfaces.",
         ],
+        [swatch("--semantic-colors-border-strong-default"), "border/strong/default", "#404040", "neutral/700", "High-emphasis outlines."],
+        [swatch("--semantic-colors-border-strong-subtle-default"), "border/strong-subtle/default", "#737373", "neutral/500", "Control outlines such as unselected radio buttons."],
         [swatch("--semantic-colors-border-accent-default"), "border/accent/default", "#FA7324", "brand/500", "Focused or selected elements."],
         [
           swatch("--semantic-colors-border-accent-subtle-default"),
@@ -310,7 +314,7 @@ const dataVisualization: ColorSection = {
       headings: ["", "Token", "Value", "Alias", "Usage"],
       rows: [
         [swatch("--semantic-colors-data-visualization-primary"), "data-visualization/primary", "#404040", "neutral/700", "Main neutral series."],
-        [swatch("--semantic-colors-data-visualization-secondary"), "data-visualization/secondary", "#A3A3A3", "neutral/400", "Secondary or inactive series."],
+        [swatch("--semantic-colors-data-visualization-secondary"), "data-visualization/secondary", "#737373", "neutral/500", "Secondary or inactive series."],
         [
           swatch("--semantic-colors-data-visualization-tertiary"),
           "data-visualization/tertiary",
@@ -434,16 +438,16 @@ const componentTokens: ColorSection = {
             ["--component-button-filled-secondary-text-icon-default", "Text #171717"],
           ]),
           samples([
-            ["--component-button-filled-secondary-background-hover", "BG #F5F5F5"],
+            ["--component-button-filled-secondary-background-hover", "BG #FAFAFA"],
             ["--component-button-filled-secondary-border-hover", "Border #EBEBEB"],
           ]),
           samples([
-            ["--component-button-filled-secondary-background-pressed", "BG #EBEBEB"],
+            ["--component-button-filled-secondary-background-pressed", "BG #F5F5F5"],
             ["--component-button-filled-secondary-border-pressed", "Border #EBEBEB"],
           ]),
           samples([
             ["--component-button-filled-secondary-background-focused", "BG #FFFFFF"],
-            ["--component-button-filled-secondary-border-focused", "Border #FAFAFA"],
+            ["--component-button-filled-secondary-border-focused", "Border #EBEBEB"],
           ]),
           samples([
             ["--component-button-filled-secondary-background-disable", "BG #FFFFFF"],
@@ -462,8 +466,8 @@ const componentTokens: ColorSection = {
         [
           "Borderless · Secondary",
           swatch("--component-button-borderless-secondary-text-icon-default", "Text #171717"),
-          swatch("--component-button-borderless-secondary-background-hover", "BG #F5F5F5"),
-          swatch("--component-button-borderless-secondary-background-pressed", "BG #EBEBEB"),
+          swatch("--component-button-borderless-secondary-background-hover", "BG #FAFAFA"),
+          swatch("--component-button-borderless-secondary-background-pressed", "BG #F5F5F5"),
           "—",
           swatch("--component-button-borderless-secondary-text-icon-disabled", "Text #A3A3A3"),
         ],
@@ -507,8 +511,8 @@ const accessibility: ColorSection = {
           contrast("--semantic-colors-text-tertiary-default", "--semantic-colors-background-surface-primary-default"),
           "text/tertiary/default",
           "background/surface/primary/default",
-          "2.52 : 1",
-          badge("Fail", "error"),
+          "4.74 : 1",
+          badge("AA", "success"),
         ],
         [
           contrast("--semantic-colors-text-accent-default", "--semantic-colors-background-surface-primary-default"),
@@ -521,7 +525,7 @@ const accessibility: ColorSection = {
           contrast("--semantic-colors-text-primary-default", "--semantic-colors-background-surface-tertiary-default"),
           "text/primary/default",
           "background/surface/tertiary/default",
-          "16.44 : 1",
+          "7.11 : 1",
           badge("AA", "success"),
         ],
         [
@@ -575,7 +579,7 @@ const auditNotes: ColorSection = {
   id: "audit-notes",
   title: "Token Audit Notes",
   label: "For review",
-  description: "Findings collected while documenting this page. Nothing has been changed in the token file — these are suggestions for the team to review.",
+  description: "Findings collected while documenting this page for the team to review.",
   tables: [
     {
       layout: "audit",
@@ -583,8 +587,8 @@ const auditNotes: ColorSection = {
       rows: [
         [
           "Duplicate tokens",
-          "background/primary · background/secondary",
-          "Same values as background/surface/primary/default and background/surface/secondary/default. The dashboard root frame uses background/secondary. Consider deprecating the root-level aliases.",
+          "background/primary",
+          "Shares its value with background/surface/primary/default.",
           badge("Warning", "warning"),
         ],
         [
@@ -607,21 +611,9 @@ const auditNotes: ColorSection = {
         ],
         [
           "Contrast",
-          "text/tertiary/default",
-          "2.52:1 on white. Keep it for placeholders and non-essential captions only; metric labels may need text/secondary.",
-          badge("Error", "error"),
-        ],
-        [
-          "Contrast",
           "text/accent/default · badge Brand text-icon",
           "Brand orange text is 2.78:1 on white and 2.52:1 on the Brand badge tint — below 4.5:1 for 12–14px text (“Show All”, “View log”, Brand badges). Consider brand/600 or darker for text-only use.",
           badge("Error", "error"),
-        ],
-        [
-          "Focus visibility",
-          "component/button/filled/secondary/border/focused",
-          "Focused border (#FAFAFA) is lighter than the default border, so focus depends entirely on component/focus-ring/color.",
-          badge("Info", "info"),
         ],
         [
           "Not tokenized",

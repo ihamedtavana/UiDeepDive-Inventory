@@ -1,5 +1,5 @@
 .iconography-foundation {
-  --iconography-tile-surface: var(--semantic-colors-background-surface-secondary-default);
+  --iconography-tile-surface: var(--semantic-colors-background-secondary);
   font-family: var(--semantic-typography-fontname), sans-serif;
 }
 

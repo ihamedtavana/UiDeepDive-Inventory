@@ -22,10 +22,58 @@
 .button--primary.button--ghost:is(:hover, [data-button-preview="hover"]) { background: var(--component-button-borderless-primary-background-hover); }
 .button--primary.button--ghost:is(:active, [data-button-preview="pressed"]) { background: var(--component-button-borderless-primary-background-pressed); }
 .button--primary.button--ghost:disabled { color: var(--component-button-borderless-primary-text-icon-disabled); background: transparent; }
-.button--destructive.button--primary:enabled { background: var(--semantic-colors-feedback-error-secondary-background); color: var(--component-button-filled-primary-text-icon-default); }
-.button--destructive.button--primary:enabled:hover { background: var(--global-colors-red-600); }
-.button--destructive.button--primary:enabled:active { background: var(--global-colors-red-700); }
-.button--destructive.button--secondary:enabled { color: var(--semantic-colors-feedback-error-primary-text); }
+.button--destructive.button--primary:not(.button--ghost):enabled {
+  background: var(--component-button-filled-destructive-primary-background-default);
+  color: var(--component-button-filled-destructive-primary-text-icon-default);
+}
+.button--destructive.button--primary:not(.button--ghost):enabled:is(:hover, [data-button-preview="hover"]) {
+  background: var(--component-button-filled-destructive-primary-background-hover);
+}
+.button--destructive.button--primary:not(.button--ghost):enabled:is(:active, [data-button-preview="pressed"]) {
+  background: var(--component-button-filled-destructive-primary-background-pressed);
+}
+.button--destructive.button--primary:not(.button--ghost):disabled {
+  background: var(--component-button-filled-destructive-primary-background-disabled);
+  color: var(--component-button-filled-destructive-primary-text-icon-disabled);
+  --button-border: var(--component-button-filled-destructive-primary-border-disabled);
+}
+.button--destructive.button--secondary:not(.button--ghost):enabled {
+  background: var(--component-button-filled-destructive-secondary-background-default);
+  color: var(--component-button-filled-destructive-secondary-text-icon-default);
+  --button-border: var(--component-button-filled-destructive-secondary-border-default);
+}
+.button--destructive.button--secondary:not(.button--ghost):enabled:is(:hover, [data-button-preview="hover"]) {
+  background: var(--component-button-filled-destructive-secondary-background-hover);
+}
+.button--destructive.button--secondary:not(.button--ghost):enabled:is(:active, [data-button-preview="pressed"]) {
+  background: var(--component-button-filled-destructive-secondary-background-pressed);
+}
+.button--destructive.button--secondary:not(.button--ghost):disabled {
+  background: var(--component-button-filled-destructive-secondary-background-default);
+  color: var(--component-button-filled-destructive-secondary-text-icon-disabled);
+  --button-border: var(--component-button-filled-destructive-secondary-border-disabled);
+}
+.button--destructive.button--ghost:enabled {
+  color: var(--component-button-borderless-destructive-text-icon-default);
+}
+.button--destructive.button--ghost:enabled:is(:hover, [data-button-preview="hover"]) {
+  background: var(--component-button-borderless-destructive-background-hover);
+}
+.button--destructive.button--ghost:enabled:is(:active, [data-button-preview="pressed"]) {
+  background: var(--component-button-borderless-destructive-background-pressed);
+}
+.button--destructive.button--ghost:disabled {
+  color: var(--component-button-borderless-destructive-text-icon-disabled);
+}
+.button--destructive.button--primary:not(.button--ghost):is(:root[data-focus-mode="keyboard"] :focus-visible, [data-button-preview="focused"]) {
+  --button-border: var(--component-button-filled-destructive-primary-border-focused);
+}
+.button--destructive.button--secondary:not(.button--ghost):is(:root[data-focus-mode="keyboard"] :focus-visible, [data-button-preview="focused"]) {
+  --button-border: var(--component-button-filled-destructive-secondary-border-focused);
+}
+.button--destructive.button--ghost:is(:root[data-focus-mode="keyboard"] :focus-visible, [data-button-preview="focused"]) {
+  --button-border: var(--component-button-borderless-destructive-border-focused);
+}
 .button--small { min-height: calc(var(--global-spacing-8) * 1px); padding: 0 calc(var(--semantic-spacing-padding-md) * 1px); }
 .button--medium { min-height: calc(var(--global-spacing-10) * 1px); padding: 0 calc(var(--semantic-spacing-padding-md) * 1px); }
 .button--icon { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; flex: none; }

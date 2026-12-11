@@ -1,4 +1,4 @@
-import { memo, useEffect, useId, useRef } from 'react'
+import { memo, useEffect, useEffectEvent, useId, useRef } from 'react'
 import { brandMotion, brandMotionDuration } from './authBrandMotion'
 import field200 from '../assets/auth/brand-panel/FieldBrand200.svg'
 import field300 from '../assets/auth/brand-panel/FieldBrand300.svg'
@@ -10,42 +10,46 @@ import './AuthBrandPanel.css'
 
 const fields = [field200, field300, glow, core, ember, highlight]
 
-export const AuthBrandPanel = memo(function AuthBrandPanel() {
+export const AuthBrandPanel = memo(function AuthBrandPanel({ isVisible }: { isVisible: boolean }) {
   const edgeClipId = useId()
   const canvas = useRef<HTMLDivElement>(null)
+  const animations = useRef<Animation[]>([])
+  const syncPlayback = useEffectEvent(() => {
+    animations.current.forEach(animation => isVisible && !document.hidden ? animation.play() : animation.pause())
+  })
 
   useEffect(() => {
     const root = canvas.current
     if (!root || !Element.prototype.animate) return
     const media = window.matchMedia('(prefers-reduced-motion: reduce)')
-    let animations: Animation[] = []
-    const stop = () => { animations.forEach(animation => animation.cancel()); animations = [] }
+    const stop = () => { animations.current.forEach(animation => animation.cancel()); animations.current = [] }
     const start = () => {
       stop()
       if (media.matches) return
       const timing = { duration: brandMotionDuration, iterations: Infinity }
+      const running = animations.current
       root.querySelectorAll<HTMLElement>('.auth-brand-field').forEach((field, index) => {
         const { tracks, positionTimes, effectTimes } = brandMotion[index]
         const { x, y } = tracks
-        animations.push(field.animate(x.map((value, i) => ({
+        running.push(field.animate(x.map((value, i) => ({
           translate: `${value}px ${y[i]}px`, offset: positionTimes[i],
         })), { ...timing, easing: 'linear' }))
         for (const property of ['rotate', 'scale', 'opacity'] as const) {
           if (!(property in tracks)) continue
           const values = (tracks as Record<string, readonly number[]>)[property]
-          animations.push(field.animate(values.map((value, i) => ({
+          running.push(field.animate(values.map((value, i) => ({
             [property]: property === 'rotate' ? `${value}deg` : value,
             offset: effectTimes[i], easing: 'ease-in-out',
           })), timing))
         }
       })
       root.querySelectorAll<HTMLElement>('.auth-brand-rim-light').forEach(light => {
-        animations.push(light.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }],
+        running.push(light.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }],
           { ...timing, easing: 'linear' }))
       })
       root.querySelectorAll<HTMLElement>('.auth-brand-rim').forEach(rim => {
         const strength = rim.classList.contains('auth-brand-rim--soft') ? .3 : 1
-        animations.push(rim.animate([
+        running.push(rim.animate([
           { opacity: .8 * strength, offset: 0 },
           { opacity: strength, offset: .125 },
           { opacity: .6 * strength, offset: .375 },
@@ -54,16 +58,17 @@ export const AuthBrandPanel = memo(function AuthBrandPanel() {
           { opacity: .8 * strength, offset: 1 },
         ], { ...timing, easing: 'ease-in-out' }))
       })
-      if (document.hidden) animations.forEach(animation => animation.pause())
+      syncPlayback()
     }
-    const visibility = () => animations.forEach(animation => document.hidden ? animation.pause() : animation.play())
+    const visibility = () => syncPlayback()
     start()
     media.addEventListener('change', start)
     document.addEventListener('visibilitychange', visibility)
     return () => { stop(); media.removeEventListener('change', start); document.removeEventListener('visibilitychange', visibility) }
   }, [])
+  useEffect(() => { syncPlayback() }, [isVisible])
 
-  return <aside className="auth-brand-panel" aria-label="CoreTech brand panel" id="auth-brand-panel">
+  return <aside className="auth-brand-panel" aria-label="CoreTech brand panel" aria-hidden={!isVisible || undefined} id="auth-brand-panel">
     <div className="auth-brand-canvas" ref={canvas} aria-hidden="true">
       {fields.map((src, index) => <div className={`auth-brand-field auth-brand-field-${index}`} data-node-id={brandMotion[index].nodeId} key={src}><img src={src} alt="" /></div>)}
       <div className="auth-brand-mark">

@@ -1,0 +1,106 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--semantic-spacing-gap-md) * 1px);
+}
+
+.stepper {
+  --stepper-muted-color: var(--semantic-colors-text-tertiary-default);
+  --stepper-value-color: var(--semantic-colors-text-primary-default);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: calc(var(--global-spacing-14) * 1px);
+  padding-inline: calc(var(--semantic-spacing-padding-sm) * 1px);
+  border: 1px solid var(--semantic-colors-border-primary-default);
+  border-radius: calc(var(--semantic-radius-md) * 1px);
+  background: var(--semantic-colors-background-surface-primary-default);
+}
+
+.stepper[data-state='Hover'],
+.stepper:hover:not(:focus-within, [data-state]) {
+  border-color: var(--semantic-colors-border-accent-subtle-default);
+}
+
+.stepper[data-state='Pressed'],
+:global(:root:not([data-focus-mode='keyboard'])) .stepper:not([data-state]):has(input:focus),
+:global(:root:not([data-focus-mode='keyboard'])) .stepper[data-state='Hover']:has(input:focus) {
+  border-color: var(--semantic-colors-border-accent-default);
+}
+
+.stepper[data-state='Focused'] > :global(.focus-ring),
+:global(:root[data-focus-mode='keyboard']) .stepper:has(input:focus-visible) > :global(.focus-ring) {
+  display: block;
+}
+
+.stepper > :global(.focus-ring) { inset: calc(var(--semantic-spacing-gap-xs) * -1px); }
+.stepper[data-state='Error'] { border-color: var(--semantic-colors-feedback-error-secondary-border); }
+.stepper[data-state='Disabled'] {
+  --stepper-muted-color: var(--semantic-colors-text-quaternary-primary);
+  --stepper-value-color: var(--stepper-muted-color);
+  background: var(--semantic-colors-background-surface-primary-hover);
+}
+
+.value {
+  display: grid;
+  flex: 1;
+  align-self: stretch;
+  place-items: center;
+}
+
+.value:has(input:enabled) { cursor: text; }
+
+.valueContent {
+  display: flex;
+  align-items: baseline;
+  gap: calc(var(--semantic-spacing-gap-sm) * 1px);
+  color: var(--stepper-muted-color);
+  font-size: calc(var(--semantic-typography-label-md-regular-fontsize) * 1px);
+  font-weight: var(--semantic-typography-label-md-regular-weight);
+  line-height: calc(var(--semantic-typography-label-md-regular-lineheight) * 1px);
+}
+
+.value input {
+  field-sizing: content;
+  min-width: 1ch;
+  max-width: 3ch;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--stepper-value-color);
+  font-family: inherit;
+  font-size: calc(var(--semantic-typography-display-lg-fontsize) * 1px);
+  font-weight: var(--semantic-typography-display-lg-weight);
+  line-height: calc(var(--semantic-typography-display-lg-lineheight) * 1px);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.stepper[data-state='Default'],
+.stepper:is(:not([data-state]), [data-state='Hover']):has(input[value='0']:not(:focus)) { --stepper-value-color: var(--stepper-muted-color); }
+.value input::placeholder { color: var(--stepper-muted-color); opacity: 1; }
+.stepper:is([data-state='Pressed'], [data-state='Focused'], [data-state='Error']) input::placeholder,
+.stepper input:focus::placeholder { color: var(--stepper-value-color); }
+
+.decrease, .increase {
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  pointer-events: none;
+}
+.decrease { mask-image: url('../assets/design-system/quantity-decrease.svg'); }
+.increase { mask-image: url('../assets/design-system/quantity-increase.svg'); }
+
+.helper {
+  margin: 0;
+  color: var(--semantic-colors-text-tertiary-default);
+  font-size: calc(var(--semantic-typography-caption-sm-regular-fontsize) * 1px);
+  font-weight: var(--semantic-typography-caption-sm-regular-weight);
+  line-height: calc(var(--semantic-typography-caption-sm-regular-lineheight) * 1px);
+}
+.field[data-state='Error'] .helper { color: var(--semantic-colors-feedback-error-primary-text); }
+.field[data-state='Disabled'] .helper { color: var(--semantic-colors-text-quaternary-primary); }

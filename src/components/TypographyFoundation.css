@@ -59,7 +59,7 @@
   align-items: center;
   padding: var(--docs-padding-large);
   border-radius: var(--docs-radius-large);
-  background: var(--semantic-colors-background-surface-secondary-default);
+  background: var(--semantic-colors-background-secondary);
 }
 
 .typography-context-example .overview-card {

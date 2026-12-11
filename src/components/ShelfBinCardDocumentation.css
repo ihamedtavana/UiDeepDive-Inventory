@@ -7,7 +7,7 @@
   gap: var(--shelf-preview-gap);
   padding: var(--shelf-preview-padding);
   border-radius: var(--docs-radius-large);
-  background: var(--semantic-colors-background-surface-secondary-default);
+  background: var(--semantic-colors-background-secondary);
 }
 
 .shelf-bin-docs-preview--overview { grid-template-columns: repeat(2, minmax(0, 254px)) minmax(0, 1fr); }

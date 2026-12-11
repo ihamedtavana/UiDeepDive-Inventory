@@ -1,10 +1,10 @@
 export const description = 'Quantity Stepper is the − / + quantity field of the Add Stock panel. Under it, Quantity Preset chips set common amounts in one tap (Fill bin, To minimum, +5, +10, +20). Both are documented here because they always appear together.'
-export const source = "Examples are untouched instances of “Quantity Stepper” (5970:81216) and “Quantity Preset” (6672:11628) with the values used in the Add Stock flow. Preset counts include the ones reused as bin cells inside Bin Picker (see Audit)."
+export const source = "Examples use Quantity Stepper (5970:81216) and Quantity Preset (6672:11628) from the Add Stock flow. Preset counts include instances reused as bin cells in Bin Picker."
 export const contextIntro = "Where each variant is used in the screens on the 😍 Final page. Counts are instances placed in screens; “nested” means the instance sits inside another component instance."
 export const auditIntro = "Findings collected while documenting these components. Nothing has been changed in the components or tokens — these are suggestions for the team to review."
 
 export const metrics = [
-  ["6", "Stepper states"],
+  ["7", "Stepper states"],
   ["5", "Preset states"],
   ["9", "Stepper instances"],
   ["76", "Preset instances"],
@@ -12,7 +12,7 @@ export const metrics = [
 
 export const anatomyHeadings = ["#", "Part", "Details"] as const
 export const anatomy = [
-  ["1", "Field", "320×56 · background/surface/primary/default · border/primary/default · radius/MD · Padding/SM–MD"],
+  ["1", "Field", "320×56 · background/surface/primary/default · border/primary/default · radius/MD · Padding/SM"],
   ["2", "Decrease (−)", "Icon-only control · component/button/borderless/secondary/text-icon/* · Radius"],
   ["3", "Value", "Display/LG. text/tertiary when empty (Default), text/primary when filled."],
   ["4", "Unit", "“units” · Label/MD-Regular · text/tertiary/default. Fixed text — not a property."],
@@ -29,7 +29,7 @@ export const presetAnatomy = [
 
 export const propertiesHeadings = ["Component", "Property", "Type", "Values", "Default"] as const
 export const properties = [
-  ["Quantity Stepper", "State", "Variant", "Default · Filled · Pressed · Focused · Error · Disabled", "Default"],
+  ["Quantity Stepper", "State", "Variant", "Default · Hover · Filled · Focused · Pressed · Error · Disabled", "Default"],
   ["Quantity Stepper", "Value", "Text", "Number", "“20”"],
   ["Quantity Stepper", "Helper", "Text", "Capacity hint or error", "“Room for 24 more in this bin”"],
   ["Quantity Stepper", "Show Helper", "Boolean", "true / false", "true"],
@@ -43,18 +43,19 @@ export const statesHeadings = ["State", "Stepper", "Preset"] as const
 export const states = [
   ["Default", "Empty. Value in text/tertiary.", "Secondary filled button look, raw drop shadow."],
   ["Filled", "Value in text/primary.", "—"],
-  ["Hover", "—", "component/button/filled/secondary/*/hover"],
+  ["Hover", "border/accent-subtle/default · surface/primary/default", "component/button/filled/secondary/*/hover"],
   ["Pressed", "border/accent/default.", "—"],
   ["Focused", "Focus Ring.", "Focus Ring."],
   ["Selected", "—", "background/brand/tertiary · border/accent-subtle · text/accent"],
   ["Error", "feedback/error/secondary/border · error helper.", "—"],
-  ["Disabled", "surface/secondary · both buttons disabled.", "*/disable tokens · no shadow"],
+  ["Disabled", "surface/primary/hover · text/quaternary/primary · both buttons disabled", "*/disable tokens · no shadow"],
 ] as const
 
 export const tokensHeadings = ["Part", "Token", "Value"] as const
 export const tokens = [
   ["Stepper field", "background/surface/primary/default · border/primary/default · radius/MD", "White · 1px · 8px"],
-  ["Stepper spacing", "Padding/SM · Padding/MD · Gap/SM · Gap/MD", "8 · 12 · 4 · 8 px"],
+  ["Stepper state borders", "border/accent-subtle/default · border/accent/default · feedback/error/secondary/border", "1px"],
+  ["Stepper spacing", "Padding/SM · Gap/SM · Gap/MD", "8 · 4 · 8 px"],
   ["Value · unit", "Display/LG · Label/MD-Regular", "—"],
   ["− / + icons", "component/button/borderless/secondary/text-icon/default · /disabled", "—"],
   ["Preset", "component/button/filled/secondary/background · border · text-icon (default / hover / disable)", "—"],

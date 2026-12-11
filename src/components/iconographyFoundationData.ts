@@ -44,7 +44,7 @@ export const iconGuidelines = [
 
 export const iconAccessibility = [
   ['Accessible names', 'Icon-only buttons need a label: top-bar messages, notifications and settings, the sidebar collapse button and the “…” row action (dots-horizontal).', 'Required', 'warning'],
-  ['Non-text contrast (1.4.11)', 'Meaningful icons need 3:1. icon/secondary is 10.37:1 (pass); icon/tertiary is 2.52:1 and icon/accent is 2.78:1 (fail).', 'Review', 'error'],
+  ['Non-text contrast (1.4.11)', 'Meaningful icons need 3:1. On white, icon/secondary is 10.37:1 and icon/tertiary is 4.74:1. icon/accent is 2.78:1.', 'Review', 'error'],
   ['Decorative icons', 'Icons that repeat an adjacent label are decorative and should be hidden from screen readers (aria-hidden).', 'Guideline', 'info'],
   ['Not color alone', 'Status icons (e.g. shipment check) must be paired with text such as “Delivered”.', 'Guideline', 'info'],
 ] as const satisfies ReadonlyArray<readonly [string, string, string, BadgeTone]>
@@ -55,7 +55,7 @@ export const iconAudit = [
   ['Unnamed groups', 'Frame 1 · Hugicon Frame 2', 'Group names do not describe content. “Frame 1” holds the custom hardware icons — consider “Hardware”.', 'Info', 'info'],
   ['Missing keywords', '148 icons', 'The custom and Hugicon groups have no description keywords, so they are hard to find in the assets panel.', 'Info', 'info'],
   ['Stroke weight', 'Dashboard instances', 'Icons render with 1, 1.2 and 1.5px strokes depending on how they were scaled. Decide on scaled vs. fixed stroke so 16px icons look the same everywhere.', 'Warning', 'warning'],
-  ['Contrast', 'icon/tertiary · icon/accent', '2.52:1 and 2.78:1 on white — below 3:1 for meaningful icons.', 'Error', 'error'],
+  ['Contrast', 'icon/accent', '2.78:1 on white is below 3:1 for meaningful icons.', 'Error', 'error'],
   ['No size tokens', 'Icon sizes', '12, 16, 20 and 24px are used but there are no icon size tokens.', 'Info', 'info'],
   ['Not tokenized', 'Documentation visuals', 'Tile and preview sizes (124px tiles, icon sizes) are fixed values. Icon colors, paddings and radii are bound to tokens.', 'Not tokenized', 'warning'],
 ] as const satisfies ReadonlyArray<readonly [string, string, string, string, BadgeTone]>

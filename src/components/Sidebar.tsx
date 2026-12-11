@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { Badge } from './Badge'
 import { Button } from './Button'
 import { Search } from './Search'
@@ -22,6 +22,7 @@ import headphones from '../assets/imgHeadphones02.svg'
 import { warehouseCatalog as warehouses } from './warehouseCatalog'
 import { productSummary, inventorySummary, type StockDelivery } from './stockInventory'
 import { searchSite, type SiteSearchResult } from './siteSearch'
+import { useDemoScenario } from './demoScenarios'
 import './Sidebar.css'
 
 const menu = [
@@ -72,6 +73,12 @@ export function Sidebar({
   useEffect(() => setIsWorkspaceExpanded(false), [isSwitching, isShipments])
   const isCompact = layout !== 'desktop'
   const isCollapsed = isCompact ? !isDrawerOpen : ((isSwitching || isShipments) && !isWorkspaceExpanded) || isManuallyCollapsed
+  const mainMenuId = useId()
+  const shipmentsMenuId = useId()
+  const canPreviewMenu = !isCompact && !previewPart && !isSwitching && !isShipments && !selectedShelf
+  const [menuDemo] = useDemoScenario('Sidebar menu', canPreviewMenu ? 'Products active' : '', { targetId: mainMenuId })
+  const [shipmentsMenuDemo] = useDemoScenario('Sidebar Shipments', canPreviewMenu ? 'Hover' : '', { targetId: shipmentsMenuId })
+  const activeMenuLabel = menuDemo ? 'Products' : isShipments ? 'Shipments' : isSwitching || selectedShelf ? 'Warehouse' : 'Overview'
   const activeWarehouse = warehouses.find(w => w.name === selectedWarehouse) ?? warehouses[0]
   const searchRef = useRef<HTMLInputElement>(null)
   const dialogRef = useRef<HTMLDialogElement>(null)
@@ -133,7 +140,18 @@ export function Sidebar({
       </div>
       <button type="button" className="warehouse-switch" onClick={onOpenWarehouse}><img className="icon" src={switchIcon} alt="" /><span>Switch Warehouse</span><Badge>{warehouses.length - 1}</Badge></button>
     </section></div>
-  const mainMenu = <nav aria-label="Main menu" className="menu-section">{!isCollapsed && <div className="section-label">Main Menu</div>}<div className="menu-list">{menu.map((item, index) => <SidebarMenuButton key={item.label} icon={item.icon} detail={item.detail} isCollapsed={isCollapsed} isSelected={index === (isShipments ? 3 : isSwitching || selectedShelf ? 1 : 0)} onClick={previewPart ? undefined : index === 3 ? onOpenShipments : index === 0 ? onOpenDashboard : index === 1 ? onOpenWarehouse : undefined}>{item.label}</SidebarMenuButton>)}</div></nav>
+  const mainMenu = <nav id={canPreviewMenu ? mainMenuId : undefined} aria-label="Main menu" className="menu-section">
+    {!isCollapsed && <div className="section-label">Main Menu</div>}
+    <div className="menu-list">{menu.map((item, index) => {
+      const isShipmentsItem = item.label === 'Shipments'
+      return <SidebarMenuButton key={item.label} id={canPreviewMenu && isShipmentsItem ? shipmentsMenuId : undefined}
+        icon={item.icon} detail={item.detail} isCollapsed={isCollapsed} isSelected={item.label === activeMenuLabel}
+        isHoverPreview={isShipmentsItem && shipmentsMenuDemo === 'Hover'}
+        onClick={previewPart ? undefined : index === 3 ? onOpenShipments : index === 0 ? onOpenDashboard : index === 1 ? onOpenWarehouse : undefined}>
+        {item.label}
+      </SidebarMenuButton>
+    })}</div>
+  </nav>
   const shelfMenu = <section className="menu-section" aria-label="Shelves" id={previewPart ? undefined : 'sidebar-shelves'}>{!isCollapsed && <div className="section-label">Shelves</div>}<div className="menu-list">{shelves.map(([label, detail, previewStatus]) => { const stock = inventorySummary(deliveries, selectedWarehouse, detail); const minimum = stock.bins.reduce((total, bin) => total + bin.product.minimum, 0); return <SidebarMenuButton key={label} detail={detail} onClick={previewPart ? undefined : () => openShelf(detail)} isSelected={selectedShelf === detail} status={previewPart ? previewStatus : stock.used === 0 ? 'error' : stock.used < minimum ? 'warning' : 'success'} isCollapsed={isCollapsed}>{label}</SidebarMenuButton> })}</div></section>
 
   if (previewPart === 'Warehouse Card') return warehouseCard

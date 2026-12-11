@@ -43,7 +43,6 @@ export function AuthExperience({ path, onNavigate, isPageLoading = false }: { pa
   const isCompact = useDashboardLayout() !== 'desktop'
   const [hasDesktopBrand, setDesktopBrand] = useState(true)
   const [hasCompactBrand, setCompactBrand] = useState(false)
-  const hasBrandPanel = isCompact ? hasCompactBrand : hasDesktopBrand
   const [hasVerifiedEmail, setHasVerifiedEmail] = useState(false)
   const [hasChallenge, setHasChallenge] = useState(false)
   const [hasAuthenticated, setHasAuthenticated] = useState(false)
@@ -73,6 +72,7 @@ export function AuthExperience({ path, onNavigate, isPageLoading = false }: { pa
   const isUpdated = path === '/reset-password/success'
   const isLogin = path === '/login'
   const authCardId = useId()
+  const authSurfaceId = useId()
   const [demo, resetDemo] = useDemoScenario('Authentication', isOtp ? 'Verifying code|Incorrect code|Code expired|Code attempt limit|New code sent' :
     isLookup || isLookupError ? 'Finding profile|Profile unavailable' : isWelcome || isUpdated ? '' :
     isProfile || isReset ? 'Invalid details|Processing request|Request failed' :
@@ -90,6 +90,8 @@ export function AuthExperience({ path, onNavigate, isPageLoading = false }: { pa
   const showLookup = demo === 'Finding profile' || (isLookup && demo !== 'Profile unavailable')
   const showLookupError = demo === 'Profile unavailable' || (isLookupError && demo !== 'Finding profile')
   const showWelcome = isWelcome || demo === 'Welcome'
+  const [brandPanelDemo, resetBrandPanelDemo] = useDemoScenario('Brand panel', !isCompact && !showWelcome ? 'Collapsed|Expanded' : '', { targetId: authSurfaceId })
+  const hasBrandPanel = isCompact ? hasCompactBrand : brandPanelDemo ? brandPanelDemo === 'Expanded' : hasDesktopBrand
   const showUpdated = isUpdated || demo === 'Password updated'
   const showExistingAccount = hasExistingAccount || demo === 'Existing account'
   const identity: AuthIdentity = { name: name || AUTH_DEMO.name, email, role, photo }
@@ -179,7 +181,11 @@ export function AuthExperience({ path, onNavigate, isPageLoading = false }: { pa
   const maskedEmail = email ? `${email[0]}•••@${email.split('@')[1]}` : ''
   const description = showLookup ? 'We’re looking for your details in the company directory.' : showLookupError ? `We couldn’t find an account with the email address ${email || AUTH_DEMO.newEmail}.` : showWelcome ? (isRegister ? 'Your CoreTech account is ready.' : 'You’re signed in to CoreTech.') : showUpdated ? 'You can now sign in with your new password.' : isProfile ? 'We found your details. Check them and set a password.' : isReset ? 'Choose a strong password to keep your account secure.' : isOtp ? (isRecovery ? `If an account exists for ${maskedEmail}, we sent it a 6-digit code.` : `Enter the 6-digit code we sent to ${maskedEmail}.`) : isRegister ? 'Start with your work email. We’ll confirm it with a code.' : isRecovery ? 'Enter your work email and we’ll send you a code.' : 'Sign in with your work email and password.'
   const iconState = showLookup ? 'Profile Search' : showLookupError ? 'Error' : showWelcome || showUpdated ? 'Confirmed' : showExistingAccount ? 'Profile' : error ? 'Error' : isBusy ? isProfile ? 'Creating' : isOtp ? 'Verifying' : 'Processing' : isProfile ? 'Profile' : isReset || isRecovery ? 'Lock' : isOtp ? 'Email' : isRegister ? 'User Add' : 'Key'
-  return <div className="auth-page">{!isCompact && <AuthDemoGuide />}<main className={`auth-surface ${hasBrandPanel && !showWelcome ? 'has-brand-panel' : ''} ${showWelcome ? 'is-welcome' : ''}`}><section className="auth-panel"><header className="auth-brand-header"><div className="brand"><img src={logo} alt="" /><strong>CoreTech</strong></div>{isCompact && <AuthDemoGuide />}{!isCompact && !showWelcome && <Button appearance="ghost" isIconOnly aria-label={hasBrandPanel ? 'Hide brand panel' : 'Show brand panel'} aria-expanded={hasBrandPanel} aria-controls="auth-brand-panel" onClick={() => setDesktopBrand(!hasDesktopBrand)}><img className="icon" src={panel} alt="" /></Button>}</header><div className="auth-body"><div id={authCardId} key={path} className={`auth-card ${showWelcome ? 'auth-welcome' : ''}`}>
+  const toggleDesktopBrand = () => {
+    setDesktopBrand(!hasBrandPanel)
+    if (brandPanelDemo) resetBrandPanelDemo()
+  }
+  return <div className="auth-page">{!isCompact && <AuthDemoGuide />}<main id={authSurfaceId} className={`auth-surface ${hasBrandPanel && !showWelcome ? 'has-brand-panel' : ''} ${showWelcome ? 'is-welcome' : ''}`}><section className="auth-panel"><header className="auth-brand-header"><div className="brand"><img src={logo} alt="" /><strong>CoreTech</strong></div>{isCompact && <AuthDemoGuide />}{!isCompact && !showWelcome && <Button appearance="ghost" isIconOnly aria-label={hasBrandPanel ? 'Hide brand panel' : 'Show brand panel'} aria-expanded={hasBrandPanel} aria-controls="auth-brand-panel" onClick={toggleDesktopBrand}><img className="icon" src={panel} alt="" /></Button>}</header><div className="auth-body"><div id={authCardId} key={path} className={`auth-card ${showWelcome ? 'auth-welcome' : ''}`}>
     {!showWelcome && <div className="auth-tabs"><Tab label="Account access"><TabButton isSelected={!isRegister} onClick={() => start('/login')}>Sign In</TabButton><TabButton isSelected={isRegister} onClick={() => start('/register')}>Sign Up</TabButton></Tab></div>}
     <div className="auth-step-header"><AuthStepIcon state={iconState} /><div><h1 ref={heading} tabIndex={-1}>{title}</h1><p>{description}</p></div></div>
     {isPageLoading ? <div className="auth-profile-skeleton" role="status" aria-label="Loading account page"><span /><span /><span /><span /></div> : showWelcome ? <div className="auth-welcome-content"><AuthIdBadge identity={identity} /><Button hierarchy="primary" size="medium" onClick={() => { if (demo) resetDemo(); else go('/dashboard') }}>Continue to dashboard</Button><div className="auth-redirect"><p role="timer" aria-live="off">{`Opening your dashboard in ${welcomeSeconds}s`}</p></div></div> : <form ref={form} className="auth-form" noValidate onSubmit={submit} aria-busy={isBusy}>
@@ -193,5 +199,5 @@ export function AuthExperience({ path, onNavigate, isPageLoading = false }: { pa
       </>}
       {(notice || demo === 'New code sent') && <StockCallout tone="success" title="New code sent">{notice || 'A new code was sent.'}</StockCallout>}
     </form>}
-    </div></div>{isCompact && !showWelcome && <Button appearance="ghost" className="auth-brand-disclosure" aria-expanded={hasCompactBrand} aria-controls="auth-brand-panel" onClick={() => setCompactBrand(value => !value)}>{hasCompactBrand ? 'Hide brand panel' : 'Show brand panel'}<img className="icon" src={panel} alt="" /></Button>}</section>{hasBrandPanel && !showWelcome && <AuthBrandPanel />}</main></div>
+    </div></div>{isCompact && !showWelcome && <Button appearance="ghost" className="auth-brand-disclosure" aria-expanded={hasCompactBrand} aria-controls="auth-brand-panel" onClick={() => setCompactBrand(value => !value)}>{hasCompactBrand ? 'Hide brand panel' : 'Show brand panel'}<img className="icon" src={panel} alt="" /></Button>}</section>{!showWelcome && (!isCompact || hasBrandPanel) && <AuthBrandPanel isVisible={hasBrandPanel} />}</main></div>
 }

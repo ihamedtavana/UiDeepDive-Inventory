@@ -6,7 +6,7 @@
   --gap-xl: calc(var(--semantic-spacing-gap-xl) * 1px);
   --gap-2xl: calc(var(--semantic-spacing-gap-2xl) * 1px);
   --surface: var(--semantic-colors-background-surface-primary-default);
-  --subtle: var(--semantic-colors-background-surface-secondary-default);
+  --subtle: var(--semantic-colors-background-surface-primary-hover);
   --border: var(--semantic-colors-border-primary-default);
   --foreground: var(--semantic-colors-text-primary-default);
   --secondary: var(--semantic-colors-text-secondary-default);
@@ -113,61 +113,6 @@
 .quantityRow { display: grid; grid-template-columns: 238px minmax(0, 1fr); gap: var(--gap-xl); align-items: start; padding-block: var(--gap-xl) var(--gap-md); }
 .quantityBox { overflow: clip; overflow-clip-margin: var(--gap-sm); }
 .quantityControls { display: flex; flex-direction: column; gap: var(--gap-md); }
-.stepperField { display: flex; flex-direction: column; gap: var(--gap-md); }
-.stepper { display: flex; align-items: center; justify-content: space-between; gap: var(--gap-md); min-height: 56px; padding-inline: var(--gap-md); border: 1px solid var(--border); border-radius: var(--radius); }
-:global(:root:not([data-focus-mode="keyboard"])) .stepper:not([data-invalid]):has(input:focus) { border-color: var(--semantic-colors-border-accent-default); }
-.stepper[data-invalid] { border-color: var(--semantic-colors-feedback-error-secondary-border); }
-:global(:root[data-focus-mode="keyboard"]) .stepper:has(input:focus-visible) { outline: var(--focus-ring-width) solid var(--component-focus-ring-color); outline-offset: var(--gap-xs); }
-.stepper:has(input:disabled) { background: var(--subtle); }
-.stepperValue { display: flex; align-items: baseline; gap: var(--gap-sm); font-size: calc(var(--semantic-typography-label-md-regular-fontsize) * 1px); color: var(--muted); }
-.stepperValue input { padding: 0; border: 0; background: transparent; color: var(--foreground); font-family: inherit; font-size: calc(var(--global-type-size-2xl) * 1px); font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; width: auto; }
-.stepperValue input:is(:placeholder-shown, :disabled), .stepperValue input[value='0'] { color: var(--muted); }
-.stepperValue input:focus { outline: none; }
-.stepper :global(.button) { border: none; }
-.stepper :global(.button > span:first-child) { font-size: calc(var(--global-type-size-lg) * 1px); }
-
-.stepperDocumentation {
-  --gap-xs: calc(var(--semantic-spacing-gap-xs) * 1px);
-  --gap-sm: calc(var(--semantic-spacing-gap-sm) * 1px);
-  --gap-md: calc(var(--semantic-spacing-gap-md) * 1px);
-  --subtle: var(--semantic-colors-background-surface-secondary-default);
-  --border: var(--semantic-colors-border-primary-default);
-  --foreground: var(--semantic-colors-text-primary-default);
-  --muted: var(--semantic-colors-text-tertiary-default);
-  --error: var(--semantic-colors-feedback-error-primary-text);
-  --radius: calc(var(--semantic-radius-md) * 1px);
-  display: flex;
-  flex-direction: column;
-  gap: var(--gap-md);
-}
-.stepperDocumentation .stepper {
-  min-height: calc(var(--global-spacing-14) * 1px);
-  background: var(--semantic-colors-background-surface-primary-default);
-}
-.stepperDocumentation .stepper:has(input:disabled) { background: var(--subtle); }
-.stepperDocumentation .stepperValue input {
-  field-sizing: content;
-  min-width: 1ch;
-  max-width: 3ch;
-  line-height: calc(var(--semantic-typography-display-lg-lineheight) * 1px);
-  font-weight: var(--semantic-typography-display-lg-weight);
-}
-.stepperDocumentation .stepperValue input::placeholder { color: var(--muted); opacity: 1; }
-.stepperDecrease, .stepperIncrease {
-  position: absolute;
-  inset: 0;
-  background: currentColor;
-  mask-repeat: no-repeat;
-  mask-position: center;
-}
-.stepperDecrease { mask-image: url('../assets/design-system/quantity-decrease.svg'); }
-.stepperIncrease { mask-image: url('../assets/design-system/quantity-increase.svg'); }
-:global([data-stepper-preview="Pressed"]) .stepper { border-color: var(--semantic-colors-border-accent-default); }
-:global([data-stepper-preview="Focused"]) .stepper {
-  outline: var(--focus-ring-width) solid var(--component-focus-ring-color);
-  outline-offset: var(--gap-xs);
-  clip-path: inset(0 0 calc(-1 * (var(--gap-xs) + var(--focus-ring-width))));
-}
 .presets { display: flex; gap: var(--gap-md); flex-wrap: wrap; }
 .stats { border-top: 1px solid var(--border); padding-top: var(--gap-lg); display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap-md); }
 .stats div { display: flex; flex-direction: column-reverse; gap: var(--gap-xs); }
@@ -180,8 +125,6 @@
 .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-lg); padding-top: var(--gap-lg); }
 .fields > .note, .binPicker { grid-column: 1 / -1; }
 
-.stepper:hover:not([data-invalid], :focus-within, :has(input:disabled)) { border-color: var(--semantic-colors-border-strong-subtle-default); }
-
 .binPicker { border: 1px solid var(--border); border-radius: var(--radius); background: var(--subtle); padding: var(--gap-lg); display: grid; gap: var(--gap-md); }
 .binPicker[data-invalid] { border-color: var(--semantic-colors-feedback-error-secondary-border); }
 .binHeading { display: flex; justify-content: space-between; gap: var(--gap-md); }
@@ -191,7 +134,7 @@
 .binRow { display: grid; grid-template-columns: auto repeat(4, minmax(0, 1fr)); gap: var(--gap-md); align-items: center; }
 .binRow > span { min-width: 14px; }
 .binRow :global(button) { width: 100%; padding-inline: var(--gap-xs); }
-.binRow :global(button:disabled) { background: var(--semantic-colors-background-surface-tertiary-default); }
+.binRow :global(button:disabled) { background: var(--semantic-colors-background-surface-primary-pressed); }
 .binRow :global(button[aria-pressed='true']) { border-color: var(--semantic-colors-border-accent-default); background: var(--semantic-colors-background-brand-tertiary-default); }
 
 .binPickerDocumentation {
@@ -199,7 +142,7 @@
   gap: calc(var(--semantic-spacing-gap-md) * 1px);
   border: 1px solid var(--semantic-colors-border-primary-default);
   border-radius: calc(var(--semantic-radius-md) * 1px);
-  background: var(--semantic-colors-background-surface-secondary-default);
+  background: var(--semantic-colors-background-surface-primary-hover);
   font-size: calc(var(--semantic-typography-label-sm-regular-fontsize) * 1px);
   line-height: calc(var(--semantic-typography-label-sm-regular-lineheight) * 1px);
 }
@@ -224,7 +167,7 @@
   font-weight: var(--semantic-typography-label-sm-regular-weight);
 }
 .binPickerDocumentation[data-compact] .binRow :global(button:enabled:not(:hover, :active)) { color: var(--semantic-colors-text-secondary-default); }
-.binPickerDocumentation[data-compact] .binRow :global(button:disabled) { background: var(--semantic-colors-background-surface-tertiary-default); }
+.binPickerDocumentation[data-compact] .binRow :global(button:disabled) { background: var(--semantic-colors-background-surface-primary-pressed); }
 .binPickerDocumentation .binRow :global(button[data-selected]) {
   --button-border: var(--semantic-colors-border-accent-default);
   background: var(--semantic-colors-background-brand-tertiary-default);

@@ -2,7 +2,7 @@
 .export-illustration :is(img, svg, .export-paper-group, .export-ring-group, .export-ring-animation) { position: absolute; }
 .export-paper-group, .export-ring-group, .export-ring-animation { inset: 0; }
 .export-illustration-shadow { left: 62px; top: 147.5px; }
-.export-paper-back { position: absolute; left: 61px; top: 32px; width: 90px; height: 114px; rotate: -7deg; background: var(--semantic-colors-background-surface-secondary-default); border: 1.2px solid var(--semantic-colors-border-strong-default); border-radius: calc(var(--semantic-radius-xs) * 1px); }
+.export-paper-back { position: absolute; left: 61px; top: 32px; width: 90px; height: 114px; rotate: -7deg; background: var(--semantic-colors-background-surface-primary-hover); border: 1.2px solid var(--semantic-colors-border-strong-default); border-radius: calc(var(--semantic-radius-xs) * 1px); }
 .export-paper-sheet { position: absolute; left: 66px; top: 32px; width: 96px; height: 120px; }
 .export-paper-page { inset: 0 auto auto 0; }
 .export-paper-fold { left: 73.4px; top: 0; }

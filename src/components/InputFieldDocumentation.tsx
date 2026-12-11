@@ -48,12 +48,12 @@ export function InputFieldDocumentation() { return <div className="app-shell doc
   </SectionCard>
   <SectionCard className="docs-section" aria-labelledby="input-properties-title"><SectionCardTitle headingId="input-properties-title" icon={statesIcon} action={<Badge>9 properties</Badge>}>Properties</SectionCardTitle><div className="docs-section-body"><DesignSystemTable className="input-docs-properties" label="Input Field properties" headings={data.propertiesHeadings} rows={data.properties} /></div></SectionCard>
   <SectionCard className="docs-section" id="variants" aria-labelledby="input-states-title" tabIndex={-1}>
-    <SectionCardTitle headingId="input-states-title" icon={statesIcon} action={<Badge>6 states</Badge>}>States</SectionCardTitle>
+    <SectionCardTitle headingId="input-states-title" icon={statesIcon} action={<Badge>{data.states.length} states</Badge>}>States</SectionCardTitle>
     <div className="docs-section-body">
       <div className="input-docs-preview" aria-hidden="true" inert>
         {data.states.map(([state]) => (
           <div key={state}>
-            <InputField label="Label" placeholder="Value" defaultValue={state === 'Default' ? undefined : 'Value'}
+            <InputField label="Label" placeholder={state === 'Typing' ? 'Select an option' : 'Value'} defaultValue={['Default', 'Hover', 'Typing'].includes(state) ? undefined : 'Value'}
               helper="Helper text" error={state === 'Error' ? 'Helper text' : undefined}
               leadingIcon={leadingIcon} state={state} readOnly />
             <span>{state}</span>

@@ -1,6 +1,5 @@
 import { isDemoControl } from './demoInteraction'
 import { Avatar } from './Avatar'
-import { Badge } from './Badge'
 import { Breadcrumb } from './Breadcrumb'
 import { Button } from './Button'
 import { useEffect, useId, useRef, useState } from 'react'
@@ -13,7 +12,15 @@ import settings from '../assets/iconTopSettings.svg'
 import menuIcon from '../assets/imgLayoutRight.svg'
 import addIcon from '../assets/top0_imgLeadingIcon.svg'
 
-type DashboardNavigationProps = { page?: string; onOpenMenu?: () => void; onNewMovement?: () => void; warehouse?: string; shelf?: string; variant?: 'dashboard' }
+type DashboardNavigationProps = {
+  page?: string
+  onOpenMenu?: () => void
+  onNewMovement?: () => void
+  warehouse?: string
+  shelf?: string
+  breadcrumbNavigation?: { switchHref: string; dashboardHref: string; onNavigate: (path: string) => void }
+  variant?: 'dashboard'
+}
 type TopNavigationProps = DashboardNavigationProps | { variant: 'design-system'; section: string; page: string }
 
 export function TopNavigation(props: TopNavigationProps) {
@@ -25,7 +32,7 @@ export function TopNavigation(props: TopNavigationProps) {
   return <DashboardNavigation {...props} />
 }
 
-function DashboardNavigation({ warehouse = 'New York Central', shelf, page, onOpenMenu, onNewMovement }: DashboardNavigationProps) {
+function DashboardNavigation({ warehouse = 'New York Central', shelf, page, onOpenMenu, onNewMovement, breadcrumbNavigation }: DashboardNavigationProps) {
   const [panel, setPanel] = useState<NavigationPanel>()
   const [read, setRead] = useState(readNavigationReadState)
   const controls = useRef<HTMLDivElement>(null)
@@ -42,9 +49,12 @@ function DashboardNavigation({ warehouse = 'New York Central', shelf, page, onOp
     setPanel(current => current === next ? undefined : next)
   }
   const movement = <Button hierarchy="primary" size={onOpenMenu ? 'medium' : 'small'} leadingIcon={addIcon} onClick={onNewMovement}>New Movement</Button>
+  const currentPage = shelf ? `Shelf ${shelf}` : page ?? 'Inventory'
   return <><header className="top-navigation">
     {onOpenMenu && <Button isIconOnly appearance="ghost" size="medium" className="navigation-menu-button" aria-label="Open navigation" aria-haspopup="dialog" aria-controls="navigation-drawer" onClick={onOpenMenu}><img className="icon" src={menuIcon} alt="" /></Button>}
-    <nav className="breadcrumbs" aria-label="Breadcrumb"><span>{warehouse}</span><span aria-hidden="true">/</span>{shelf ? <>{!onOpenMenu && <><span>Warehouse</span><span aria-hidden="true">/</span></>}<Badge>Shelf {shelf}</Badge></> : <Badge>{page ?? 'Inventory'}</Badge>}</nav>
+    <Breadcrumb key={`${warehouse}/${currentPage}`} location={warehouse} page={currentPage}
+      locationHref={breadcrumbNavigation?.switchHref} middlePage={shelf && !onOpenMenu ? 'Warehouse' : undefined}
+      middleHref={breadcrumbNavigation?.dashboardHref} onNavigate={breadcrumbNavigation?.onNavigate} />
     <div className="top-actions">
       {!onOpenMenu && <>{movement}<span className="vertical-divider" /></>}
       <div className="top-icons" ref={controls} onBlur={event => { if (!isDemoControl(event.relatedTarget) && !event.currentTarget.contains(event.relatedTarget)) setPanel(undefined) }}>

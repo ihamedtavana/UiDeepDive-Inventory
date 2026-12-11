@@ -19,7 +19,7 @@
 }
 
 .flapBack {
-  fill: var(--semantic-colors-background-surface-secondary-default);
+  fill: var(--semantic-colors-background-surface-primary-hover);
   stroke: var(--semantic-colors-border-strong-default);
   stroke-width: 1.25;
   stroke-linejoin: round;

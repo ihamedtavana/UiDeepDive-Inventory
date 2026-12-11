@@ -27,7 +27,7 @@
 .dropdown-trigger.button.button--medium {
   --button-shadow: 0 0 0 0 transparent;
   --button-border: var(--semantic-colors-border-primary-default);
-  --select-leading-color: var(--semantic-colors-icon-secondary-default);
+  --select-leading-color: var(--semantic-colors-icon-tertiary-default);
   height: calc(var(--global-spacing-10) * 1px);
   border-radius: calc(var(--semantic-radius-md) * 1px);
   background: var(--semantic-colors-background-surface-primary-default);
@@ -39,21 +39,19 @@
 .dropdown-trigger.button--medium > .button-leading-icon { background: var(--select-leading-color); }
 .dropdown-trigger.button--medium > .dropdown-chevron { color: var(--semantic-colors-icon-secondary-default); }
 .dropdown-trigger.button--medium[data-placeholder] {
-  --select-leading-color: var(--neutral-neutral-500);
-  color: var(--neutral-neutral-500);
+  color: var(--semantic-colors-text-tertiary-default);
 }
 .dropdown-trigger.button--medium:disabled {
-  --select-leading-color: var(--semantic-colors-text-quaternary-primary, var(--neutral-neutral-400));
-  color: var(--select-leading-color);
+  --select-leading-color: var(--semantic-colors-icon-quaternary-primary);
+  color: var(--semantic-colors-text-quaternary-primary);
   background: var(--semantic-colors-background-secondary);
 }
-.dropdown-trigger.button--medium:disabled > .dropdown-chevron { color: inherit; }
+.dropdown-trigger.button--medium:disabled > .dropdown-chevron { color: var(--select-leading-color); }
 .dropdown-trigger.button--medium:enabled:is([data-state="Hover"], [data-state="Default"]:hover, [data-state="Filled"]:hover) {
   --button-border: var(--semantic-colors-border-accent-subtle-default);
 }
 :root[data-focus-mode="keyboard"] .dropdown-trigger.button--medium:focus-visible:not([aria-invalid="true"], [data-state="Open"]) {
   --button-border: var(--semantic-colors-border-primary-default);
-  --select-leading-color: var(--semantic-colors-icon-secondary-default);
   background: var(--semantic-colors-background-surface-primary-default);
   color: var(--semantic-colors-text-primary-default);
 }

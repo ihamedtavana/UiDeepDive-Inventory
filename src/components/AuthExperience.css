@@ -10,13 +10,13 @@
 .auth-body { display: flex; flex: 1; align-items: center; justify-content: center; padding-block: calc(var(--global-spacing-0) * 1px); }
 .auth-card { width: 400px; display: flex; flex-direction: column; gap: calc(var(--semantic-spacing-gap-2xl) * 1px); padding-block: calc(var(--global-spacing-0) * 1px); }
 .auth-panel:has(.auth-profile-photo) .auth-body { padding-block: calc(var(--global-spacing-7) * 1px + var(--global-spacing-0_5) * 1px); }
-.auth-tabs .tab { display: flex; height: 40px; width: 100%; gap: calc(var(--semantic-spacing-gap-xs) * 1px); padding: calc(var(--semantic-spacing-padding-xs) * 1px); background: var(--semantic-colors-background-surface-tertiary-default); border-radius: calc(var(--semantic-radius-md) * 1px); }
+.auth-tabs .tab { display: flex; height: 40px; width: 100%; gap: calc(var(--semantic-spacing-gap-xs) * 1px); padding: calc(var(--semantic-spacing-padding-xs) * 1px); border-radius: calc(var(--semantic-radius-md) * 1px); }
 .auth-tabs .tab-button { flex: 1; height: 32px; font-size: calc(var(--semantic-typography-label-sm-regular-fontsize) * 1px); }
 .auth-step-header { display: flex; flex-direction: column; gap: calc(var(--semantic-spacing-gap-xl) * 1px); }
 .auth-step-header > div:last-child { display: flex; flex-direction: column; gap: calc(var(--semantic-spacing-gap-sm) * 1px); }
 .auth-step-header h1 { font-size: calc(var(--semantic-typography-display-lg-fontsize) * 1px); line-height: calc(var(--semantic-typography-display-lg-lineheight) * 1px); font-weight: var(--semantic-typography-display-lg-weight); outline: none; }
 .auth-step-header p { color: var(--semantic-colors-text-secondary-default); font-size: calc(var(--semantic-typography-title-sm-regular-fontsize) * 1px); line-height: calc(var(--semantic-typography-title-sm-regular-lineheight) * 1px); overflow-wrap: anywhere; }
-.auth-step-icon { position: relative; width: 56px; height: 56px; display: grid; place-items: center; border: 1px solid var(--semantic-colors-border-primary-default); border-radius: calc(var(--semantic-radius-xl) * 1px); background: var(--semantic-colors-background-surface-secondary-default); transition: background-color 280ms, border-color 280ms; }
+.auth-step-icon { position: relative; width: 56px; height: 56px; display: grid; place-items: center; border: 1px solid var(--semantic-colors-border-primary-default); border-radius: calc(var(--semantic-radius-xl) * 1px); background: var(--semantic-colors-background-surface-primary-hover); transition: background-color 280ms, border-color 280ms; }
 .auth-step-icon > img { grid-area: 1/1; animation: auth-icon-in 360ms ease-out both; }
 .auth-step-icon > img.is-leaving { position: absolute; animation: auth-icon-out 280ms ease-in both; }
 .auth-step-icon.is-success { background: var(--semantic-colors-feedback-success-primary-background); border-color: var(--semantic-colors-feedback-success-primary-border); }
@@ -32,7 +32,7 @@
 .auth-password-rules .is-met { color: var(--semantic-colors-feedback-success-primary-text); }
 .auth-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .auth-status:empty { display: none; }
-.auth-callout { display: flex; flex-direction: column; gap: calc(var(--semantic-spacing-gap-sm) * 1px); padding: calc(var(--semantic-spacing-padding-md) * 1px); border: 1px solid var(--semantic-colors-border-primary-default); border-radius: calc(var(--semantic-radius-md) * 1px); background: var(--semantic-colors-background-surface-secondary-default); }
+.auth-callout { display: flex; flex-direction: column; gap: calc(var(--semantic-spacing-gap-sm) * 1px); padding: calc(var(--semantic-spacing-padding-md) * 1px); border: 1px solid var(--semantic-colors-border-primary-default); border-radius: calc(var(--semantic-radius-md) * 1px); background: var(--semantic-colors-background-surface-primary-hover); }
 .auth-callout strong { font-weight: var(--semantic-typography-label-md-default-weight); }
 .auth-callout p { font-size: calc(var(--semantic-typography-label-sm-regular-fontsize) * 1px); line-height: calc(var(--semantic-typography-label-sm-regular-lineheight) * 1px); }
 .auth-callout.is-error { color: var(--semantic-colors-feedback-error-primary-text); border-color: var(--semantic-colors-feedback-error-primary-border); background: var(--semantic-colors-feedback-error-primary-background); }
@@ -51,14 +51,14 @@
 .auth-otp small { color: var(--semantic-colors-text-tertiary-default); font-size: inherit; line-height: calc(var(--semantic-typography-caption-sm-regular-lineheight) * 1px); }
 .auth-otp.has-error small { color: var(--semantic-colors-feedback-error-primary-text); }
 .auth-otp.has-error .auth-otp-boxes > span { border-color: var(--semantic-colors-feedback-error-secondary-border); }
-.auth-otp.is-blocked .auth-otp-boxes > span { background: var(--semantic-colors-background-surface-secondary-default); }
+.auth-otp.is-blocked .auth-otp-boxes > span { background: var(--semantic-colors-background-surface-primary-hover); }
 .auth-profile-photo { display: flex; gap: calc(var(--semantic-spacing-gap-xl) * 1px); align-items: center; min-height: 80px; }
 .auth-profile-photo .avatar { width: 64px; height: 64px; }
 .auth-profile-photo strong { font-weight: var(--semantic-typography-label-md-default-weight); }
 .auth-profile-photo small, .auth-verified small, .auth-id-badge small { display: block; color: var(--semantic-colors-text-tertiary-default); font-size: calc(var(--semantic-typography-caption-sm-regular-fontsize) * 1px); line-height: calc(var(--semantic-typography-caption-sm-regular-lineheight) * 1px); }
 .auth-photo-actions { display: flex; gap: calc(var(--semantic-spacing-gap-md) * 1px); margin-top: calc(var(--semantic-spacing-gap-md) * 1px); }
-.auth-avatar-fallback { display: grid; place-items: center; flex: none; width: 64px; height: 64px; border-radius: calc(var(--semantic-radius-full) * 1px); background: var(--semantic-colors-background-surface-tertiary-default); border: 1px solid var(--semantic-colors-border-primary-default); }
-.auth-verified { border: 1px solid var(--semantic-colors-border-primary-default); border-radius: calc(var(--semantic-radius-md) * 1px); overflow: hidden; background: var(--semantic-colors-background-surface-secondary-default); }
+.auth-avatar-fallback { display: grid; place-items: center; flex: none; width: 64px; height: 64px; border-radius: calc(var(--semantic-radius-full) * 1px); background: var(--semantic-colors-background-surface-primary-pressed); border: 1px solid var(--semantic-colors-border-primary-default); }
+.auth-verified { border: 1px solid var(--semantic-colors-border-primary-default); border-radius: calc(var(--semantic-radius-md) * 1px); overflow: hidden; background: var(--semantic-colors-background-surface-primary-hover); }
 .auth-verified > div { display: flex; align-items: center; gap: calc(var(--semantic-spacing-gap-lg) * 1px); padding: calc(var(--semantic-spacing-padding-sm) * 1px) calc(var(--semantic-spacing-padding-md) * 1px); }
 .auth-verified > div + div { border-top: 1px solid var(--semantic-colors-border-primary-default); }
 .auth-verified-icon { display: block; flex: none; background: var(--semantic-colors-icon-tertiary-default); mask: url('../assets/auth/email.svg') center / contain no-repeat; }
@@ -67,14 +67,14 @@
 .auth-welcome .auth-step-header { align-items: center; text-align: center; }
 .auth-welcome-content { display: flex; flex-direction: column; align-items: center; gap: calc(var(--semantic-spacing-gap-xl) * 1px); }
 .auth-id-badge { position: relative; width: 280px; border: 1px solid var(--semantic-colors-border-primary-default); border-radius: calc(var(--semantic-radius-xl) * 1px); overflow: hidden; background: var(--semantic-colors-background-primary); animation: auth-badge-reveal 560ms 100ms both cubic-bezier(.22,1,.36,1); }
-.auth-badge-clip { position: absolute; top: calc(var(--semantic-spacing-gap-md) * 1px); left: 50%; transform: translateX(-50%); width: 40px; height: 6px; background: var(--semantic-colors-background-surface-tertiary-default); border: 1px solid var(--semantic-colors-border-primary-default); border-radius: calc(var(--semantic-radius-full) * 1px); }
+.auth-badge-clip { position: absolute; top: calc(var(--semantic-spacing-gap-md) * 1px); left: 50%; transform: translateX(-50%); width: 40px; height: 6px; background: var(--semantic-colors-background-surface-primary-pressed); border: 1px solid var(--semantic-colors-border-primary-default); border-radius: calc(var(--semantic-radius-full) * 1px); }
 .auth-id-badge header { display: flex; align-items: center; gap: calc(var(--semantic-spacing-gap-md) * 1px); padding: calc(var(--semantic-spacing-padding-xl) * 1px) calc(var(--semantic-spacing-padding-lg) * 1px) calc(var(--semantic-spacing-padding-md) * 1px); border-bottom: 1px solid var(--semantic-colors-border-primary-default); }
 .auth-id-badge header img { width: 20px; height: 20px; }
 .auth-id-badge header small { margin-left: auto; }
 .auth-badge-body { display: flex; flex-direction: column; align-items: center; gap: calc(var(--semantic-spacing-gap-sm) * 1px); padding: calc(var(--semantic-spacing-padding-xl) * 1px) calc(var(--semantic-spacing-padding-lg) * 1px); }
 .auth-badge-body .avatar, .auth-badge-body .auth-avatar-fallback { width: 72px; height: 72px; margin-bottom: calc(var(--semantic-spacing-gap-md) * 1px); }
 .auth-badge-body strong { font-size: calc(var(--semantic-typography-title-md-fontsize) * 1px); }
-.auth-id-badge footer { display: flex; align-items: center; justify-content: space-between; background: var(--semantic-colors-background-surface-secondary-default); border-top: 1px solid var(--semantic-colors-border-primary-default); padding: calc(var(--semantic-spacing-padding-md) * 1px) calc(var(--semantic-spacing-padding-lg) * 1px); font-size: calc(var(--semantic-typography-caption-sm-default-fontsize) * 1px); }
+.auth-id-badge footer { display: flex; align-items: center; justify-content: space-between; background: var(--semantic-colors-background-surface-primary-hover); border-top: 1px solid var(--semantic-colors-border-primary-default); padding: calc(var(--semantic-spacing-padding-md) * 1px) calc(var(--semantic-spacing-padding-lg) * 1px); font-size: calc(var(--semantic-typography-caption-sm-default-fontsize) * 1px); }
 .auth-demo { position: absolute; top: calc(var(--semantic-spacing-gap-xl) * 1px); right: calc(var(--semantic-spacing-gap-xl) * 1px); z-index: 10; }
 .auth-demo-panel { position: absolute; right: 0; top: calc(100% + var(--semantic-spacing-gap-md) * 1px); width: 360px; max-height: 80vh; overflow: auto; display: flex; flex-direction: column; gap: calc(var(--semantic-spacing-gap-lg) * 1px); padding: calc(var(--semantic-spacing-padding-lg) * 1px); border: 1px solid var(--semantic-colors-border-primary-default); border-radius: calc(var(--semantic-radius-l) * 1px); background: var(--semantic-colors-background-primary); box-shadow: 0 calc(var(--global-shadow-sm-offsety1) * 1px) calc(var(--global-shadow-sm-radius1) * 1px) var(--global-shadow-sm-color1); }
 .auth-demo-panel h2 { font-size: calc(var(--semantic-typography-title-md-fontsize) * 1px); }
@@ -108,12 +108,32 @@
 .auth-demo-scenario { display: flex; flex-direction: column; gap: calc(var(--semantic-spacing-gap-sm) * 1px); }
 .auth-demo-panel h3 { font-size: calc(var(--semantic-typography-label-md-default-fontsize) * 1px); font-weight: var(--semantic-typography-title-md-weight); }
 
-/* Keep the two desktop panels within the available width between tablet and desktop. */
 .auth-surface { max-width: 100%; }
-.auth-surface.has-brand-panel > .auth-panel,
-.auth-surface.has-brand-panel > .auth-brand-panel { width: 50%; min-width: 0; }
 .auth-card, .auth-welcome-content, .auth-id-badge { max-width: 100%; min-width: 0; }
 .auth-badge-body { overflow-wrap: anywhere; text-align: center; }
+
+@media (width >= 1024px) {
+  .auth-page { container-type: inline-size; }
+  .auth-surface:not(.is-welcome) {
+    --auth-panel-width: min(519px, calc((100cqw - 2px) / 2));
+    --auth-disclosure-motion: 380ms cubic-bezier(.25, .75, .25, 1);
+    width: calc(var(--auth-panel-width) + 2px);
+    transition: width var(--auth-disclosure-motion);
+  }
+  .auth-surface.has-brand-panel:not(.is-welcome) { width: calc(2 * var(--auth-panel-width) + 2px); }
+
+  /* Size both panels from the available page width so only the outer edge moves. */
+  .auth-surface:not(.is-welcome) > :is(.auth-panel, .auth-brand-panel) {
+    width: var(--auth-panel-width);
+    min-width: 0;
+  }
+  .auth-surface > .auth-brand-panel {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity var(--auth-disclosure-motion), visibility var(--auth-disclosure-motion);
+  }
+  .auth-surface.has-brand-panel > .auth-brand-panel { opacity: 1; visibility: visible; }
+}
 
 @media (width < 1024px) {
   .auth-page {

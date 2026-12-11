@@ -125,7 +125,7 @@ body:has(.demo-controls[data-floating]) .inventory-toast[data-placement="fixed"]
 }
 
 .demo-controls-panel details[open] {
-  background: var(--semantic-colors-background-surface-secondary-default);
+  background: var(--semantic-colors-background-surface-primary-hover);
   border-radius: calc(var(--semantic-radius-md) * 1px);
 }
 
@@ -149,7 +149,7 @@ body:has(.demo-controls[data-floating]) .inventory-toast[data-placement="fixed"]
 
 .demo-controls-panel summary:hover,
 .demo-controls-panel summary:focus-visible {
-  background: var(--semantic-colors-background-surface-tertiary-default);
+  background: var(--semantic-colors-background-surface-primary-pressed);
 }
 
 .demo-group-title {

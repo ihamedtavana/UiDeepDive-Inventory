@@ -18,7 +18,7 @@
 
 .switch-action-bar-tile,
 .switch-action-bar-route {
-  background: var(--semantic-colors-background-surface-secondary-default);
+  background: var(--semantic-colors-background-surface-primary-hover);
   border: 1px solid var(--semantic-colors-border-primary-default);
   border-radius: calc(var(--semantic-radius-md) * 1px);
 }

@@ -29,7 +29,7 @@ export const guidelines = [
 export const cardAnatomyHeadings = ['#', 'Part', 'Details'] as const
 export const cardAnatomy = [
   ['1', 'Container', 'Section Card · background/surface/primary/default · 1px border/primary/default · radius/L · padding Padding/MD · gap Gap/LG.'],
-  ['2', 'Card Title', 'Nested Card Title component · surface tertiary · 1px border · radius/MD · padding Padding/SM · 40px high.'],
+  ['2', 'Card Title', 'Nested Card Title component · background/surface/primary/hover · 1px border · radius/MD · padding Padding/SM · 40px high.'],
   ['3', 'Icon', 'Optional 16px icon (Show Icon Left, Icon Left).'],
   ['4', 'Title', 'Label/SM-Regular in text/primary/default (Title).'],
   ['5', 'Title slot', 'Right-aligned slot for a Badge, trend or small action (gap Gap/MD).'],
@@ -69,7 +69,7 @@ export const tokensHeadings = ['Part', 'Token', 'Value'] as const
 export const tokens = [
   ['Section Card fill · border', 'background/surface/primary/default · border/primary/default', '#FFFFFF · 1px #EBEBEB'],
   ['Section Card radius · padding · gap', 'radius/L · Padding/MD · Gap/LG', '12 · 12 · 12 px'],
-  ['Card Title fill · border', 'background/surface/tertiary/default (instances) · border/primary/default', '#F5F5F5 · 1px'],
+  ['Card Title fill · border', 'background/surface/primary/hover · border/primary/default', '#FAFAFA · 1px'],
   ['Card Title radius · padding', 'radius/MD · Padding/SM', '8 · 8 px'],
   ['Card Title text', 'Label/SM-Regular · text/primary/default', '12/16'],
   ['Section Card Title border · radius', 'border/primary/default · radius/L (top)', '1px · 12 px'],
@@ -102,7 +102,6 @@ export const accessibility = [
 
 export const auditHeadings = ['Finding', 'Where', 'Details', 'Severity'] as const
 export const audit = [
-  ['Override vs main', 'Card Title', 'The main component uses background/surface/secondary/default, but every instance inside Section Card is overridden to surface/tertiary. Update the main component so instances do not need overrides.', 'Warning'],
   ['No body component', 'Section bodies', 'Section Card Title has no matching body component; each section body is a hand-built frame (e.g. Warehouse Shelves Card, Inventory Movement Card). A “Section Body” component would keep border, radius and padding consistent.', 'Warning'],
   ['Title casing', 'Section and card titles', 'Mixed Title Case and sentence case across sections and cards.', 'Warning'],
   ['Duplicate slot properties', 'Section Card', 'The component exposes two slot properties (Slot#2033:69 and Slot#2033:70) for one visible slot.', 'Info'],

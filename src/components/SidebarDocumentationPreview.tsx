@@ -1,7 +1,6 @@
 import { Sidebar } from './Sidebar'
 import { SidebarMenuButton } from './SidebarMenuButton'
 import packageIcon from '../assets/imgPackage.svg'
-import activePackageIcon from '../assets/design-system/shadow-package-active.svg'
 
 const overview = [
   { caption: 'Sidebar · Expanded', description: 'Expanded dashboard sidebar with the warehouse, search, main menu, shelves and 75% capacity used.' },
@@ -35,8 +34,8 @@ export function SidebarDocumentationPreview({ variant }: { variant: 'overview' |
       return <figure key={caption} data-state={state} data-layout={isCollapsed ? 'Collapsed' : 'Expanded'}>
         <div role="img" aria-label={isCollapsed ? 'Products icon, alert marker and count 96' : 'Products, alert marker and count 96'}>
           <div inert>
-            <SidebarMenuButton icon={isSelected ? activePackageIcon : packageIcon} detail="96" status="error"
-              isCollapsed={isCollapsed} isSelected={isSelected}>Products</SidebarMenuButton>
+            <SidebarMenuButton icon={packageIcon} detail="96" status="error"
+              isCollapsed={isCollapsed} isSelected={isSelected} isHoverPreview={state === 'Hover'}>Products</SidebarMenuButton>
           </div>
         </div>
         <figcaption>{caption}</figcaption>

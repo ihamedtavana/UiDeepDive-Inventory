@@ -28,7 +28,7 @@ const presets = [
   { text: '+5', caption: 'Preset · +5', value: 5, isRelative: true },
   { text: '+10', caption: 'Preset · Selected', value: 10, isRelative: true },
 ] as const
-const stepperStates = ['Default', 'Filled', 'Pressed', 'Focused', 'Error', 'Disabled'] as const
+const stepperStates = ['Default', 'Hover', 'Filled', 'Focused', 'Pressed', 'Error', 'Disabled'] as const
 const presetStates = ['Default', 'Hover', 'Focused', 'Selected', 'Disabled'] as const
 
 function exportQuantityStepperDocumentation() {
@@ -114,13 +114,13 @@ export function QuantityStepperDocumentation() {
         </SectionCard>
 
         <SectionCard className="docs-section" aria-labelledby="quantity-states-title">
-          <SectionCardTitle headingId="quantity-states-title" icon={statesIcon} action={<Badge>6 + 5 states</Badge>}>States</SectionCardTitle>
+          <SectionCardTitle headingId="quantity-states-title" icon={statesIcon} action={<Badge>7 + 5 states</Badge>}>States</SectionCardTitle>
           <div className="docs-section-body">
             <div className="quantity-docs-preview">
               {stepperStates.map(state => <figure className="quantity-docs-stepper-example" key={state}>
-                <div inert aria-hidden="true" data-stepper-preview={state}>
-                  <QuantityStepper variant="documentation" value={state === 'Default' ? '' : '20'} placeholder="20"
-                    helper="Room for 24 more in this bin" hasError={state === 'Error'} isDisabled={state === 'Disabled'} onChange={() => {}} />
+                <div inert aria-hidden="true">
+                  <QuantityStepper variant="documentation" state={state} value={state === 'Default' || state === 'Hover' ? '' : '20'} placeholder="20"
+                    helper="Room for 24 more in this bin" onChange={() => {}} />
                 </div>
                 <figcaption>{state}</figcaption>
               </figure>)}

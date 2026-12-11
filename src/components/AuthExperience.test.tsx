@@ -47,10 +47,11 @@ it('keeps the brand panel mounted across auth steps and preserves its visibility
   expect(screen.getByRole('complementary', { name: 'CoreTech brand panel' })).toBe(panel)
   fireEvent.click(screen.getByRole('button', { name: 'Hide brand panel' }))
   expect(screen.queryByRole('complementary', { name: 'CoreTech brand panel' })).toBeNull()
+  expect(document.getElementById('auth-brand-panel')).toBe(panel)
   act(() => { window.history.pushState(null, '', '/register'); window.dispatchEvent(new PopStateEvent('popstate')) })
   expect(screen.queryByRole('complementary', { name: 'CoreTech brand panel' })).toBeNull()
   fireEvent.click(screen.getByRole('button', { name: 'Show brand panel' }))
-  expect(screen.getByRole('complementary', { name: 'CoreTech brand panel' })).toBeTruthy()
+  expect(screen.getByRole('complementary', { name: 'CoreTech brand panel' })).toBe(panel)
   expect(screen.queryByRole('button', { name: 'Next slide' })).toBeNull()
 })
 

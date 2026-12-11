@@ -57,7 +57,9 @@ export function ProductsSection({ warehouse, deliveries, onAddStock, onAddProduc
     && (!values.maximum || p.stock <= Number(values.maximum))
     && (values.status === 'All' || p.isActive === (values.status === 'Active')))
   const productsId = useId()
+  const searchId = `${productsId}-search`
   const [demo] = useDemoScenario('Products', 'No products|No matching products', { targetId: productsId })
+  const [searchDemo] = useDemoScenario('Search products', 'Field hover', { targetId: searchId })
   const filtered = demo ? [] : matches(advancedFilters)
   const hasProducts = demo === 'No products' ? false : demo === 'No matching products' || periodProducts.length > 0
   if (sort) filtered.sort((a, b) => {
@@ -83,7 +85,7 @@ export function ProductsSection({ warehouse, deliveries, onAddStock, onAddProduc
   }
   return <SectionCard id={productsId} className="products-section">
     <SectionCardTitle icon={productIcon} action={<div className="products-controls">
-      <label className="product-search"><img className="icon" src={searchIcon} alt="" /><input aria-label="Search products" placeholder="Search SKU, bin…" value={query} onChange={e => { setQuery(e.target.value); setPage(1) }} /><FocusRing /></label>
+      <label id={searchId} className="product-search" data-hover-preview={searchDemo === 'Field hover' || undefined}><img className="icon" src={searchIcon} alt="" /><input aria-label="Search products" placeholder="Search SKU, bin…" value={query} onChange={e => { setQuery(e.target.value); setPage(1) }} /><FocusRing /></label>
       <ProductFilters filters={advancedFilters} categories={categories} locations={locations}
         suppliers={suppliers} countMatches={values => matches(values).length} onApply={apply} />
       <div className="product-filters" role="group" aria-label="Filter products by stock">{filters.map(option => <TabButton key={option} isSelected={filter === option} onClick={() => { setFilter(option); setPage(1) }}>{`${option} · ${option === 'All' ? periodProducts.length : periodProducts.filter(p => stockStatus(p) === option).length}`}</TabButton>)}</div>

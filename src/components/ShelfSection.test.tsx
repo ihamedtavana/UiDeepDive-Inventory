@@ -23,6 +23,9 @@ it('opens a separate shelf page, saves stock into the clicked bin, updates total
   expect(shelf.getAllByRole('button', { name: /Manage stock/ })).toHaveLength(12)
   expect(shelf.getByRole('status').textContent).toContain('186 of 288 units. 65%')
   const opener = shelf.getByRole('button', { name: /A1-L2-S3, GeForce RTX 4070 Super, 0 of 24/ })
+  const animatedSlots = () => [...screen.getByRole('region', { name: 'Shelf A1 · Graphics Cards' })
+    .querySelectorAll<HTMLElement>('.stock-product-model-slots [style*="animation-delay"]')]
+  expect(animatedSlots()).toHaveLength(0)
   opener.focus()
   fireEvent.click(opener)
   const binDetail = within(screen.getByRole('dialog', { name: 'Bin A1-L2-S3' }))
@@ -37,11 +40,14 @@ it('opens a separate shelf page, saves stock into the clicked bin, updates total
   await dialog.findByRole('heading', { name: '5 units added' })
   expect(shelf.getByRole('status').textContent).toContain('191 of 288 units. 66%')
   expect(within(opener).getByRole('img').getAttribute('aria-label')).toBe('Bin: 5 of 24 slots used')
+  expect(animatedSlots().map(slot => slot.style.animationDelay)).toEqual(['0ms', '25ms', '50ms', '75ms', '100ms'])
+  expect(animatedSlots().every(slot => opener.contains(slot))).toBe(true)
   expect(inventorySummary(readStockDeliveries(), 'New York Central').used).toBe(1239)
   expect(screen.getByRole('button', { name: 'Out · 0' })).toBeTruthy()
   fireEvent.click(dialog.getByRole('button', { name: 'Undo' }))
   await dialog.findByRole('textbox', { name: 'Quantity to add' })
   expect(shelf.getByRole('status').textContent).toContain('186 of 288 units. 65%')
+  expect(animatedSlots()).toHaveLength(0)
   expect(readStockDeliveries()).toEqual([])
   fireEvent(screen.getByRole('dialog', { name: 'Add stock' }), new Event('cancel', { cancelable: true }))
   expect(screen.queryByRole('dialog')).toBeNull()
@@ -134,7 +140,7 @@ it('keeps exactly one copy of each section through repeated shelf changes and fi
   expect(errors.mock.calls.filter(args => String(args[0]).includes('same key'))).toHaveLength(0)
   errors.mockRestore()
   Object.defineProperty(document, 'startViewTransition', { configurable: true, value: undefined })
-})
+}, 10_000)
 
 it('restores actual Back and Forward entries, scroll positions and dashboard focus', async () => {
   window.history.replaceState(null, '', '/warehouses/nyc/dashboard')

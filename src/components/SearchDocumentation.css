@@ -5,7 +5,7 @@
 
 .search-docs-preview,
 .search-docs-anatomy-stage {
-  background: var(--semantic-colors-background-surface-secondary-default);
+  background: var(--semantic-colors-background-secondary);
   border-radius: var(--docs-radius-large);
 }
 

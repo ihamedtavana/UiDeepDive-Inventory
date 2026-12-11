@@ -49,7 +49,7 @@ export const tokensHeadings = ['Part', 'Token', 'Note'] as const
 export const tokens = [
   ['Card', 'background/surface/primary/* · border/primary · border/accent · radius/L · Padding/MD · Gap/LG / MD / SM', '—'],
   ['Badges', 'component/badge/filled/{Brand, Neutral, Warning, Error, Success}/*', 'Brand text 2.52:1'],
-  ['Radio', 'border/strong-subtle/default (Off) · brand fill (On)', 'Off ring 2.52:1'],
+  ['Radio', 'border/strong-subtle/default (Off) · brand fill (On)', 'Off ring 4.74:1 on white'],
   ['Action bar', 'background/surface/primary · /secondary · Button tokens · Title/SM · Caption/SM', '—'],
 ] as const
 
@@ -69,9 +69,9 @@ export const context = [
 export const accessibilityHeadings = ['Check', 'Detail', 'Status'] as const
 export const accessibility = [
   ['Group', 'The list is a radiogroup (“Choose a warehouse”); each card is a radio named by the warehouse.', 'Required'],
-  ['Radio ring', 'Off ring uses border/strong-subtle (2.52:1) — needs 3:1.', 'Fail'],
+  ['Radio ring', 'The off ring uses border/strong-subtle and meets 3:1 on white (4.74:1).', 'Pass'],
   ['Current badge', 'Brand badge text is 2.52:1.', 'Fail'],
-  ['Location', 'Location uses text/tertiary (2.52:1).', 'Fail'],
+  ['Location', 'Location uses text/tertiary and meets 4.5:1 on white (4.74:1).', 'Pass'],
   ['Progress', '“Switching…” should be announced (role="status").', 'Required'],
   ['Radio states', 'Radio Button has no Focused / Disabled state.', 'Check'],
 ] as const

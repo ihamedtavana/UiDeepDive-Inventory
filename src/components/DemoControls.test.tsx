@@ -10,11 +10,11 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-function renderDemo() {
+function renderDemo(path?: string) {
   const setItem = vi.fn()
   vi.stubGlobal('innerWidth', 1440)
   vi.stubGlobal('localStorage', { getItem: () => null, setItem })
-  render(<DemoProvider><App /><DemoControls /></DemoProvider>)
+  render(<DemoProvider><App path={path} /><DemoControls /></DemoProvider>)
   return { setItem, trigger: screen.getByRole('button', { name: 'Demo states' }) }
 }
 
@@ -28,6 +28,53 @@ function mockDialog() {
     Object.defineProperty(HTMLDialogElement.prototype, 'close', { configurable: true, value(this: HTMLDialogElement) { this.open = false } })
   }
 }
+
+it.each([
+  ['/warehouses/nyc/switch', 'Warehouse switcher', 'Loading warehouse picker', 'Loading switch warehouse'],
+  ['/warehouses/nyc/shipments', 'Shipments page', 'Loading shipments', 'Loading shipments on road'],
+])('previews and resets the loading state on %s', (path, groupName, scenario, loadingLabel) => {
+  const { trigger } = renderDemo(path)
+  fireEvent.click(trigger)
+  const demo = within(screen.getByRole('region', { name: 'Demo states' }))
+  expect(demo.queryByText('Inventory page')).toBeNull()
+  expect(demo.queryByText('Shelf page')).toBeNull()
+  const groupTitle = demo.getByText(groupName)
+  if (groupTitle.closest('summary')) fireEvent.click(groupTitle)
+  const group = within(demo.getByRole('group', { name: groupName }))
+  fireEvent.click(group.getByRole('button', { name: scenario }))
+  expect(screen.getByRole('region', { name: loadingLabel }).getAttribute('aria-busy')).toBe('true')
+  expect(highlightedSection()).toBe(screen.getByRole('main', { name: 'Workspace' }).id)
+  fireEvent.click(group.getByRole('button', { name: 'Default' }))
+  expect(screen.queryByRole('region', { name: loadingLabel })).toBeNull()
+})
+
+it('previews a shelf bin fill, highlights its grid, and resets it independently', () => {
+  const { trigger, setItem } = renderDemo()
+  fireEvent.click(trigger)
+  const demo = within(screen.getByRole('region', { name: 'Demo states' }))
+  expect(demo.queryByRole('group', { name: 'Shelf bins' })).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'View Shelf A1' }))
+  const shelf = within(screen.getByRole('region', { name: 'Shelf A1 · Graphics Cards' }))
+
+  fireEvent.click(demo.getByText('Products'))
+  fireEvent.click(demo.getByRole('button', { name: 'No products' }))
+  fireEvent.click(demo.getByText('Shelf bins'))
+  const bins = within(demo.getByRole('group', { name: 'Shelf bins' }))
+  fireEvent.click(bins.getByRole('button', { name: 'No bins' }))
+  expect(shelf.queryAllByRole('button', { name: /Manage stock/ })).toHaveLength(0)
+  fireEvent.click(bins.getByRole('button', { name: 'Stock added' }))
+
+  expect(shelf.getByRole('status').textContent).toContain('191 of 288 units. 66%')
+  const grid = shelf.getAllByRole('button', { name: /Manage stock/ })[0].closest('.shelf-bin-grid')!
+  expect(highlightedSection()).toBe(grid.id)
+  expect(grid.querySelectorAll('.stock-product-model-slots [style*="animation-delay"]')).toHaveLength(5)
+  expect(setItem).not.toHaveBeenCalled()
+
+  fireEvent.click(bins.getByRole('button', { name: 'Default' }))
+  expect(shelf.getByRole('status').textContent).toContain('186 of 288 units. 65%')
+  expect(grid.querySelectorAll('.stock-product-model-slots [style*="animation-delay"]')).toHaveLength(0)
+  expect(screen.getByText('No products yet')).toBeTruthy()
+})
 
 it('lists an open notification panel without dismissing it or marking anything read', () => {
   const { trigger, setItem } = renderDemo()

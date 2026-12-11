@@ -1,5 +1,5 @@
 import { StrictMode } from 'react'
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { AppRouter } from './AppRouter'
 
@@ -17,6 +17,23 @@ afterEach(() => {
 })
 
 const elapsed = (ms: number) => act(() => { vi.advanceTimersByTime(ms) })
+
+it('links desktop breadcrumb ancestors to the current warehouse routes', () => {
+  window.history.replaceState(null, '', '/warehouses/fra/shelves/A1')
+  render(<AppRouter />)
+  const breadcrumb = () => within(screen.getByRole('navigation', { name: 'Breadcrumb' }))
+  expect(breadcrumb().getByText('Shelf A1').getAttribute('aria-current')).toBe('page')
+  expect(breadcrumb().queryByRole('link', { name: 'Shelf A1' })).toBeNull()
+  expect(breadcrumb().getByRole('link', { name: 'Frankfurt Hub' }).getAttribute('href')).toBe('/warehouses/fra/switch')
+  const warehouse = breadcrumb().getByRole('link', { name: 'Warehouse' })
+  expect(warehouse.getAttribute('href')).toBe('/warehouses/fra/dashboard')
+  fireEvent.click(warehouse)
+  expect(window.location.pathname).toBe('/warehouses/fra/dashboard')
+  expect(breadcrumb().getByText('Inventory').getAttribute('aria-current')).toBe('page')
+  fireEvent.click(breadcrumb().getByRole('link', { name: 'Frankfurt Hub' }))
+  expect(window.location.pathname).toBe('/warehouses/fra/switch')
+  expect(screen.getByRole('heading', { name: 'Switch warehouse' })).toBeTruthy()
+})
 
 it('shows each inventory skeleton once per page load and shares the dashboard cache across aliases', () => {
   const view = render(<StrictMode><AppRouter pageLoadDelay={500} /></StrictMode>)

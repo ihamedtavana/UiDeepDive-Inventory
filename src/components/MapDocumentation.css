@@ -4,7 +4,7 @@
   align-items: flex-start;
   padding: calc(var(--semantic-spacing-padding-xl) * 1px);
   border-radius: var(--docs-radius-large);
-  background: var(--semantic-colors-background-surface-secondary-default);
+  background: var(--semantic-colors-background-secondary);
 }
 
 .map-docs-preview--overview { gap: calc(var(--semantic-spacing-layout-section-gap) * 1px); }

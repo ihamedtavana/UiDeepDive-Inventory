@@ -8,7 +8,7 @@
   gap: var(--stock-box-preview-gap);
   padding: calc(var(--semantic-spacing-padding-xl) * 1px);
   border-radius: var(--docs-radius-large);
-  background: var(--semantic-colors-background-surface-secondary-default);
+  background: var(--semantic-colors-background-secondary);
 }
 
 .stock-box-docs-preview figure {

@@ -1,18 +1,18 @@
 export const description = 'Input Field is the labelled 40px control for typed values in forms such as Add Stock, product management and Sign in. It supports leading and trailing icons, help text and inline errors.'
 export const source = 'The examples use the shared Input Field and follow the states of Input Field (5970:81257) in Figma.'
-export const metrics = [['6', 'States'], ['9', 'Component properties'], ['63', 'Instances on the Final page'], ['2', 'Flows (Add Stock, Auth)']] as const
+export const metrics = [['8', 'States shown'], ['9', 'Component properties'], ['63', 'Instances on the Final page'], ['2', 'Flows (Add Stock, Auth)']] as const
 export const anatomyHeadings = ['#', 'Part', 'Layer', 'Details'] as const
 export const anatomy = [
   ['1', 'Label', 'Label', 'Label/SM-Default · text/secondary/default. Always visible above the field.'],
   ['2', 'Field', 'Field', '256×40 container · background/surface/primary/default · border/primary/default · radius/MD · Padding/MD · Gap/MD'],
-  ['3', 'Leading icon', 'Leading Icon', '16px icon (instance swap) · icon/tertiary/default in Default; icon/secondary/default in Filled, Pressed, Focused, Error and Disabled.'],
+  ['3', 'Leading icon', 'Leading Icon', '16px icon · icon/tertiary/default when enabled · icon/quaternary/primary in Disabled.'],
   ['4', 'Value / placeholder', 'Value', 'Label/MD-Regular. text/tertiary/default when empty (placeholder), text/primary/default when filled.'],
-  ['5', 'Trailing icon', 'Trailing Icon', 'Optional icon or action, such as showing a password.'],
+  ['5', 'Trailing icon', 'Trailing Icon', 'Optional icon or action · icon/secondary/default when enabled · icon/tertiary/default in Disabled.'],
   ['6', 'Helper text', 'Helper', 'Caption/SM-Regular · text/tertiary/default. Becomes the error message in the Error state.'],
 ] as const
 export const propertiesHeadings = ['Property', 'Type', 'Values', 'Default'] as const
 export const properties = [
-  ['State', 'Variant', 'Default · Filled · Pressed · Focused · Error · Disabled', 'Default'],
+  ['State', 'Variant', 'Default · Hover · Filled · Focused · Pressed · Typing · Disabled · Error', 'Default'],
   ['Label', 'Text', 'Any', '“Label”'], ['Value', 'Text', 'Placeholder or value', '“Value”'],
   ['Helper', 'Text', 'Any', '“Helper text”'], ['Show Helper', 'Boolean', 'true / false', 'true'],
   ['Show Leading Icon', 'Boolean', 'true / false', 'true'], ['Show Trailing Icon', 'Boolean', 'true / false', 'false'],
@@ -21,21 +21,24 @@ export const properties = [
 export const statesHeadings = ['State', 'Field', 'Border', 'Value text', 'When'] as const
 export const states = [
   ['Default', 'surface/primary', 'border/primary/default', 'text/tertiary (placeholder)', 'Empty field'],
+  ['Hover', 'surface/primary', 'border/accent-subtle/default', 'text/tertiary (placeholder)', 'Pointer over the field'],
   ['Filled', 'surface/primary', 'border/primary/default', 'text/primary', 'Has a value'],
-  ['Pressed', 'surface/primary', 'border/accent/default', 'text/primary', 'Pointer focus'],
   ['Focused', 'surface/primary', 'border/primary + Focus Ring', 'text/primary', 'Keyboard focus'],
+  ['Pressed', 'surface/primary', 'border/accent/default + Focus Ring', 'text/primary', 'Pressed preview'],
+  ['Typing', 'surface/primary', 'border/accent/default', 'text/tertiary (placeholder) · text/primary (entered value)', 'Editing the field'],
+  ['Disabled', 'surface/primary/hover', 'border/primary/default', 'text/quaternary/primary', 'Not editable'],
   ['Error', 'surface/primary', 'feedback/error/secondary/border', 'text/primary', 'Validation failed; helper = message'],
-  ['Disabled', 'surface/secondary', 'border/primary/default', 'text/tertiary', 'Not editable'],
 ] as const
 export const tokensHeadings = ['Part', 'Token', 'Value'] as const
 export const tokens = [
-  ['Field background', 'background/surface/primary/default · surface/secondary (Disabled)', 'White · Gray 50'],
-  ['Border', 'border/primary/default · border/accent/default · feedback/error/secondary/border', '1px'],
+  ['Field background', 'background/surface/primary/default · background/surface/primary/hover (Disabled)', '#FFFFFF · #FAFAFA'],
+  ['Border', 'border/primary/default · border/accent-subtle/default · border/accent/default · feedback/error/secondary/border', '1px'],
   ['Radius', 'radius/MD', '8 px'], ['Padding · gap', 'Padding/MD · Gap/MD', '12 px · 8 px'],
   ['Label', 'Label/SM-Default · text/secondary/default', '12/16 Medium'],
   ['Value', 'Label/MD-Regular · text/primary or text/tertiary', '14/20 Regular'],
-  ['Helper', 'Caption/SM-Regular · text/tertiary/default · feedback/error/primary/text', '12/16'],
-  ['Icons', 'icon/secondary/default · icon/tertiary/default', '16 px'],
+  ['Helper', 'Caption/SM-Regular · text/tertiary/default · text/quaternary/primary · feedback/error/primary/text', '12/16'],
+  ['Icons', 'icon/secondary/default · icon/tertiary/default · icon/quaternary/primary', '16 px'],
+  ['Typing caret', 'icon/primary/default', '1 × 18 px'],
 ] as const
 export const contextHeadings = ['Variant', 'Example', 'Count'] as const
 export const contextNote = 'Where each variant is used in the screens on the 😍 Final page. Counts are instances placed in screens; “nested” means the instance sits inside another component instance.'
@@ -55,7 +58,7 @@ export const content = [
 export const accessibilityHeadings = ['Check', 'Detail', 'Status'] as const
 export const accessibility = [
   ['Label', 'The visible Label must be the field’s <label> (for/id).', 'Required'],
-  ['Placeholder contrast', 'Placeholder and helper use text/tertiary (2.52:1) — below 4.5:1.', 'Fail'],
+  ['Placeholder contrast', 'Placeholder and helper use text/tertiary (4.74:1 on white).', 'Pass'],
   ['Field border', 'border/primary/default is 1.19:1 on white — the border is the only edge of the field (needs 3:1).', 'Fail'],
   ['Error message', 'Link the helper to the field with aria-describedby and set aria-invalid in Error.', 'Required'],
   ['Focus', 'Focused shows a Focus Ring around the field.', 'Pass'], ['Target size', 'Field is 40px high.', 'Pass'],
@@ -64,7 +67,7 @@ export const auditHeadings = ['Finding', 'Where', 'Details', 'Severity'] as cons
 export const audit = [
   ['Pressed state on an input', 'State=Pressed', 'Text inputs have no pressed state. Pressed (accent border) and Focused look almost the same. Remove Pressed or merge it with Focused.', 'Warning'],
   ['Leftover helper text', 'Add Stock instances', 'Many instances keep the default “Helper text” in Helper (hidden). Clear it so it never ships by accident.', 'Info'],
-  ['Contrast', 'Placeholder · helper · border', 'text/tertiary 2.52:1 and border 1.19:1 (same findings as the Color and Search pages).', 'Error'],
+  ['Contrast', 'Field border', 'The field border is 1.19:1 on white.', 'Error'],
   ['Hidden layers', 'All variants', '6 hidden layers inside the variants. Check they are needed.', 'Info'],
   ['Same as Search?', 'Search (C4)', 'Search and Input Field share the field look but are separate components with different heights (36 vs 40). Align heights or base Search on Input Field.', 'Info'],
   ['Not tokenized', 'Preview spacing', 'Gaps between the examples in the preview areas (24–40 px) are fixed values on this page only. The components themselves are not affected.', 'Not tokenized'],

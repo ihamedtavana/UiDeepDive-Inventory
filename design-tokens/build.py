@@ -18,7 +18,13 @@ def slug(name):
     return re.sub(r'-+', '-', re.sub(r'[^a-zA-Z0-9_-]+', '-', name)).strip('-').lower()
 
 def css_name(v):
-    return '--' + prefixes[collections[v['collectionId']]['name']] + '-' + slug(v['name'])
+    prefix = prefixes[collections[v['collectionId']]['name']]
+    name = v['name']
+    if prefix == 'semantic-radius':
+        name = name.removeprefix('radius/')
+    elif prefix == 'component':
+        name = name.removeprefix('component/')
+    return '--' + prefix + '-' + slug(name)
 
 names = [css_name(v) for v in variables.values()]
 if len(names) != len(set(names)):

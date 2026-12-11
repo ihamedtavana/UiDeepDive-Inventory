@@ -14,7 +14,7 @@
   gap: var(--sidebar-preview-gap);
   padding: var(--sidebar-preview-padding);
   border-radius: var(--docs-radius-large);
-  background: var(--semantic-colors-background-surface-secondary-default);
+  background: var(--semantic-colors-background-secondary);
 }
 
 .sidebar-docs-preview figure {
@@ -54,19 +54,6 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.sidebar-docs-instance .sidebar-menu-button.is-selected .icon {
-  visibility: hidden;
-}
-.sidebar-docs-instance .sidebar-menu-button.is-selected { position: relative; }
-.sidebar-docs-instance .sidebar-menu-button.is-selected::before {
-  content: '';
-  position: absolute;
-  inline-size: 16px;
-  block-size: 16px;
-  background: var(--semantic-colors-icon-accent-default);
-  mask: url('../assets/imgGrid01.svg') center / contain no-repeat;
-}
-
 .sidebar-docs-preview--states figure[data-layout="Expanded"] {
   inline-size: calc(var(--docs-sidebar-width) - 2 * var(--docs-gap));
 }
@@ -83,10 +70,6 @@
   gap: var(--docs-gap);
 }
 .sidebar-docs-preview--states .status { order: -1; }
-.sidebar-docs-preview--states [data-state="Hover"] .sidebar-menu-button {
-  background: var(--semantic-colors-background-surface-secondary-hover);
-  box-shadow: inset 0 0 0 1px var(--docs-border);
-}
 
 .sidebar-documentation .docs-guidelines { column-gap: var(--docs-padding-large); }
 .sidebar-documentation .docs-metrics > div { flex-direction: column; }

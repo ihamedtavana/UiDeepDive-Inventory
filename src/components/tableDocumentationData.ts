@@ -68,7 +68,7 @@ export const tokensHeadings = ['Part', 'Token', 'Value'] as const
 export const tokens = [
   ['Container fill · border', 'background/surface/primary/default · border/primary/default', '#FFFFFF · 1px'],
   ['Container radius · padding', 'radius/L (bottom) · Padding/LG', '12 · 16 px'],
-  ['Header row', 'background/surface/tertiary/default · border/primary/default · radius/MD · Padding/SM', '#F5F5F5 · 8 px'],
+  ['Header row', 'background/surface/primary/pressed · border/primary/default · radius/MD · Padding/SM', '#F5F5F5 · 8 px'],
   ['Header label', 'Label/SM-Regular · text/primary/default', '12/16'],
   ['Column gap', 'Gap/LG', '12 px'],
   ['Row border', 'border/primary/default (bottom)', '1px'],

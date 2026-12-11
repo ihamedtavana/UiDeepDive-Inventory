@@ -2,6 +2,6 @@
 .search-suggestions .dropdown-menu-base { max-height: min(45vh, calc(var(--global-spacing-96) * 1px)); overflow-y: auto; box-shadow: none; padding: 0; }
 .search-suggestions-heading, .search-suggestions-footer { padding: calc(var(--semantic-spacing-padding-sm) * 1px); font-size: calc(var(--semantic-typography-body-sm-default-fontsize) * 1px); color: var(--semantic-colors-text-tertiary-default); }
 .search-suggestion-label { display: flex; flex-direction: column; gap: calc(var(--semantic-spacing-gap-sm) * 1px); padding-block: calc(var(--semantic-spacing-padding-xs) * 1px); }
-.search-suggestion-label strong { font-weight: var(--semantic-typography-title-sm-weight); }
+.search-suggestion-label strong { font-weight: var(--semantic-typography-title-sm-default-weight); }
 .search-suggestion-label > span { font-size: calc(var(--semantic-typography-body-sm-default-fontsize) * 1px); color: var(--semantic-colors-text-secondary-default); }
 .search-suggestions-footer { border-top: 1px solid var(--semantic-colors-border-primary-default); margin-top: calc(var(--semantic-spacing-gap-sm) * 1px); }
