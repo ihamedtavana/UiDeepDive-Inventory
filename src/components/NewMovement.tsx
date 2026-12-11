@@ -223,7 +223,7 @@ export function NewMovement({ warehouse, deliveries, initialSku, initialBin, ini
         </StockCallout>}
       </fieldset>
       <footer className={styles.footer}><span className={`${styles.footerHint}${errorCount ? ` ${styles.invalid}` : ''}`} role={isSaving ? 'status' : undefined}>{isSaving ? `Saving to ${warehouse}…` : errorCount ? fieldCountText : !product ? 'Pick a product to continue' : canSave ? 'Press Enter to record' : 'Complete the movement details'}</span>
-        <Button size="medium" onClick={close} disabled={isSaving}>Cancel</Button><Button type="submit" hierarchy="primary" size="medium" leadingIcon={isSaving ? savingIcon : canSave ? submitIcon : undefined} data-saving={isSaving || undefined} disabled={!canSave || isSaving}>{isSaving ? 'Recording…' : type === 'transfer' ? 'Record transfer' : 'Record movement'}</Button></footer>
+        <Button size="medium" onClick={close} disabled={isSaving}>Cancel</Button><Button type="submit" hierarchy="primary" size="medium" leadingIcon={isSaving ? savingIcon : canSave ? submitIcon : undefined} aria-busy={isSaving || undefined} disabled={!canSave || isSaving}>{isSaving ? 'Recording…' : type === 'transfer' ? 'Record transfer' : 'Record movement'}</Button></footer>
     </form>}
   </>}</AddStockDrawer>
 }

@@ -32,7 +32,7 @@
 .button--destructive.button--primary:not(.button--ghost):enabled:is(:active, [data-button-preview="pressed"]) {
   background: var(--component-button-filled-destructive-primary-background-pressed);
 }
-.button--destructive.button--primary:not(.button--ghost):disabled {
+.button--destructive.button--primary:not(.button--ghost):disabled:where(:not([aria-busy="true"])) {
   background: var(--component-button-filled-destructive-primary-background-disabled);
   color: var(--component-button-filled-destructive-primary-text-icon-disabled);
   --button-border: var(--component-button-filled-destructive-primary-border-disabled);
@@ -48,7 +48,7 @@
 .button--destructive.button--secondary:not(.button--ghost):enabled:is(:active, [data-button-preview="pressed"]) {
   background: var(--component-button-filled-destructive-secondary-background-pressed);
 }
-.button--destructive.button--secondary:not(.button--ghost):disabled {
+.button--destructive.button--secondary:not(.button--ghost):disabled:where(:not([aria-busy="true"])) {
   background: var(--component-button-filled-destructive-secondary-background-default);
   color: var(--component-button-filled-destructive-secondary-text-icon-disabled);
   --button-border: var(--component-button-filled-destructive-secondary-border-disabled);
@@ -80,3 +80,9 @@
 .button--icon.button--medium { width: 40px; height: 40px; }
 .button-badge { position: absolute; top: calc(var(--global-spacing-1_5) * 1px); right: calc(var(--global-spacing-1_5) * 1px); width: 6px; height: 6px; background: var(--semantic-colors-background-brand-primary-default); border: 1px solid var(--semantic-colors-border-inverse-default); border-radius: calc(var(--semantic-radius-full) * 1px); }
 .button-leading-icon { width: calc(var(--global-spacing-4) * 1px); height: calc(var(--global-spacing-4) * 1px); flex: none; background: currentColor; mask-position: center; mask-size: contain; mask-repeat: no-repeat; }
+.button[aria-busy="true"]:is(:disabled, [aria-disabled="true"]) {
+  --button-border: var(--semantic-colors-border-primary-default);
+  background: var(--semantic-colors-background-surface-primary-pressed);
+  color: var(--semantic-colors-text-primary-default);
+  cursor: wait;
+}

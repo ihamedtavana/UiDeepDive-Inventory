@@ -1,14 +1,34 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { AppRouter } from './AppRouter'
 import { AUTH_DEMO } from './authDemo'
 import { authPaths } from './AuthExperience'
+import { DemoProvider } from './DemoProvider'
 
 beforeEach(() => { vi.useFakeTimers(); window.history.replaceState(null, '', '/login'); vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() })); vi.stubGlobal('requestAnimationFrame', (fn: FrameRequestCallback) => setTimeout(() => fn(0), 0)); vi.stubGlobal('cancelAnimationFrame', clearTimeout) })
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals() })
 const tick = async (ms = 1500) => { await act(async () => { vi.advanceTimersByTime(ms) }) }
 const fill = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } })
 const login = async () => { fill('Work email', AUTH_DEMO.email); fill('Password', AUTH_DEMO.password); fireEvent.click(screen.getByRole('button', { name: 'Sign in' })); await tick() }
+
+it('previews the account skeleton in the authentication section and resets to the sign-in form', () => {
+  vi.stubGlobal('innerWidth', 1440)
+  render(<DemoProvider><AppRouter /></DemoProvider>)
+  fireEvent.click(screen.getByRole('button', { name: 'Demo states' }))
+  const controls = within(screen.getByRole('region', { name: 'Demo states' }))
+  fireEvent.click(controls.getByText('Authentication'))
+  const group = within(controls.getByRole('group', { name: 'Authentication' }))
+  fireEvent.click(group.getByRole('button', { name: 'Loading account page' }))
+
+  const loading = screen.getByRole('status', { name: 'Loading account page' })
+  const highlighted = document.querySelector('[data-demo-highlight]')?.getAttribute('data-demo-highlight')
+  expect(loading.closest('.auth-card')?.id).toBe(highlighted)
+  expect(screen.queryByLabelText('Work email')).toBeNull()
+
+  fireEvent.click(group.getByRole('button', { name: 'Default' }))
+  expect(screen.queryByRole('status', { name: 'Loading account page' })).toBeNull()
+  expect(screen.getByLabelText('Work email')).toBeTruthy()
+})
 
 it.each([
   ['Sign in instead', '/login'],

@@ -237,7 +237,7 @@ export function ExportInventory({ isOpen, warehouse, period, deliveries, onBackg
         <Button hierarchy="primary" size="medium" leadingIcon={isDownload ? doneIcon : downloadIcon} onClick={isDownload ? close : download}>{isDownload ? 'Done' : 'Download'}</Button>
       </> : <>
         <Button size="medium" onClick={close}>{isGenerating ? 'Run in background' : 'Cancel'}</Button>
-        <Button hierarchy="primary" size="medium" leadingIcon={isGenerating ? undefined : isFailed ? retryIcon : downloadIcon} disabled={isGenerating || !sections.length} onClick={run}>
+        <Button hierarchy="primary" size="medium" leadingIcon={isGenerating ? undefined : isFailed ? retryIcon : downloadIcon} aria-busy={isGenerating || undefined} disabled={isGenerating || !sections.length} onClick={run}>
           {isGenerating ? <><span className={styles.spinner} aria-hidden="true" />Generating…</> : isFailed ? 'Try again' : `Export ${format}`}
         </Button>
       </>}

@@ -99,7 +99,7 @@
 .tapeOk { fill: var(--semantic-colors-feedback-success-primary-border); }
 
 .shimmer {
-  fill: var(--semantic-colors-background-surface-primary-default);
+  fill: var(--semantic-colors-background-surface-primary-pressed);
   opacity: 0.65;
   animation: sweep 1.1s linear infinite;
   animation-delay: 0.48s;

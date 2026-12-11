@@ -132,7 +132,7 @@ export function ProductEditor({ mode, product, warehouse, shelf, deliveries, onS
       </> : <>
         <div className="product-editor-lead">
           <div className="product-editor-image">
-            <Button className="product-upload" onClick={() => upload.current?.click()} disabled={isUploading} aria-label={draft.image ? 'Replace product image' : 'Upload image'}>
+            <Button className="product-upload" onClick={() => upload.current?.click()} aria-busy={isUploading || undefined} disabled={isUploading} aria-label={draft.image ? 'Replace product image' : 'Upload image'}>
               {draft.image ? <img src={draft.image} alt="Product preview" /> : <><strong>{isUploading ? 'Uploading…' : 'Upload image'}</strong><span className="interaction-muted">PNG or JPG · 5 MB</span></>}
             </Button>
             <input hidden ref={upload} type="file" accept="image/png,image/jpeg" aria-label="Product image" onChange={event => { void readImage(event.target.files?.[0]); event.target.value = '' }} />
@@ -164,7 +164,7 @@ export function ProductEditor({ mode, product, warehouse, shelf, deliveries, onS
       {error && <StockCallout title="Unable to save">{error}</StockCallout>}
       </div>
       <footer className={styles.footer}><span className={styles.footerHint}>{isDelete ? 'This can’t be undone' : isAdding ? 'Fields marked * are required' : !isToggle && <Button appearance="ghost" onClick={() => setActiveMode('toggle')}>{isActive ? 'Deactivate' : 'Reactivate'}</Button>}</span>
-        <Button size="medium" onClick={close}>Cancel</Button><Button size="medium" type="submit" hierarchy="primary" tone={isDelete || (isToggle && isActive) ? 'destructive' : 'default'} disabled={isUploading || isSaving || (isDelete && confirmation !== product?.sku)}>
+        <Button size="medium" onClick={close}>Cancel</Button><Button size="medium" type="submit" hierarchy="primary" tone={isDelete || (isToggle && isActive) ? 'destructive' : 'default'} aria-busy={isSaving || undefined} disabled={isUploading || isSaving || (isDelete && confirmation !== product?.sku)}>
           {isDelete ? 'Delete product' : isToggle ? (isActive ? 'Deactivate' : 'Reactivate') : isAdding ? 'Add product' : 'Save changes'}</Button>
       </footer>
     </form>}

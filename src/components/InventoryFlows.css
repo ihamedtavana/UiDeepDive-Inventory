@@ -68,10 +68,6 @@
 .movement-summary-details dd { font-weight: var(--semantic-typography-label-sm-default-weight); }
 .movement-undo { min-block-size: calc(var(--global-spacing-14) * 1px); padding-block: var(--gap-sm); }
 .movement-undo-clock { background: currentColor; mask: url('../assets/remaining1_imgClock.svg') center / contain no-repeat; }
-.movement-modal .button[data-saving]:disabled {
-  background: var(--component-button-filled-primary-background-default);
-  color: var(--component-button-filled-primary-text-icon-default);
-}
 
 .export-field { min-width: 0; margin: 0; padding: 0; border: 0; }
 .export-field > legend { width: 100%; padding: 0; margin-bottom: var(--gap-xl); font-weight: var(--semantic-typography-label-sm-default-weight); }
@@ -155,7 +151,7 @@
 }
 .export-icon-tile[data-size='small'] { inline-size: calc(var(--global-spacing-8) * 1px); block-size: calc(var(--global-spacing-8) * 1px); border-radius: var(--radius); }
 .export-icon-tile[data-status='done'] { background: var(--semantic-colors-feedback-success-primary-background); border-color: var(--semantic-colors-feedback-success-primary-border); }
-.export-icon-tile[data-status='current'] { border-color: var(--semantic-colors-border-accent-default); }
+.export-icon-tile[data-status='current'] { background: var(--semantic-colors-background-surface-primary-pressed); border-color: var(--semantic-colors-border-accent-default); }
 .export-step-arc {
   position: absolute;
   inset: -2px;
@@ -203,7 +199,7 @@
 .export-file-name { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }
 .export-file-name strong { font-weight: var(--semantic-typography-label-sm-default-weight); }
 @media (prefers-reduced-motion: no-preference) {
-  .movement-modal .button[data-saving] .button-leading-icon { animation: inventory-flow-spin 800ms linear infinite; }
+  .movement-modal .button[aria-busy="true"] .button-leading-icon { animation: inventory-flow-spin 800ms linear infinite; }
   .movement-preview { animation: inventory-flow-enter 220ms ease-out both; }
   .export-body:is([data-state='generating'], [data-state='ready'], [data-state='downloaded']) { animation: export-stage-reveal 180ms ease-out both; }
   .export-generating-paper > i {

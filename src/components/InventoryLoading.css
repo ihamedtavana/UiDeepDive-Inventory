@@ -1,6 +1,5 @@
 .inventory-loading, .loading-workspace {
   --loading-surface: var(--semantic-colors-background-surface-primary-pressed);
-  --loading-soft-surface: var(--semantic-colors-background-surface-primary-hover);
   --loading-padding: calc(var(--semantic-spacing-padding-lg) * 1px);
   --loading-gap: calc(var(--semantic-spacing-gap-md) * 1px);
   --loading-radius: calc(var(--semantic-radius-md) * 1px);
@@ -47,8 +46,11 @@
   align-items: center;
   padding: calc(var(--semantic-spacing-padding-sm) * 1px);
   gap: var(--loading-gap);
-  background: var(--loading-soft-surface);
+  background: var(--loading-surface);
   border-radius: var(--loading-radius);
+}
+.loading-card-title .loading-block, .loading-table-head .loading-block, .loading-shelf-summary .loading-block, .loading-workspace-map-key {
+  box-shadow: inset 0 0 0 1px var(--semantic-colors-border-primary-default);
 }
 .loading-card--kpi .loading-card-title { min-height: 32px; }
 .loading-card--shelf .loading-card-title { min-height: calc(var(--global-spacing-10) * 1px); align-self: start; }
@@ -66,7 +68,7 @@
 .loading-shelf-summary.section-card {
   min-height: calc((var(--global-spacing-16) - var(--semantic-spacing-gap-xs)) * 1px);
   padding: var(--loading-padding);
-  background: var(--loading-soft-surface);
+  background: var(--loading-surface);
   border-radius: var(--loading-radius);
 }
 
@@ -110,7 +112,7 @@
   align-items: start;
   min-width: 0;
   padding: calc(var(--semantic-spacing-padding-lg) * 1px);
-  background: var(--semantic-colors-background-surface-primary-hover);
+  background: var(--loading-surface);
 }
 .loading-workspace-map-key {
   width: calc(var(--global-spacing-32) * 1px);
@@ -118,6 +120,7 @@
 }
 
 .sync-status .badge { gap: calc(var(--semantic-spacing-gap-sm) * 1px); border-radius: calc(var(--semantic-radius-sm) * 1px); }
+.sync-status[data-state="Syncing"] .badge { background: var(--semantic-colors-background-surface-primary-pressed); }
 .sync-status-icon { display: block; width: calc(var(--global-spacing-4) * 1px); height: calc(var(--global-spacing-4) * 1px); }
 @media (prefers-reduced-motion: no-preference) {
   .sync-status[data-state="Syncing"] .sync-status-icon { animation: sync-status-spin 1s linear infinite; }

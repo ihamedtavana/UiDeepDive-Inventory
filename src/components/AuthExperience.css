@@ -21,6 +21,7 @@
 .auth-step-icon > img.is-leaving { position: absolute; animation: auth-icon-out 280ms ease-in both; }
 .auth-step-icon.is-success { background: var(--semantic-colors-feedback-success-primary-background); border-color: var(--semantic-colors-feedback-success-primary-border); }
 .auth-step-icon.is-error { background: var(--semantic-colors-feedback-error-primary-background); border-color: var(--semantic-colors-feedback-error-primary-border); }
+.auth-step-icon:has(.auth-progress-arc) { background: var(--semantic-colors-background-surface-primary-pressed); }
 .auth-progress-arc { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .auth-progress-arc rect { rx: calc(var(--semantic-radius-xl) * 1px - 1px); stroke: var(--semantic-colors-data-visualization-brand); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 24 76; animation: auth-progress-run 1.4s linear infinite; }
 .auth-form { display: flex; flex-direction: column; gap: calc(var(--semantic-spacing-gap-xl) * 1px); }
@@ -94,8 +95,7 @@
 
 
 .auth-profile-skeleton { display: flex; flex-direction: column; gap: calc(var(--semantic-spacing-gap-xl) * 1px); }
-.auth-profile-skeleton span { height: 40px; border-radius: calc(var(--semantic-radius-md) * 1px); background: var(--semantic-colors-background-surface-tertiary-default); animation: auth-skeleton 1.4s ease-in-out infinite alternate; }
-@keyframes auth-skeleton { to { opacity: .5; } }
+.auth-profile-skeleton span { height: calc(var(--global-spacing-10) * 1px); border-radius: calc(var(--semantic-radius-md) * 1px); background: var(--semantic-colors-background-surface-primary-pressed); }
 
 .auth-card, .app-shell { animation: auth-page-enter 280ms cubic-bezier(.22,1,.36,1) both; }
 .auth-welcome { animation-duration: 420ms; }

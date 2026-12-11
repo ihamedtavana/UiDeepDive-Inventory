@@ -226,7 +226,7 @@ export function AddStockPanel({ product, warehouse, deliveries, onInventoryChang
       </> : <>
         <span className={`${styles.footerHint} ${hasOverCapacity && !review ? styles.invalid : ''}`} role="status">{footnote}</span>
         <Button size="medium" disabled={isSaving} onClick={review ? backToEdit : close}>{review ? 'Back to edit' : 'Cancel'}</Button>
-        <Button type="submit" size="medium" hierarchy="primary" leadingIcon={isSaving || (!review && isDetailed) ? undefined : error === 'save' && !review ? retry : addIcon} disabled={isSaving || (review ? !canConfirm : !canSubmit)}>
+        <Button type="submit" size="medium" hierarchy="primary" leadingIcon={isSaving || (!review && isDetailed) ? undefined : error === 'save' && !review ? retry : addIcon} aria-busy={isSaving || undefined} disabled={isSaving || (review ? !canConfirm : !canSubmit)}>
           {isSaving ? <><span className={styles.spinner} aria-hidden="true" />Adding {units(quantity)}…</>
             : review || !isDetailed ? <>{error === 'save' && !review ? 'Try again' : quantity > 0 ? `Add ${units(quantity)}` : 'Add stock'}</>
             : <>Review<img className="icon" src={arrow} alt="" /></>}

@@ -80,10 +80,6 @@
   white-space: normal;
 }
 .switch-action-bar-buttons .switch-action-bar-confirm:disabled { justify-content: flex-start; }
-.switch-action-bar-buttons .switch-action-bar-confirm[aria-disabled="true"] {
-  background: var(--component-button-filled-primary-background-hover);
-  cursor: wait;
-}
 
 .switch-action-bar-arrow {
   flex: none;
@@ -93,7 +89,13 @@
   mask: url('../assets/imgSwitchHorizontal02.svg') center / contain no-repeat;
 }
 
-.switch-action-bar-spinner { flex: none; }
+.switch-action-bar-spinner {
+  flex: none;
+  inline-size: calc(var(--global-spacing-4) * 1px);
+  block-size: calc(var(--global-spacing-4) * 1px);
+  background: currentColor;
+  mask: url('../assets/design-system/warehouse-switch-spinner.svg') center / contain no-repeat;
+}
 
 @media (prefers-reduced-motion: no-preference) {
   .switch-action-bar--documentation:not([inert] *) .switch-action-bar-spinner {

@@ -2,7 +2,6 @@ import './SwitchActionBar.css'
 import { Button } from './Button'
 import buildingIcon from '../assets/design-system/warehouse-switch-building.svg'
 import chevronIcon from '../assets/design-system/warehouse-switch-chevron.svg'
-import spinnerIcon from '../assets/design-system/warehouse-switch-spinner.svg'
 import type { WarehouseRecord } from './warehouseCatalog'
 import building from '../assets/warehouse-switch/imgBuilding02.svg'
 import chevron from '../assets/imgChevronRight.svg'
@@ -35,9 +34,9 @@ export function SwitchActionBar(props: Props | Parameters<typeof WarehouseSwitch
     <div className="switch-action-bar-buttons">
       <Button className="switch-action-bar-cancel" size="medium" disabled={isSwitching} onClick={onCancel}>Cancel</Button>
       <Button className="switch-action-bar-confirm" hierarchy="primary" size="medium"
-        disabled={isSameWarehouse} aria-disabled={isSwitching || undefined} onClick={isSwitching ? undefined : onSwitch}>
+        disabled={isSameWarehouse} aria-busy={isSwitching || undefined} aria-disabled={isSwitching || undefined} onClick={isSwitching ? undefined : onSwitch}>
         {isSwitching
-          ? <img className="switch-action-bar-spinner" src={spinnerIcon} alt="" width={16} height={16} />
+          ? <span className="switch-action-bar-spinner" aria-hidden="true" />
           : <span className="switch-action-bar-arrow" aria-hidden="true" />}
         {isSwitching ? 'Switching…' : 'Switch to this warehouse'}
       </Button>
@@ -52,6 +51,6 @@ function WarehouseSwitchActionBar({ current, selected, state, onCancel, onConfir
   return <footer className="switch-action-bar" aria-busy={isBusy}>
     <div className="switch-action-selection" aria-live="polite"><span className="switch-action-tile"><img src={building} alt="" /></span><span><small>{state === 'Same Warehouse' ? 'Current warehouse' : 'Selected warehouse'}</small><strong>{selected.name}</strong></span></div>
     {state !== 'Same Warehouse' && <div className="switch-action-from"><span>{current.name}</span><img className="icon" src={chevron} alt="to" /><strong>{selected.name}</strong></div>}
-    <div className="switch-action-buttons"><Button size="medium" disabled={isBusy} onClick={onCancel}>Cancel</Button><Button size="medium" hierarchy="primary" disabled={state !== 'Ready'} onClick={onConfirm}>{isBusy ? <span className="switch-spinner" aria-hidden="true" /> : <span className="switch-action-icon" aria-hidden="true" />}{isBusy ? 'Switching…' : 'Switch to this warehouse'}</Button></div>
+    <div className="switch-action-buttons"><Button size="medium" disabled={isBusy} onClick={onCancel}>Cancel</Button><Button size="medium" hierarchy="primary" aria-busy={isBusy || undefined} disabled={state !== 'Ready'} onClick={onConfirm}>{isBusy ? <span className="switch-spinner" aria-hidden="true" /> : <span className="switch-action-icon" aria-hidden="true" />}{isBusy ? 'Switching…' : 'Switch to this warehouse'}</Button></div>
   </footer>
 }
