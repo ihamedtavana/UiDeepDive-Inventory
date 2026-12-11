@@ -11,6 +11,7 @@ import { CalloutDocumentation } from './components/CalloutDocumentation'
 import { ChartDocumentation } from './components/ChartDocumentation'
 import { ColorFoundation } from './components/ColorFoundation'
 import { DateRangeDocumentation } from './components/DateRangeDocumentation'
+import { DemoProvider } from './components/DemoProvider'
 import { DropdownDocumentation } from './components/DropdownDocumentation'
 import { IconographyFoundation } from './components/IconographyFoundation'
 import { InputFieldDocumentation } from './components/InputFieldDocumentation'
@@ -96,4 +97,6 @@ const pages = new Map([
 ])
 const Page = pages.get(window.location.pathname.replace(/(?:\.html|\/)$/, '')) ?? ColorFoundation
 
-createRoot(root).render(<StrictMode><Page /></StrictMode>)
+createRoot(root).render(
+  <StrictMode>{Page === ButtonDocumentation ? <DemoProvider><Page /></DemoProvider> : <Page />}</StrictMode>,
+)

@@ -41,7 +41,7 @@ export const variantHeadings = [
   'Icon · Medium',
 ] as const
 
-export const statesDescription = 'Every variant has the same five states. Focused shows the focus ring; Disabled removes color and fill so the button reads as unavailable.'
+export const statesDescription = 'Focused shows the keyboard focus ring. Disabled uses muted text and icons. Filled buttons have a neutral background and border in this state, while Ghost buttons stay transparent.'
 
 export const stateHeadings = [
   'Hierarchy · Appearance',
@@ -56,6 +56,7 @@ export const tokensDescription = 'Button colors come from component tokens (see 
 
 export const tokens = [
   ['Background', 'component/button/{filled|borderless}/{primary|secondary}/background/{state}', 'per state'],
+  ['Destructive disabled background', 'component/button/filled/destructive/{primary|secondary}/background/disabled', 'background/surface/primary/hover'],
   ['Border', 'component/button/filled/secondary/border/{state} · filled/primary/border/disabled', '1px'],
   ['Label & icon', 'component/button/{filled|borderless}/{primary|secondary}/text-icon/{default|disabled}', 'per state'],
   ['Focus ring', 'component/focus-ring/color', '#FA7324'],

@@ -1,6 +1,6 @@
 {
   "source": "https://www.figma.com/design/7mKvYS6GfWwRv0NcpUxYGz",
-  "exportedAt": "2026-12-09",
+  "exportedAt": "2026-12-11",
   "collections": [
     {
       "id": "VariableCollectionId:1551:30007",
@@ -3480,7 +3480,7 @@
       "valuesByMode": {
         "2100:6": {
           "type": "VARIABLE_ALIAS",
-          "id": "VariableID:4006:181012"
+          "id": "VariableID:4006:181013"
         }
       },
       "scopes": [
@@ -3496,7 +3496,7 @@
       "valuesByMode": {
         "2100:6": {
           "type": "VARIABLE_ALIAS",
-          "id": "VariableID:4006:181012"
+          "id": "VariableID:4006:181013"
         }
       },
       "scopes": [
@@ -3835,7 +3835,7 @@
       "valuesByMode": {
         "2100:6": {
           "type": "VARIABLE_ALIAS",
-          "id": "VariableID:4006:181012"
+          "id": "VariableID:4006:181013"
         }
       },
       "scopes": [
@@ -6737,6 +6737,40 @@
       },
       "scopes": [
         "ALL_SCOPES"
+      ],
+      "description": ""
+    },
+    {
+      "id": "VariableID:11907:189047",
+      "name": "component/button/filled/destructive/primary/background/disabled 2",
+      "collectionId": "VariableCollectionId:2100:62305",
+      "type": "COLOR",
+      "valuesByMode": {
+        "2100:6": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:4006:181013"
+        }
+      },
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL"
+      ],
+      "description": ""
+    },
+    {
+      "id": "VariableID:11907:189050",
+      "name": "component/button/filled/destructive/secondary/background/disabled",
+      "collectionId": "VariableCollectionId:2100:62305",
+      "type": "COLOR",
+      "valuesByMode": {
+        "2100:6": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:4006:181013"
+        }
+      },
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL"
       ],
       "description": ""
     },

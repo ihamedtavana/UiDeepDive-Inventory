@@ -8,6 +8,7 @@
 .button:is(:active, [data-button-preview="pressed"]) { background: var(--component-button-filled-secondary-background-pressed); }
 :root[data-focus-mode="keyboard"] .button:focus-visible { --button-border: var(--component-button-filled-secondary-border-focused); }
 .button:disabled { color: var(--component-button-filled-secondary-text-icon-disabled); background: var(--component-button-filled-secondary-background-disable); --button-border: var(--component-button-filled-secondary-border-disabled); cursor: not-allowed; }
+.button:disabled:where(:not([aria-busy="true"])) { --button-shadow: 0 0 0 0 transparent; }
 .button--primary { color: var(--component-button-filled-primary-text-icon-default); background: var(--component-button-filled-primary-background-default); --button-border: transparent; --button-shadow: 0 0 0 0 transparent; }
 :root[data-focus-mode="keyboard"] .button--primary:focus-visible { --button-border: transparent; }
 .button--primary:is(:hover, [data-button-preview="hover"]) { background: var(--component-button-filled-primary-background-hover); }
@@ -49,7 +50,7 @@
   background: var(--component-button-filled-destructive-secondary-background-pressed);
 }
 .button--destructive.button--secondary:not(.button--ghost):disabled:where(:not([aria-busy="true"])) {
-  background: var(--component-button-filled-destructive-secondary-background-default);
+  background: var(--component-button-filled-destructive-secondary-background-disabled);
   color: var(--component-button-filled-destructive-secondary-text-icon-disabled);
   --button-border: var(--component-button-filled-destructive-secondary-border-disabled);
 }

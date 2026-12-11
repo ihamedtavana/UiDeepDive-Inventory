@@ -1,11 +1,13 @@
 import { Badge } from './Badge'
 import { Button } from './Button'
+import { DemoControls } from './DemoControls'
 import { DesignSystemNavigation } from './DesignSystemNavigation'
 import { DesignSystemPageHeader } from './DesignSystemPageHeader'
 import { DesignSystemTable } from './DesignSystemTable'
 import { SectionCard } from './SectionCard'
 import { SectionCardTitle } from './SectionCardTitle'
 import { TopNavigation } from './TopNavigation'
+import { useDemoScenario } from './demoScenarios'
 import { exportDesignSystemCsv } from './exportDesignSystemCsv'
 import { wrapTokenPath } from './wrapTokenPath'
 import {
@@ -32,10 +34,17 @@ const sections = [
 ] as const
 
 const matrixRows = [
-  ['Primary · Filled', 'primary', 'filled'],
-  ['Secondary · Filled', 'secondary', 'filled'],
-  ['Primary · Ghost', 'primary', 'ghost'],
-  ['Secondary · Ghost', 'secondary', 'ghost'],
+  ['Primary · Filled', 'primary', 'filled', 'default'],
+  ['Secondary · Filled', 'secondary', 'filled', 'default'],
+  ['Primary · Ghost', 'primary', 'ghost', 'default'],
+  ['Secondary · Ghost', 'secondary', 'ghost', 'default'],
+] as const
+const stateRows = [
+  ...matrixRows,
+  ['Destructive · Primary · Filled', 'primary', 'filled', 'destructive'],
+  ['Destructive · Secondary · Filled', 'secondary', 'filled', 'destructive'],
+  ['Destructive · Primary · Ghost', 'primary', 'ghost', 'destructive'],
+  ['Destructive · Secondary · Ghost', 'secondary', 'ghost', 'destructive'],
 ] as const
 const sizes = [['small', false], ['medium', false], ['small', true], ['medium', true]] as const
 const previewStates = ['default', 'hover', 'pressed', 'focused', 'disabled'] as const
@@ -53,7 +62,7 @@ function exportButtonDocumentation() {
     [], anatomyHeadings, ...anatomy,
     [], propertyHeadings, ...properties,
     [], variantHeadings, ...matrixRows.map(([name]) => [name, '32 px', '40 px', '32 px', '40 px']),
-    [], stateHeadings, ...matrixRows.map(([name]) => [name, ...stateHeadings.slice(1)]),
+    [], stateHeadings, ...stateRows.map(([name]) => [name, ...stateHeadings.slice(1)]),
     [], tokenHeadings, ...tokens,
     [], contextHeadings, ...context,
     [], ['Do', "Don’t"], ...guidelines,
@@ -64,6 +73,12 @@ function exportButtonDocumentation() {
 }
 
 export function ButtonDocumentation() {
+  const [activeState] = useDemoScenario('Button states', stateHeadings.slice(2).join('|'), { targetId: 'states' })
+  const visibleStates = activeState
+    ? previewStates.filter(state => state === activeState.toLowerCase())
+    : previewStates
+  const visibleHeadings = activeState ? [stateHeadings[0], activeState] : stateHeadings
+
   return <div className="app-shell docs-shell button-documentation">
     <DesignSystemNavigation page="Button" />
     <main aria-labelledby="button-title">
@@ -133,10 +148,10 @@ export function ButtonDocumentation() {
           <SectionCardTitle headingId="button-states-title" icon={statesIcon} isIconTinted action={<Badge>5 states</Badge>}>States</SectionCardTitle>
           <div className="docs-section-body">
             <p>{statesDescription}</p>
-            <DesignSystemTable className="docs-table--matrix docs-table--button button-docs-states" label="Button states" headings={stateHeadings}
-              rows={matrixRows.map(([name, hierarchy, appearance]) => [
-                name, ...previewStates.map(state =>
-                  <Button key={state} hierarchy={hierarchy} appearance={appearance} data-button-preview={state}
+            <DesignSystemTable className="docs-table--matrix docs-table--button button-docs-states" label="Button states" headings={visibleHeadings}
+              rows={stateRows.map(([name, hierarchy, appearance, tone]) => [
+                name, ...visibleStates.map(state =>
+                  <Button key={state} hierarchy={hierarchy} appearance={appearance} tone={tone} data-button-preview={state}
                     disabled={state === 'disabled'} inert aria-hidden="true">Button</Button>,
                 ),
               ])} />
@@ -196,5 +211,6 @@ export function ButtonDocumentation() {
         </SectionCard>
       </div>
     </main>
+    <DemoControls />
   </div>
 }

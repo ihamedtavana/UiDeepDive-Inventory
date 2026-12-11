@@ -425,7 +425,7 @@ const componentTokens: ColorSection = {
           swatch("--component-button-filled-primary-background-pressed", "BG #B2521A"),
           swatch("--component-button-filled-primary-background-focused", "BG #FA7324"),
           samples([
-            ["--component-button-filled-primary-background-disable", "BG #FFFFFF"],
+            ["--component-button-filled-primary-background-disable", "BG #FAFAFA"],
             ["--component-button-filled-primary-border-disabled", "Border #EBEBEB"],
             ["--component-button-filled-primary-text-icon-disabled", "Text #A3A3A3"],
           ]),
@@ -450,7 +450,7 @@ const componentTokens: ColorSection = {
             ["--component-button-filled-secondary-border-focused", "Border #EBEBEB"],
           ]),
           samples([
-            ["--component-button-filled-secondary-background-disable", "BG #FFFFFF"],
+            ["--component-button-filled-secondary-background-disable", "BG #FAFAFA"],
             ["--component-button-filled-secondary-border-disabled", "Border #EBEBEB"],
             ["--component-button-filled-secondary-text-icon-disabled", "Text #A3A3A3"],
           ]),

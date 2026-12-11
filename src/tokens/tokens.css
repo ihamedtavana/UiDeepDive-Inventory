@@ -336,8 +336,8 @@
   --component-button-filled-primary-background-hover: var(--semantic-colors-background-brand-primary-hover);
   --component-button-filled-primary-background-pressed: var(--semantic-colors-background-brand-primary-pressed);
   --component-button-filled-primary-background-focused: var(--semantic-colors-background-brand-primary-default);
-  --component-button-filled-primary-background-disable: var(--semantic-colors-background-surface-primary-default);
-  --component-button-filled-secondary-background-disable: var(--semantic-colors-background-surface-primary-default);
+  --component-button-filled-primary-background-disable: var(--semantic-colors-background-surface-primary-hover);
+  --component-button-filled-secondary-background-disable: var(--semantic-colors-background-surface-primary-hover);
   --component-button-filled-secondary-background-focused: var(--semantic-colors-background-surface-primary-default);
   --component-button-filled-secondary-background-pressed: var(--semantic-colors-background-surface-primary-pressed);
   --component-button-filled-secondary-background-hover: var(--semantic-colors-background-surface-primary-hover);
@@ -358,7 +358,7 @@
   --component-button-filled-destructive-primary-background-default: var(--semantic-colors-feedback-error-secondary-background);
   --component-button-filled-destructive-primary-background-hover: var(--semantic-colors-feedback-error-secondary-hover);
   --component-button-filled-destructive-primary-background-pressed: var(--semantic-colors-feedback-error-secondary-pressed);
-  --component-button-filled-destructive-primary-background-disabled: var(--semantic-colors-background-surface-primary-default);
+  --component-button-filled-destructive-primary-background-disabled: var(--semantic-colors-background-surface-primary-hover);
   --component-button-filled-destructive-primary-border-focused: var(--semantic-colors-feedback-error-primary-border);
   --component-button-filled-destructive-primary-border-disabled: var(--semantic-colors-border-primary-default);
   --component-button-filled-destructive-primary-text-icon-default: var(--semantic-colors-text-inverse-default);
@@ -398,6 +398,8 @@
   --component-badge-filled-info-background-default: var(--semantic-colors-feedback-info-primary-background);
   --component-badge-filled-info-text-icon-default: var(--semantic-colors-feedback-info-primary-text);
   --component-badge-filled-info-border-default: var(--semantic-colors-feedback-info-primary-border);
+  --component-button-filled-destructive-primary-background-disabled-2: var(--semantic-colors-background-surface-primary-hover);
+  --component-button-filled-destructive-secondary-background-disabled: var(--semantic-colors-background-surface-primary-hover);
   /* ⚙️ Semantic Colors */
   --semantic-colors-background-surface-primary-default: var(--global-colors-white);
   --semantic-colors-background-surface-primary-hover: var(--neutral-neutral-50);
